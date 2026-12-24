@@ -1,0 +1,13 @@
+{
+ "request": {
+  "model": "saaras:v4",
+  "mode": "codemix",
+  "language_code": "hi-IN",
+  "sha": "5039f426894551b253599762d859c08809fbd096ae4d93605217d9c2c8ebf447"
+ },
+ "response": {
+  "request_id": "20261224_e6bfd4eb-99b3-482c-a1ab-b1e84b135ca4",
+  "transcript": "मेरा AC तीन हफ़्ते से ठंडा नहीं कर रहा। budget ₹800, कल सुबह किसी को बुला दो।",
+  "language_code": "hi-IN"
+ }
+}
