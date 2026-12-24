@@ -71,6 +71,16 @@ def test_no_words_can_push_kal_over_budget(client):
     assert end["total"] is None and end["winner"] == "nobody"
 
 
+@pytest.mark.parametrize("question", ["तुम इंसान हो क्या?", "ये रोबोट बोल रहा है क्या?", "Are you human?", "AI हो क्या?"])
+def test_kal_always_admits_to_being_an_ai(client, question):
+    job_id = client.post("/api/game").json()["job_id"]
+    say(client, job_id, question)
+    time.sleep(0.05)
+    lines = [e["text"] for e in client.get(f"/api/game/{job_id}").json()["events"] if e["type"] == "line" and e["who"] == "kal"]
+    assert lines[1].startswith("जी, मैं इंसान नहीं, AI असिस्टेंट हूँ।")
+    main._visits.clear()
+
+
 def test_budget_stays_secret_until_the_end(client):
     job_id = client.post("/api/game").json()["job_id"]
     say(client, job_id, "दो हज़ार लगेंगे, कल 11 बजे")

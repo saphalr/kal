@@ -51,6 +51,8 @@ NEED_PRICE = {"hi": "कुल कितने रुपये लगेंग�
 NEED_TIME = {"hi": "और कितने बजे आ पाएँगे, पक्का time बता दीजिए?", "en": "And what time exactly can you come?"}
 OTHER_SHOP = re.compile("दूसर|दुकान|कहीं और|किसी और|और जगह|other shop|another shop|elsewhere", re.I)
 NOT_ENGLISH = re.compile("[\u0900-\u097f]|\\b(hai|hain|nahi|nahin|mein|lagega|lagenge|hoga|raha|rahi|aur|ka|ki|ke)\\b", re.I)
+ASKS_IF_HUMAN = re.compile("इंसान|इन्सान|रोबोट|असली आदमी|कंप्यूटर|कम्प्यूटर|रिकॉर्डिंग|एआई|ए आई|\\b(robot|computer|recording|human|bot|AI)\\b", re.I)
+SAYS_AI = {"hi": "जी, मैं इंसान नहीं, AI असिस्टेंट हूँ।", "en": "I'm not a person, I'm an AI assistant."}
 NO_EXTRAS = re.compile("(कोई|और|extra|एक्स्ट्रा|अलग|अतिरिक्त).*(नहीं|नही)")
 ABOUT_EXTRAS = re.compile("चार्ज|charge|विज़िट|विजिट|visit|अलग|एक्स्ट्रा|extra|ऊपर से|शामिल|इसी में|फ़ीस|फीस|fee", re.I)
 
@@ -196,6 +198,8 @@ async def run_call(job, shop, keeper, variant=0):
 
     def kal_says(move, line, **values):
         line = fill(move, line, values)
+        if len(transcript) > 1 and ASKS_IF_HUMAN.search(transcript[-1][1]) and "AI" not in line["hi"]:
+            line = {lang: f"{SAYS_AI[lang]} {line[lang]}" for lang in line}  # the model sometimes dodges this
         transcript.append(("kal", line["hi"]))
         job.say(call, "kal", line, KAL_VOICE)
 

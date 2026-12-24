@@ -91,3 +91,22 @@ def test_jobs_are_deleted_after_a_day(client):
     assert store.get_job(job_id)
     store.purge(time.time() + 25 * 3600)
     assert not store.get_job(job_id) and not store.get_line(line) and not store.audio_path(line).exists()
+
+
+def test_requests_are_paced(monkeypatch):
+    import asyncio
+    clock, slept = [1000.0], []
+
+    async def sleep(seconds):
+        slept.append(seconds)
+        clock[0] += seconds
+    monkeypatch.setattr(sarvam.time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(sarvam.asyncio, "sleep", sleep)
+    sarvam._sent.clear()
+
+    async def many():
+        for _ in range(sarvam.PER_MINUTE["chat"] + 1):
+            await sarvam._pace("chat")
+    asyncio.run(many())
+    sarvam._sent.clear()
+    assert len(slept) == 1 and slept[0] > 60
