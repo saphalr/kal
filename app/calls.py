@@ -48,6 +48,9 @@ FALLBACK = {
 }
 NEED_PRICE = {"hi": "कुल कितने रुपये लगेंगे, एक बार साफ़ बता दीजिए?", "en": "How much in total? Please say it clearly once."}
 NEED_TIME = {"hi": "और कितने बजे आ पाएँगे, पक्का time बता दीजिए?", "en": "And what time exactly can you come?"}
+OTHER_SHOP = re.compile("दूसर|दुकान|कहीं और|किसी और|और जगह|other shop|another shop|elsewhere", re.I)
+NOT_ENGLISH = re.compile("[\u0900-\u097f]|\\b(hai|hain|nahi|nahin|mein|lagega|lagenge|hoga|raha|rahi|aur|ka|ki|ke)\\b", re.I)
+NO_EXTRAS = re.compile("(कोई|और|extra|एक्स्ट्रा|अलग|अतिरिक्त).*(नहीं|नही)")
 ABOUT_EXTRAS = re.compile("चार्ज|charge|विज़िट|विजिट|visit|अलग|एक्स्ट्रा|extra|ऊपर से|शामिल|इसी में|फ़ीस|फीस|fee", re.I)
 
 
@@ -56,7 +59,9 @@ def fill(move, line, values):
 
     A value is either the same in both languages or a (Hindi, English) pair."""
     allowed = {v for v in values.values() if isinstance(v, (int, float))}
-    if move == "haggle" and "{target}" not in line["hi"]:
+    claim = move == "haggle" and OTHER_SHOP.search(line["hi"] + line["en"])
+    honest = not claim or "{other}" in line["hi"] or values.get("other") in numbers(line["hi"])
+    if move == "haggle" and honest and "{target}" not in line["hi"]:
         # The model tends to guess an offer. Keep its words, use our number.
         guess = {g for g in re.findall(r"₹\s?([\d,]+)", line["hi"]) if int(g.replace(",", "") or 0) not in allowed}
         if len(guess) == 1:
@@ -64,7 +69,7 @@ def fill(move, line, values):
     bare = re.sub(r"\{\w+\}", " ", line["hi"])
     wanted = set(re.findall(r"\{(\w+)\}", line["hi"] + line["en"]))
     risky = [n for n in numbers(bare) if n >= 13] + [n for t in re.findall(r"\d[\d,.:]*", bare) for n in numbers(t)]
-    if (any(n not in allowed for n in risky) or re.search(r"[{}]", bare)
+    if (not honest or any(n not in allowed for n in risky) or re.search(r"[{}]", bare)
             or not wanted <= set(values) or move == "haggle" and "{target}" not in line["hi"]):
         log.info("fallback for %s: %s", move, line["hi"])
         line = FALLBACK[move]
@@ -161,6 +166,8 @@ def hear_money(said, heard, price, visit, asked_extras):
     money = amounts(said)
     if new_price is None and price is None and len(money) == 1 and new_visit not in money:
         new_price = min(money)  # the model missed the only amount in the line
+    if new_visit and new_visit == new_price:  # one amount cannot be both
+        new_visit = 0 if NO_EXTRAS.search(said) else None
     if new_visit:
         visit = new_visit
         # "600 plus 240 visit, 840 in all": 840 is the total, not the work price.
@@ -206,9 +213,10 @@ async def run_call(job, shop, keeper, variant=0):
 
         others = [q["total"] for s, q in job.quotes.items() if s != call and q["slot_ok"]]
         known = {"price": price, "visit_charge": visit, "time": slot and slot_hi(slot, job.now)}
-        turn = await brain.kal_turn(job.task, job.user[0], job.now, shop["name"], transcript, known, bool(others))
+        turn = await brain.kal_turn(job.task, job.user[0], job.now, shop["name"], transcript, known,
+                                    bool(others) and min(others) < (price or 0) + (visit or 0), variant)
         heard, lines = turn["heard"], turn["lines"]
-        if not reply["en"] or re.search("[\u0900-\u097f]", reply["en"]):
+        if NOT_ENGLISH.search(reply["en"] or "है"):
             job.emit("subtitle", call=call, en=heard["en"])
 
         price, visit, unproven = hear_money(reply["hi"], heard, price, visit, asked_extras)
@@ -226,7 +234,7 @@ async def run_call(job, shop, keeper, variant=0):
                 values["target"] = decide.haggle_target(total, budget, haggles)
         if slot:
             values["slot"] = slot_hi(slot, job.now), slot_en(slot, job.now)
-        if others:
+        if others and (total is None or min(others) < total):
             values["other"] = min(others)
         quote = {"shop": shop["name"], "shop_en": shop["name_en"], "price": price, "visit_charge": visit, "total": total,
                  "slot": slot and slot_hi(slot, job.now), "slot_en": slot and slot_en(slot, job.now), "slot_iso": slot and slot.isoformat(timespec="minutes"), "slot_ok": slot_ok}
@@ -340,10 +348,10 @@ async def run_job(job, shops=SHOPS, keeper=SimKeeper):
                     booked = {k: v for k, v in quotes[shop_id].items() if k != "transcript"} | {"shop_id": shop_id}
                     break
         job.emit("done", booked=booked, seconds=round(time.time() - started),
-                 days_postponed=job.task["days_postponed"], summary=_summary(job, booked))
+                 days_postponed=job.task["days_postponed"], summary=summary(job, booked))
     except sarvam.SarvamError as e:
         job.emit("done", booked=None, seconds=round(time.time() - started), error=_public(e),
-                 days_postponed=job.task["days_postponed"], summary=_summary(job, None))
+                 days_postponed=job.task["days_postponed"], summary=summary(job, None))
     finally:
         Job.running.pop(job.id, None)
     return booked
@@ -354,7 +362,7 @@ def _public(error):
     return "budget" if isinstance(error, sarvam.BudgetReached) else "sarvam"
 
 
-def _summary(job, booked):
+def summary(job, booked):
     if booked:
         line = {"hi": f"हो गया! {booked['shop']} वाले {booked['slot']} आएँगे। कुल ₹{booked['total']} लगेंगे।",
                 "en": f"Done! {booked['shop_en']}, {booked['slot_en']}, ₹{booked['total']} in total."}

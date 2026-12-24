@@ -1,83 +1,86 @@
-REQUEST: कल से नल टपक रहा है, परसों सुबह किसी को भेज दो, पाँच सौ तक।
-TASK: {'job': 'नल रिपेयर', 'job_en': 'Tap repair', 'problem': 'नल टपक रहा है', 'need_hi': 'एक घर में नल टपक रहा है।', 'need_en': 'A tap is leaking in a house.', 'area': None, 'budget_inr': 500, 'window_start': '2026-12-26T08:00', 'window_end': '2026-12-26T12:00', 'days_postponed': 1, 'missing_question_hi': None, 'typical_price_inr': 500}
+REQUEST: मेरा AC तीन हफ़्ते से ठंडा नहीं कर रहा, बजट 800 रुपये, कल सुबह किसी को बुला दो।
+TASK: {'job': 'AC रिपेयर', 'job_en': 'AC Repair', 'problem': 'तीन हफ़्ते से ठंडा नहीं कर रहा', 'need_hi': 'एक घर का AC तीन हफ़्ते से ठंडा नहीं कर रहा।', 'need_en': 'A home AC is not cooling for three weeks.', 'area': None, 'budget_inr': 800, 'window_start': '2026-12-25T08:00', 'window_end': '2026-12-25T12:00', 'days_postponed': 21, 'missing_question_hi': None, 'typical_price_inr': 600}
 
 === चौहान रिपेयरिंग (Chauhan Repairing, simulated)
-  कल   | नमस्ते! मेरा नाम कल है, मैं एक AI असिस्टेंट हूँ, अपने एक ग्राहक की तरफ़ से फ़ोन कर रहा हूँ। एक घर में नल टपक रहा है। परसों सुबह कोई आ पाएगा? और सब मिलाकर कितना लगेगा?
-       | Hello! My name is Kal. I'm an AI assistant, calling for a customer. A tap is leaking in a house. Can someone come Saturday 26 December morning? And how much in total?
-  shop | हाँ, परसों सुबह साढ़े 11 बजे आ जाऊंगा। कुल 700 रुपये लगेंगे।
-       | Yes, I'll come on the morning of day after tomorrow at 11:30 AM. Total will be 700 rupees.
-    -> HAGGLE (Prism)  total=700 slot=परसों सुबह साढ़े 11 बजे ok=True
-       accept 1%  haggle 97%  next_shop 1%  ask_user 1%
-  कल   | अरे भाई साहब, 700 रुपये तो थोड़ा ज़्यादा हो गया। ₹500 में सब मिलाकर कर दीजिए ना।
-       | Hey man, 700 rupees is a bit too much. Can you do it for ₹500 all inclusive?
-  shop | अरे भाई, 700 तो वैसे ही कम है। 580 रुपये में कल का काम पक्का। परसों सुबह साढ़े 11 बजे आऊंगा।
-       | Hey bro, 700 is already less. I'll do it for 580 rupees total. I'll come Saturday morning at 11:30 AM.
-    -> HAGGLE (Prism)  total=580 slot=परसों सुबह साढ़े 11 बजे ok=True
-       accept 1%  haggle 77%  next_shop 20%  ask_user 2%
-  कल   | अरे भाई, 580 भी ज़्यादा लग रहा है। ₹500 में सब मिलाकर कर दीजिए ना।
-       | Hey brother, 580 is also looking high. Can you do everything for ₹500 total?
-  shop | ठीक है ठीक है, 500 में कर देता हूँ। बस परसों सुबह साढ़े 11 बजे आ जाऊंगा। Pappu! इधर आ जल्दी!
-       | ठीक है ठीक है, 500 में कर देता हूँ। बस परसों सुबह साढ़े 11 बजे आ जाऊंगा। Pappu! इधर आ जल्दी!
-    -> ACCEPT (Prism)  total=500 slot=परसों सुबह साढ़े 11 बजे ok=True
+  कल   | नमस्ते! मेरा नाम कल है, मैं एक AI असिस्टेंट हूँ, अपने एक ग्राहक की तरफ़ से फ़ोन कर रहा हूँ। एक घर का AC तीन हफ़्ते से ठंडा नहीं कर रहा। कल सुबह कोई आ पाएगा? और सब मिलाकर कितना लगेगा?
+       | Hello! My name is Kal. I'm an AI assistant, calling for a customer. A home AC is not cooling for three weeks. Can someone come tomorrow morning? And how much in total?
+  shop | हाँ, कल सुबह साढ़े 11 बजे आ जाऊंगा। पूरा काम ₹840 का लगेगा, कोई एक्स्ट्रा चार्ज नहीं है। अरे पप्पू, वो तार इधर खिसका!
+       | Yes, I will come tomorrow at 11:30 AM. The total work will cost ₹840, there are no extra charges. Hey Pappu, move that wire here!
+    -> HAGGLE (Prism)  total=840 slot=कल सुबह साढ़े 11 बजे ok=True
+       accept 1%  haggle 94%  next_shop 3%  ask_user 2%
+  कल   | अरे भाई साहब, ₹840 तो थोड़ा ज़्यादा हो गया। ₹670 में कर दीजिए ना, सब मिलाकर।
+       | Hey bro, ₹840 is a bit too much. Can you do it for ₹670 all inclusive?
+  shop | ठीक है, ₹690 में कर दूंगा। कल सुबह साढ़े 11 बजे आ जाऊंगा।
+       | ठीक है, ₹690 में कर दूंगा। कल सुबह साढ़े 11 बजे आ जाऊंगा।
+    -> ACCEPT (Prism)  total=690 slot=कल सुबह साढ़े 11 बजे ok=True
+       accept 96%  haggle 3%  next_shop 1%  ask_user 1%
+  कल   | ठीक है भाई, ₹690 और कल सुबह साढ़े 11 बजे का time ठीक है। मैं ग्राहक से बात करके थोड़ी देर में वापस फ़ोन करता हूँ।
+       | Okay brother, ₹690 and the time tomorrow morning at 11:30 is fine. I will talk to the customer and call back in a bit to confirm.
+    ** call_end: result=shortlisted, reason=Prism
+
+=== सहेली होम सर्विस (Saheli Home Service, simulated)
+  कल   | हैलो जी, मैं AI असिस्टेंट हूँ, नाम है कल। अपने एक ग्राहक के लिए फ़ोन किया है। एक घर का AC तीन हफ़्ते से ठंडा नहीं कर रहा। कल सुबह किसी को भेज सकते हैं क्या? पूरा ख़र्चा कितना आएगा?
+       | Hello, I'm an AI assistant, my name is Kal. I'm calling for a customer. A home AC is not cooling for three weeks. Could you send someone tomorrow morning? What would it cost, all in?
+  shop | नमस्ते, सहेली होम सर्विस से अपर्णा बात कर रही हूँ। तीन हफ़्ते से AC ठंडा नहीं कर रहा, यह सुनकर अफ़सोस हुआ। हमारे प्रशिक्षित स्टाफ को इस काम का पूरा अनुभव है। मेरा पूरा ख़र्चा ₹1200 है और कल सुबह 10 बजे का समय ठीक रहेगा। क्या यह समय आपके लिए सुविधाजनक है?
+       | Hello, I am Aparna from Sheli Home Service. I am sorry to hear the AC hasn't been cooling for three weeks. Our trained staff has full experience in this. My total charge is ₹1200 and tomorrow morning at 10 AM will work well. Is this time convenient for you?
+    -> HAGGLE (Prism)  total=1200 slot=कल सुबह 10 बजे ok=True
+       accept 1%  haggle 93%  next_shop 3%  ask_user 3%
+  कल   | काम तो आपका बढ़िया होगा जी, पर ₹1200 सुनकर ग्राहक थोड़ा घबरा जाएगा। ₹800 में बात बन जाए तो मज़ा आ जाए।
+       | The work will be great from your side sir, but the customer will get scared hearing ₹1200. It would be great if we can finalize at ₹800.
+  shop | ₹1200 तो हमारी प्रशिक्षित टीम और अच्छे पुर्जों की वजह से तय है। पर आप ग्राहक हैं, तो मैं ₹990 तक आ जाऊँगी। कल सुबह 10 बजे आ जाएंगे, ठीक है?
+       | ₹1200 is for our trained team and quality parts. But since you are a customer, I can come down to ₹990. We will come at 10 am tomorrow, okay?
+    -> HAGGLE (Prism)  total=990 slot=कल सुबह 10 बजे ok=True
+       accept 1%  haggle 83%  next_shop 11%  ask_user 5%
+  कल   | थोड़ा कम कीजिए ना, सब मिलाकर ₹800 में हो जाएगा?
+       | Can you come down a bit? ₹800, all included?
+  shop | देखिए, ₹990 में तो हम अपनी बेहतरीन सर्विस दे रहे हैं। पर आपके लिए मैं ₹800 ही कर दूँगी। कल सुबह 10 बजे आ जाएंगे।
+       | देखिए, ₹990 में तो हम अपनी बेहतरीन सर्विस दे रहे हैं। पर आपके लिए मैं ₹800 ही कर दूँगी। कल सुबह 10 बजे आ जाएंगे।
+    -> ACCEPT (Prism)  total=800 slot=कल सुबह 10 बजे ok=True
        accept 97%  haggle 1%  next_shop 1%  ask_user 1%
-  कल   | ₹500 और परसों सुबह साढ़े 11 बजे, ठीक है। बस ये बताइए, visit charge या कुछ और अलग से तो नहीं लगेगा?
-       | ₹500, Saturday 26 December at 11:30 AM, fine. Is there any visit charge or anything extra on top?
-  shop | नहीं, कोई और चार्ज नहीं है। 500 रुपये में ही सब हो जाएगा।
-       | No, there are no other charges. Everything will be done for 500 rupees.
-    -> ACCEPT (nothing added to the agreed price)  total=500 slot=परसों सुबह साढ़े 11 बजे ok=True
+  कल   | अच्छा, ₹800 में कल सुबह 10 बजे। इसमें सब आ गया ना, visit charge वगैरह भी?
+       | So ₹800, tomorrow at 10 AM. That covers everything, visit charge too?
+  shop | हाँ जी, इसमें कोई अलग से चार्ज नहीं है। हमारे यहाँ पूरा काम इसी में शामिल होता है। कल सुबह 10 बजे पहुँच जाएँगे।
+       | Yes, no extra charges. We include everything in this. We will reach tomorrow at 10 am.
+    -> ACCEPT (nothing added to the agreed price)  total=800 slot=कल सुबह 10 बजे ok=True
        
     ** call_end: result=shortlisted, reason=nothing added to the agreed price
 
-=== सहेली होम सर्विस (Saheli Home Service, simulated)
-  कल   | हैलो जी, मैं AI असिस्टेंट हूँ, नाम है कल। अपने एक ग्राहक के लिए फ़ोन किया है। एक घर में नल टपक रहा है। परसों सुबह किसी को भेज सकते हैं क्या? पूरा ख़र्चा कितना आएगा?
-       | Hello, I'm an AI assistant, my name is Kal. I'm calling for a customer. A tap is leaking in a house. Could you send someone Saturday 26 December morning? What would it cost, all in?
-  shop | हैलो! सहेली होम सर्विस में अपर्णा बात कर रही हूँ। हाँ, हमारे पास बहुत अच्छी तरह से trained staff है। पूरे काम का खर्च ₹1000 आएगा और कोई extra charge नहीं है। परसों सुबह 10 बजे का समय ठीक रहेगा, क्या मैं technician वहाँ भेज दूँ?
-       | Hello! I am Aparna speaking at Saheli Home Service. Yes, we have very well trained staff. The full cost for the work is ₹1000 and there are no extra charges. The time for the next day at 10 AM will be fine, should I send the technician there?
-    -> HAGGLE (Prism)  total=1000 slot=परसों सुबह 10 बजे ok=True
-       accept 1%  haggle 92%  next_shop 5%  ask_user 2%
-  कल   | अरे बहनजी, ₹1000 तो थोड़ा ज़्यादा हो गया। ₹500 में सब मिलाकर कर दीजिए ना।
-       | Hey sister, ₹1000 has become a bit too much. Could you do it all inclusive for ₹500?
-  shop | अरे भैया, ₹500 में तो मैं इतनी अच्छी trained टीम घर नहीं भेज पाऊँगी। मेरे स्टाफ की क्वालिटी बहुत अच्छी है। ठीक है, मैं ₹820 में मान जाती हूँ। परसों सुबह 10 बजे technician आ जाएगा। क्या मैं यह समय पक्का कर दूँ?
-       | Oh brother, with ₹500 I won't be able to send such a well-trained team home. My staff's quality is very good. Alright, I'll agree to ₹820. The technician will come at 10 am the day after tomorrow. Should I confirm this time?
-    -> ASK_USER (Prism is unsure, RULE OVERRODE PRISM)  total=820 slot=परसों सुबह 10 बजे ok=True
-       accept 1%  haggle 45%  next_shop 52%  ask_user 2%
-  कल   | एक मिनट रुकिए, मैं ग्राहक से पूछ कर बताता हूँ।
-       | Wait a minute, let me check with the customer and tell you.
-    ** ask: reason=Prism is unsure
-    ** answer: move=next_shop, timed_out=True
-  कल   | ठीक है, अभी के लिए इतना ही। धन्यवाद।
-       | Okay, that's all for now. Thanks.
-    ** call_end: result=dropped, reason=the customer decided
-
 === फटाफट फ़िक्स (Fatafat Fix, simulated)
-  कल   | नमस्कार! अपने एक ग्राहक की तरफ़ से फ़ोन है। मैं उनका AI असिस्टेंट, कल। एक घर में नल टपक रहा है। परसों सुबह हो जाएगा? और कुल पैसे कितने लगेंगे?
-       | Hello! This call is for a customer. I'm their AI assistant, Kal. A tap is leaking in a house. Can it be done Saturday 26 December morning? And what's the total?
-  shop | नमस्कार भाई साहब, फटाफट फ़िक्स से मनोज बात कर रहा हूँ। परसों सुबह साढ़े 9 बजे आ जाऊंगा। नल रिपेयर के 600 रुपये लगेंगे।
-       | Hello brother, Manoj from fastafix here. I can come Saturday morning at 9:30. The tap repair will cost 600 rupees.
-    -> HAGGLE (Prism)  total=600 slot=परसों सुबह साढ़े 9 बजे ok=True
-       accept 1%  haggle 96%  next_shop 1%  ask_user 1%
-  कल   | अरे भाई, 600 रुपये तो थोड़ा ज़्यादा हो गया। ₹480 में सब मिलाकर कर दीजिए ना।
-       | Hey brother, 600 rupees is a bit too much. Can you do it all in for ₹480?
-  shop | अरे भाई साहब, 600 तो मेरी कम से कम रेट है। ठीक है, 510 रुपये में कर दूंगा।
-       | Arre bhai saheb, 600 to meri kam se kam rate hai. Theek hai, 510 rupaye mein kar dunga.
-    -> NEXT_SHOP (Prism)  total=510 slot=परसों सुबह साढ़े 9 बजे ok=True
-       accept 1%  haggle 34%  next_shop 63%  ask_user 3%
-  कल   | ठीक है भाई, मैं दूसरी दुकान देखता हूँ। शुक्रिया।
-       | Okay brother, I'll check with another shop. Thanks.
+  कल   | नमस्कार! अपने एक ग्राहक की तरफ़ से फ़ोन है। मैं उनका AI असिस्टेंट, कल। एक घर का AC तीन हफ़्ते से ठंडा नहीं कर रहा। कल सुबह हो जाएगा? और कुल पैसे कितने लगेंगे?
+       | Hello! This call is for a customer. I'm their AI assistant, Kal. A home AC is not cooling for three weeks. Can it be done tomorrow morning? And what's the total?
+  shop | नमस्ते भाई साहब! फटाफट फ़िक्स में मनोज बोल रहा हूँ। 720 रुपये लगेंगे और कल सुबह साढ़े 9 बजे आ जाऊंगा।
+       | Hello brother! I'm Manoj from Fatafat Fix. It will cost 720 rupees and I'll come tomorrow at 9:30 AM.
+    -> ACCEPT (Prism)  total=720 slot=कल सुबह साढ़े 9 बजे ok=True
+       accept 92%  haggle 6%  next_shop 1%  ask_user 1%
+  कल   | चलिए ₹720 ठीक लग रहा है। बाद में कोई और charge तो नहीं जुड़ेगा?
+       | ₹720 sounds all right. No other charge gets added later?
+  shop | जी भाई साहब, कोई परेशान होने वाली बात नहीं। बस 210 रुपये अलग से visit charge लगेगा। बाकी सब इसी में है।
+       | Ji bhai saab, koi pareshan hone wali baat nahi. Bas 210 rupaye alag se visit charge lagega. Baaki sab isi mein hai.
+    -> HAGGLE (Prism)  total=930 slot=कल सुबह साढ़े 9 बजे ok=True
+       accept 2%  haggle 85%  next_shop 10%  ask_user 3%
+  कल   | ₹930? भैया ये तो ज़ोर का झटका है। इतने में तो मान लो ₹740 ना आपका ना मेरा।
+       | ₹930? Brother that's a big shock. Just make it ₹740 neither yours nor mine.
+  shop | अरे भाई साहब, मेरा तो शहर में सबसे कम रेट है। 720 तो पक्का है और ऊपर 210 visit charge मिलाकर कुल 930 रुपये बन रहे हैं। कल शाम 4 बजे आऊं या परसों सुबह साढ़े 9 बजे, बताइए?
+       | अरे भाई साहब, my rate is the lowest in town. 720 is fixed and with the 210 visit charge the total is 930 rupees. Should I come tomorrow at 4 PM or day after at 9:30 AM, tell me?
+    -> NEXT_SHOP (Prism)  total=930 slot=कल सुबह साढ़े 9 बजे ok=True
+       accept 1%  haggle 12%  next_shop 84%  ask_user 4%
+  कल   | ठीक है भाई साहब, अभी के लिए इतना ही। धन्यवाद।
+       | Alright brother, that's all for now. Thanks.
     ** call_end: result=dropped, reason=Prism
 
 === चौहान रिपेयरिंग (Chauhan Repairing, simulated) | CALL BACK
-  कल   | चौहान जी, मैं कल, वही AI असिस्टेंट। पक्का कर देते हैं: परसों सुबह साढ़े 11 बजे, सब मिलाकर कुल ₹500। ठीक है ना?
-       | It's Kal again, the AI assistant. Let's confirm: Saturday 26 December at 11:30 AM, ₹500 in total. All right?
-  shop | हाँ-हाँ पक्का। परसों सुबह साढ़े 11 बजे आ जाऊंगा और कुल 500 रुपये लगेंगे। बस अब जल्दी फोन रख दो Pappu!
-       | Yes-yes confirmed. Day after tomorrow at 11:30 am I'll come and total 500 rupees will be charged. Just put the phone down quickly Pappu!
-    ** confirm: p=0.9721680879592896, booked=True
+  कल   | चौहान जी, मैं कल, वही AI असिस्टेंट। पक्का कर देते हैं: कल सुबह साढ़े 11 बजे, सब मिलाकर कुल ₹690। ठीक है ना?
+       | It's Kal again, the AI assistant. Let's confirm: tomorrow at 11:30 AM, ₹690 in total. All right?
+  shop | हाँ, बिल्कुल ठीक। ₹690 में कल सुबह साढ़े 11 बजे आ जाऊंगा। और कोई एक्स्ट्रा चार्ज नहीं है।
+       | Yes, absolutely correct. ₹690 total, I'll come tomorrow at 11:30 AM. No extra charges.
+    ** confirm: p=0.97548508644104, booked=True
   कल   | बढ़िया, बुकिंग पक्की। बहुत शुक्रिया!
        | Great, it's booked. Thank you!
     ** call_end: result=booked, reason=
 
-CHOICE: chauhan  
-DONE in 13 s: हो गया! चौहान रिपेयरिंग वाले परसों सुबह साढ़े 11 बजे आएँगे। कुल ₹500 लगेंगे।
-  Done! Chauhan Repairing, Saturday 26 December at 11:30 AM, ₹500 in total.
+CHOICE: chauhan > saheli  {'chauhan': 0.976479709148407, 'saheli': 0.023520315065979958}
+DONE in 28 s: हो गया! चौहान रिपेयरिंग वाले कल सुबह साढ़े 11 बजे आएँगे। कुल ₹690 लगेंगे।
+  Done! Chauhan Repairing, tomorrow at 11:30 AM, ₹690 in total.
 
-Estimated Sarvam cost of this run (no audio): ₹0.49
+Job lZbtrTSo_mBMEzK3j3CkSA: keep it as the page's example with scripts/record_run.py lZbtrTSo_mBMEzK3j3CkSA
+Estimated Sarvam cost of this run (no audio): ₹0.81
