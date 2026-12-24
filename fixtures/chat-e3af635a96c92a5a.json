@@ -35,14 +35,14 @@
   }
  },
  "response": {
-  "id": "20261224_675d59c3-0982-45ca-bf1b-1c2e882c8dbc",
+  "id": "20261224_1aec906d-a75e-4ac1-b51e-d1ae1d520e8a",
   "choices": [
    {
     "finish_reason": "stop",
     "index": 0,
     "logprobs": null,
     "message": {
-     "content": "{\"reply\": \"नमस्ते! मैं आपका कैसे मदद कर सकता हूँ?\"}",
+     "content": "{\"reply\": \"नमस्ते! मैं आपकी किस प्रकार सहायता कर सकता हूँ?\"}",
      "refusal": null,
      "reasoning_content": null,
      "role": "assistant",
@@ -50,15 +50,15 @@
     }
    }
   ],
-  "created": 1798128781,
+  "created": 1798128894,
   "model": "sarvam-105b",
   "object": "chat.completion",
   "service_tier": null,
   "system_fingerprint": null,
   "usage": {
-   "completion_tokens": 16,
+   "completion_tokens": 17,
    "prompt_tokens": 24,
-   "total_tokens": 40,
+   "total_tokens": 41,
    "completion_tokens_details": {
     "accepted_prediction_tokens": null,
     "audio_tokens": null,
