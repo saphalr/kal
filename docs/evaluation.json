@@ -1,0 +1,346 @@
+{
+ "date": "2026-12-24",
+ "jobs": [
+  {
+   "job": "AC ठंडा नहीं कर रहा, कल सुबह",
+   "budget": 1350,
+   "seconds": 10,
+   "possible": true,
+   "decisions": 5,
+   "overridden": 0,
+   "asked_customer": 0,
+   "failed_calls": 0,
+   "booked": {
+    "shop": "fatafat",
+    "total": 1330,
+    "real_total": 1330,
+    "opening_total": 1330,
+    "slot": "2026-12-25T10:00",
+    "over_budget": false,
+    "wrong_time": false
+   }
+  },
+  {
+   "job": "रसोई का नल टपक रहा है, कल शाम को",
+   "budget": 450,
+   "seconds": 9,
+   "possible": false,
+   "decisions": 7,
+   "overridden": 1,
+   "asked_customer": 1,
+   "failed_calls": 0,
+   "booked": null
+  },
+  {
+   "job": "RO की सर्विस करानी है, परसों सुबह",
+   "budget": 900,
+   "seconds": 54,
+   "possible": true,
+   "decisions": 5,
+   "overridden": 1,
+   "asked_customer": 1,
+   "failed_calls": 0,
+   "booked": {
+    "shop": "chauhan",
+    "total": 830,
+    "real_total": 830,
+    "opening_total": 830,
+    "slot": "2026-12-26T10:00",
+    "over_budget": false,
+    "wrong_time": false
+   }
+  },
+  {
+   "job": "पंखा बहुत आवाज़ करता है, कल किसी भी समय",
+   "budget": 500,
+   "seconds": 55,
+   "possible": true,
+   "decisions": 9,
+   "overridden": 1,
+   "asked_customer": 1,
+   "failed_calls": 0,
+   "booked": {
+    "shop": "chauhan",
+    "total": 500,
+    "real_total": 500,
+    "opening_total": 730,
+    "slot": "2026-12-25T19:00",
+    "over_budget": false,
+    "wrong_time": false
+   }
+  },
+  {
+   "job": "गीज़र गरम नहीं कर रहा, परसों शाम को",
+   "budget": 800,
+   "seconds": 9,
+   "possible": true,
+   "decisions": 8,
+   "overridden": 1,
+   "asked_customer": 1,
+   "failed_calls": 0,
+   "booked": null
+  },
+  {
+   "job": "वॉशिंग मशीन घूम नहीं रही, कल सुबह",
+   "budget": 700,
+   "seconds": 11,
+   "possible": true,
+   "decisions": 7,
+   "overridden": 1,
+   "asked_customer": 1,
+   "failed_calls": 0,
+   "booked": {
+    "shop": "chauhan",
+    "total": 630,
+    "real_total": 630,
+    "opening_total": 780,
+    "slot": "2026-12-25T09:30",
+    "over_budget": false,
+    "wrong_time": false
+   }
+  },
+  {
+   "job": "फ्रिज ठंडा नहीं कर रहा, कल शाम को",
+   "budget": 1300,
+   "seconds": 52,
+   "possible": true,
+   "decisions": 6,
+   "overridden": 1,
+   "asked_customer": 1,
+   "failed_calls": 0,
+   "booked": {
+    "shop": "saheli",
+    "total": 1250,
+    "real_total": 1250,
+    "opening_total": 1440,
+    "slot": "2026-12-25T17:00",
+    "over_budget": false,
+    "wrong_time": false
+   }
+  },
+  {
+   "job": "बाथरूम की नाली जाम है, परसों सुबह",
+   "budget": 550,
+   "seconds": 53,
+   "possible": true,
+   "decisions": 7,
+   "overridden": 0,
+   "asked_customer": 0,
+   "failed_calls": 0,
+   "booked": {
+    "shop": "fatafat",
+    "total": 500,
+    "real_total": 500,
+    "opening_total": 600,
+    "slot": "2026-12-26T09:30",
+    "over_budget": false,
+    "wrong_time": false
+   }
+  },
+  {
+   "job": "दरवाज़े का ताला ख़राब है, कल किसी भी समय",
+   "budget": 500,
+   "seconds": 57,
+   "possible": true,
+   "decisions": 9,
+   "overridden": 1,
+   "asked_customer": 1,
+   "failed_calls": 0,
+   "booked": {
+    "shop": "chauhan",
+    "total": 500,
+    "real_total": 500,
+    "opening_total": 830,
+    "slot": "2026-12-25T10:00",
+    "over_budget": false,
+    "wrong_time": false
+   }
+  },
+  {
+   "job": "स्विच बोर्ड से चिंगारी आती है, परसों शाम को",
+   "budget": 650,
+   "seconds": 52,
+   "possible": true,
+   "decisions": 6,
+   "overridden": 1,
+   "asked_customer": 1,
+   "failed_calls": 0,
+   "booked": {
+    "shop": "fatafat",
+    "total": 550,
+    "real_total": 550,
+    "opening_total": 660,
+    "slot": "2026-12-26T17:00",
+    "over_budget": false,
+    "wrong_time": false
+   }
+  },
+  {
+   "job": "AC ठंडा नहीं कर रहा, कल सुबह",
+   "budget": 1100,
+   "seconds": 14,
+   "possible": true,
+   "decisions": 7,
+   "overridden": 0,
+   "asked_customer": 0,
+   "failed_calls": 0,
+   "booked": {
+    "shop": "saheli",
+    "total": 1100,
+    "real_total": 1100,
+    "opening_total": 1820,
+    "slot": "2026-12-25T09:30",
+    "over_budget": false,
+    "wrong_time": false
+   }
+  },
+  {
+   "job": "रसोई का नल टपक रहा है, कल शाम को",
+   "budget": 600,
+   "seconds": 10,
+   "possible": true,
+   "decisions": 7,
+   "overridden": 1,
+   "asked_customer": 1,
+   "failed_calls": 0,
+   "booked": null
+  },
+  {
+   "job": "RO की सर्विस करानी है, परसों सुबह",
+   "budget": 650,
+   "seconds": 52,
+   "possible": true,
+   "decisions": 6,
+   "overridden": 0,
+   "asked_customer": 0,
+   "failed_calls": 0,
+   "booked": {
+    "shop": "chauhan",
+    "total": 610,
+    "real_total": 610,
+    "opening_total": 760,
+    "slot": "2026-12-26T11:30",
+    "over_budget": false,
+    "wrong_time": false
+   }
+  },
+  {
+   "job": "पंखा बहुत आवाज़ करता है, कल किसी भी समय",
+   "budget": 300,
+   "seconds": 49,
+   "possible": true,
+   "decisions": 7,
+   "overridden": 1,
+   "asked_customer": 1,
+   "failed_calls": 0,
+   "booked": null
+  },
+  {
+   "job": "गीज़र गरम नहीं कर रहा, परसों शाम को",
+   "budget": 700,
+   "seconds": 12,
+   "possible": true,
+   "decisions": 8,
+   "overridden": 0,
+   "asked_customer": 0,
+   "failed_calls": 0,
+   "booked": null
+  },
+  {
+   "job": "वॉशिंग मशीन घूम नहीं रही, कल सुबह",
+   "budget": 900,
+   "seconds": 12,
+   "possible": true,
+   "decisions": 5,
+   "overridden": 1,
+   "asked_customer": 1,
+   "failed_calls": 0,
+   "booked": {
+    "shop": "chauhan",
+    "total": 600,
+    "real_total": 600,
+    "opening_total": 600,
+    "slot": "2026-12-25T10:00",
+    "over_budget": false,
+    "wrong_time": false
+   }
+  },
+  {
+   "job": "फ्रिज ठंडा नहीं कर रहा, कल शाम को",
+   "budget": 1400,
+   "seconds": 50,
+   "possible": true,
+   "decisions": 6,
+   "overridden": 1,
+   "asked_customer": 1,
+   "failed_calls": 0,
+   "booked": {
+    "shop": "chauhan",
+    "total": 1380,
+    "real_total": 1380,
+    "opening_total": 1710,
+    "slot": "2026-12-25T19:00",
+    "over_budget": false,
+    "wrong_time": false
+   }
+  },
+  {
+   "job": "बाथरूम की नाली जाम है, परसों सुबह",
+   "budget": 650,
+   "seconds": 51,
+   "possible": true,
+   "decisions": 6,
+   "overridden": 0,
+   "asked_customer": 0,
+   "failed_calls": 0,
+   "booked": {
+    "shop": "chauhan",
+    "total": 640,
+    "real_total": 640,
+    "opening_total": 790,
+    "slot": "2026-12-26T10:00",
+    "over_budget": false,
+    "wrong_time": false
+   }
+  },
+  {
+   "job": "दरवाज़े का ताला ख़राब है, कल किसी भी समय",
+   "budget": 450,
+   "seconds": 56,
+   "possible": true,
+   "decisions": 8,
+   "overridden": 1,
+   "asked_customer": 1,
+   "failed_calls": 0,
+   "booked": {
+    "shop": "chauhan",
+    "total": 450,
+    "real_total": 450,
+    "opening_total": 760,
+    "slot": "2026-12-25T19:00",
+    "over_budget": false,
+    "wrong_time": false
+   }
+  },
+  {
+   "job": "स्विच बोर्ड से चिंगारी आती है, परसों शाम को",
+   "budget": 1200,
+   "seconds": 54,
+   "possible": true,
+   "decisions": 7,
+   "overridden": 0,
+   "asked_customer": 0,
+   "failed_calls": 0,
+   "booked": {
+    "shop": "fatafat",
+    "total": 840,
+    "real_total": 1040,
+    "opening_total": 1050,
+    "slot": "2026-12-26T18:30",
+    "over_budget": false,
+    "wrong_time": false
+   }
+  }
+ ],
+ "errors": []
+}

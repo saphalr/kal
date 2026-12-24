@@ -141,6 +141,22 @@ def window_hi(start, end, now):
     return f"{day} सुबह" if not end or end.hour <= 13 else f"{day} दिन में"
 
 
+DAY_WORDS = {"आज": 0, "aaj": 0, "कल": 1, "kal": 1, "परसों": 2, "परसो": 2, "parso": 2, "parson": 2}
+_PAST = re.compile(r"(?<!\w)(था|थी|थे|गया|गयी|गई|गए|हुआ|हुई|tha|thi|gaya|gayi)(?!\w)")
+
+
+def said_day(text):
+    """0, 1 or 2 if the speaker named exactly one coming day (आज, कल, परसों). None if unsure.
+    "परसों से ख़राब है" and "कल टूट गया" are about the past, so they don't count."""
+    found = set()
+    for clause in re.split(r"[,।.?!\n]|\sऔर\s|\sपर\s", text.lower()):
+        if _PAST.search(clause):
+            continue
+        words = clause.split()
+        found |= {DAY_WORDS[w] for w, after in zip(words, words[1:] + [""]) if w in DAY_WORDS and after not in ("से", "se")}
+    return found.pop() if len(found) == 1 else None
+
+
 def parse_iso(text):
     try:
         return datetime.fromisoformat(text).replace(tzinfo=None) if text else None

@@ -74,3 +74,18 @@ def test_amounts_are_money_only():
     assert amounts("कल सुबह 11 बजे, 700 रुपये लगेंगे") == {700}
     assert amounts("₹600 काम के, ₹240 visit, कुल ₹840") == {600, 240, 840}
     assert amounts("ठीक है, 11 बजे") == set()
+
+
+@pytest.mark.parametrize("text,day", [
+    ("गीज़र गरम नहीं कर रहा, परसों शाम को किसी को बुला दो।", 2),
+    ("पंखा परसों से ख़राब है, कल सुबह किसी को बुला दो", 1),
+    ("कल फ्रिज बंद हो गया, आज शाम को भेजो", 0),
+    ("AC theek karana hai kal subah", 1),
+    ("कल या परसों, जब हो सके", None),
+    ("नल कल से टपक रहा है", None),
+    ("पंखा कल टूट गया कल सुबह भेजो", None),   # too tangled: leave it to the model
+    ("कलकत्ता वाला पंखा ठीक करना है", None),
+])
+def test_day_words(text, day):
+    from app.hindi import said_day
+    assert said_day(text) == day
