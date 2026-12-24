@@ -83,6 +83,7 @@ async def chat(system, user, schema, max_tokens=700, temperature=0.5, retries=2)
         "reasoning_effort": None,  # reasoning is on by default and can eat max_tokens
         "temperature": temperature,
         "max_tokens": max_tokens,
+        "frequency_penalty": 0.2,  # without it, JSON output sometimes ends in endless blank lines
         "response_format": {"type": "json_schema",
                             "json_schema": {"name": "reply", "strict": True, "schema": schema}},
     }

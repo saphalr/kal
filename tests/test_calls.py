@@ -23,6 +23,7 @@ def heard(price=None, visit=None):
     ("नहीं जी, बस इतना ही", heard(None, 0), 700, None, True, (700, 0, False)),
     ("840 था, 720 रुपये कर देता हूँ, सब मिलाकर कुल 960 रुपये", heard(720), 840, None, False, (720, 240, False)),
     ("सब शामिल है जी", heard(700, 0), 700, None, True, (700, 0, False)),                      # repeats a proven price
+    ("1000 रुपये का charge है और कोई extra फीस नहीं", heard(1000, 1000), None, None, False, (1000, 0, False)),
     ("visit का डेढ़ सौ अलग", heard(None, 150), 700, None, True, (700, 150, False)),
 ])
 def test_hear_money(said, model, price, visit, asked, want):
@@ -37,6 +38,15 @@ def test_lines_with_unknown_numbers_are_replaced():
     assert fill("haggle", guess, values) == {"hi": "700 ज़्यादा है, ₹560 में कर दीजिए।", "en": "Too much, make it ₹560."}
     for bad in ("₹{target} कर दो, दूसरा 400 में दे रहा है", "चार सौ में कर दो ₹{target}", "थोड़ा कम कीजिए", "{budget} है ₹{target}"):
         assert "₹560" in (line := fill("haggle", {"hi": bad, "en": "x"}, values)["hi"]) and "थोड़ा कम कीजिए ना" in line
+
+
+def test_kal_never_invents_another_shops_price():
+    values = {"target": 560, "price": 700, "other": 620}
+    for lie in ("दूसरी दुकान वाले ₹{target} में दे रहे हैं", "दूसरे दुकान वाले ₹550 में बता रहे हैं"):
+        assert "दुकान" not in fill("haggle", {"hi": lie, "en": "x"}, values)["hi"]
+    true = {"hi": "दूसरी दुकान ₹{other} बोल रही है, आप ₹{target} कर दीजिए।", "en": "Another shop says ₹{other}, do ₹{target}."}
+    assert "₹620" in fill("haggle", true, values)["hi"]
+    assert "दुकान" not in fill("haggle", true, {"target": 560, "price": 700})["hi"]
 
 
 TASK = {"job": "AC रिपेयर", "job_en": "AC repair", "problem": None, "area": None, "budget_inr": 800,
@@ -59,7 +69,7 @@ def play(monkeypatch, scripts, prism, budget=800, ask_seconds=0.01, answer=None)
                 raise line
             return line and spoken(line)
 
-    async def kal_turn(task, user, now, shop, transcript, known, other):
+    async def kal_turn(task, user, now, shop, transcript, known, other, variant):
         said = transcript[-1][1]
         assert str(budget) not in str((user, shop))
         money = sorted(amounts(said))

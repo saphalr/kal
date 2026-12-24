@@ -1,0 +1,689 @@
+{
+ "recorded": "2026-12-24T21:59+05:30",
+ "text": "मेरा AC तीन हफ़्ते से ठंडा नहीं कर रहा, बजट 800 रुपये, कल सुबह किसी को बुला दो।",
+ "task": {
+  "job": "AC रिपेयर",
+  "job_en": "AC Repair",
+  "problem": "तीन हफ़्ते से ठंडा नहीं कर रहा",
+  "need_hi": "एक घर का AC तीन हफ़्ते से ठंडा नहीं कर रहा।",
+  "need_en": "A home AC is not cooling for three weeks.",
+  "area": null,
+  "budget_inr": 800,
+  "window_start": "2026-12-25T08:00",
+  "window_end": "2026-12-25T12:00",
+  "days_postponed": 21,
+  "missing_question_hi": null,
+  "window_hi": "कल सुबह",
+  "window_en": "tomorrow morning"
+ },
+ "events": [
+  {
+   "seq": 597,
+   "ts": 1798129764.258315,
+   "type": "status",
+   "status": "calling"
+  },
+  {
+   "seq": 598,
+   "ts": 1798129764.2605653,
+   "type": "call_start",
+   "call": "chauhan",
+   "shop": "चौहान रिपेयरिंग",
+   "shop_en": "Chauhan Repairing"
+  },
+  {
+   "seq": 599,
+   "ts": 1798129764.2640405,
+   "type": "line",
+   "call": "chauhan",
+   "who": "kal",
+   "text": "नमस्ते! मेरा नाम कल है, मैं एक AI असिस्टेंट हूँ, अपने एक ग्राहक की तरफ़ से फ़ोन कर रहा हूँ। एक घर का AC तीन हफ़्ते से ठंडा नहीं कर रहा। कल सुबह कोई आ पाएगा? और सब मिलाकर कितना लगेगा?",
+   "en": "Hello! My name is Kal. I'm an AI assistant, calling for a customer. A home AC is not cooling for three weeks. Can someone come tomorrow morning? And how much in total?",
+   "line": "0"
+  },
+  {
+   "seq": 600,
+   "ts": 1798129764.2815716,
+   "type": "call_start",
+   "call": "saheli",
+   "shop": "सहेली होम सर्विस",
+   "shop_en": "Saheli Home Service"
+  },
+  {
+   "seq": 601,
+   "ts": 1798129764.2833421,
+   "type": "line",
+   "call": "saheli",
+   "who": "kal",
+   "text": "हैलो जी, मैं AI असिस्टेंट हूँ, नाम है कल। अपने एक ग्राहक के लिए फ़ोन किया है। एक घर का AC तीन हफ़्ते से ठंडा नहीं कर रहा। कल सुबह किसी को भेज सकते हैं क्या? पूरा ख़र्चा कितना आएगा?",
+   "en": "Hello, I'm an AI assistant, my name is Kal. I'm calling for a customer. A home AC is not cooling for three weeks. Could you send someone tomorrow morning? What would it cost, all in?",
+   "line": "1"
+  },
+  {
+   "seq": 602,
+   "ts": 1798129764.3006394,
+   "type": "call_start",
+   "call": "fatafat",
+   "shop": "फटाफट फ़िक्स",
+   "shop_en": "Fatafat Fix"
+  },
+  {
+   "seq": 603,
+   "ts": 1798129764.3018656,
+   "type": "line",
+   "call": "fatafat",
+   "who": "kal",
+   "text": "नमस्कार! अपने एक ग्राहक की तरफ़ से फ़ोन है। मैं उनका AI असिस्टेंट, कल। एक घर का AC तीन हफ़्ते से ठंडा नहीं कर रहा। कल सुबह हो जाएगा? और कुल पैसे कितने लगेंगे?",
+   "en": "Hello! This call is for a customer. I'm their AI assistant, Kal. A home AC is not cooling for three weeks. Can it be done tomorrow morning? And what's the total?",
+   "line": "2"
+  },
+  {
+   "seq": 604,
+   "ts": 1798129764.9850469,
+   "type": "line",
+   "call": "fatafat",
+   "who": "shop",
+   "text": "नमस्ते भाई साहब! फटाफट फ़िक्स में मनोज बोल रहा हूँ। 720 रुपये लगेंगे और कल सुबह साढ़े 9 बजे आ जाऊंगा।",
+   "en": "Hello brother! I'm Manoj from Fatafat Fix. It will cost 720 rupees and I'll come tomorrow at 9:30 AM.",
+   "line": "3"
+  },
+  {
+   "seq": 605,
+   "ts": 1798129765.0731258,
+   "type": "line",
+   "call": "chauhan",
+   "who": "shop",
+   "text": "हाँ, कल सुबह साढ़े 11 बजे आ जाऊंगा। पूरा काम ₹840 का लगेगा, कोई एक्स्ट्रा चार्ज नहीं है। अरे पप्पू, वो तार इधर खिसका!",
+   "en": "Yes, I will come tomorrow at 11:30 AM. The total work will cost ₹840, there are no extra charges. Hey Pappu, move that wire here!",
+   "line": "4"
+  },
+  {
+   "seq": 606,
+   "ts": 1798129765.219768,
+   "type": "line",
+   "call": "saheli",
+   "who": "shop",
+   "text": "नमस्ते, सहेली होम सर्विस से अपर्णा बात कर रही हूँ। तीन हफ़्ते से AC ठंडा नहीं कर रहा, यह सुनकर अफ़सोस हुआ। हमारे प्रशिक्षित स्टाफ को इस काम का पूरा अनुभव है। मेरा पूरा ख़र्चा ₹1200 है और कल सुबह 10 बजे का समय ठीक रहेगा। क्या यह समय आपके लिए सुविधाजनक है?",
+   "en": "Hello, I am Aparna from Sheli Home Service. I am sorry to hear the AC hasn't been cooling for three weeks. Our trained staff has full experience in this. My total charge is ₹1200 and tomorrow morning at 10 AM will work well. Is this time convenient for you?",
+   "line": "5"
+  },
+  {
+   "seq": 614,
+   "ts": 1798129766.9451425,
+   "type": "decision",
+   "call": "chauhan",
+   "heard": {
+    "price": 840,
+    "visit_charge": 0,
+    "slot_text": "कल सुबह साढ़े 11 बजे",
+    "slot_iso": "2026-12-25T11:30",
+    "warranty": null,
+    "en": "Yes, I will come tomorrow morning at 11:30. The whole work will cost ₹840, there is no extra charge. Hey Pappu, move that wire here."
+   },
+   "quote": {
+    "shop": "चौहान रिपेयरिंग",
+    "shop_en": "Chauhan Repairing",
+    "price": 840,
+    "visit_charge": 0,
+    "total": 840,
+    "slot": "कल सुबह साढ़े 11 बजे",
+    "slot_en": "tomorrow at 11:30 AM",
+    "slot_iso": "2026-12-25T11:30",
+    "slot_ok": true
+   },
+   "probs": {
+    "accept": 0.011702769435942173,
+    "haggle": 0.9398678541183472,
+    "next_shop": 0.0329490564763546,
+    "ask_user": 0.015480363741517067
+   },
+   "move": "haggle",
+   "reason": "Prism",
+   "overridden": false
+  },
+  {
+   "seq": 615,
+   "ts": 1798129766.9469018,
+   "type": "line",
+   "call": "chauhan",
+   "who": "kal",
+   "text": "अरे भाई साहब, ₹840 तो थोड़ा ज़्यादा हो गया। ₹670 में कर दीजिए ना, सब मिलाकर।",
+   "en": "Hey bro, ₹840 is a bit too much. Can you do it for ₹670 all inclusive?",
+   "line": "6"
+  },
+  {
+   "seq": 616,
+   "ts": 1798129766.9909081,
+   "type": "decision",
+   "call": "fatafat",
+   "heard": {
+    "price": 720,
+    "visit_charge": null,
+    "slot_text": "कल सुबह साढ़े 9 बजे",
+    "slot_iso": "2026-12-25T09:30",
+    "warranty": null,
+    "en": "Hello brother! I am Manoj from Fast Fix. It will cost 720 rupees and I will come tomorrow morning at 9:30."
+   },
+   "quote": {
+    "shop": "फटाफट फ़िक्स",
+    "shop_en": "Fatafat Fix",
+    "price": 720,
+    "visit_charge": null,
+    "total": 720,
+    "slot": "कल सुबह साढ़े 9 बजे",
+    "slot_en": "tomorrow at 9:30 AM",
+    "slot_iso": "2026-12-25T09:30",
+    "slot_ok": true
+   },
+   "probs": {
+    "accept": 0.9219957590103149,
+    "haggle": 0.05562801659107208,
+    "next_shop": 0.010941444896161556,
+    "ask_user": 0.011434735730290413
+   },
+   "move": "accept",
+   "reason": "Prism",
+   "overridden": false
+  },
+  {
+   "seq": 617,
+   "ts": 1798129766.991962,
+   "type": "line",
+   "call": "fatafat",
+   "who": "kal",
+   "text": "चलिए ₹720 ठीक लग रहा है। बाद में कोई और charge तो नहीं जुड़ेगा?",
+   "en": "₹720 sounds all right. No other charge gets added later?",
+   "line": "7"
+  },
+  {
+   "seq": 620,
+   "ts": 1798129767.1949139,
+   "type": "decision",
+   "call": "saheli",
+   "heard": {
+    "price": 1200,
+    "visit_charge": null,
+    "slot_text": "कल सुबह 10 बजे",
+    "slot_iso": "2026-12-25T10:00",
+    "warranty": null,
+    "en": "Hello, I am Aparna from Sakhili Home Service. I am sorry to hear the AC is not cooling for three weeks. Our trained staff has full experience in this work. My total cost is 1200 rupees and tomorrow morning 10 o'clock time will be fine. Is this time convenient for you?"
+   },
+   "quote": {
+    "shop": "सहेली होम सर्विस",
+    "shop_en": "Saheli Home Service",
+    "price": 1200,
+    "visit_charge": null,
+    "total": 1200,
+    "slot": "कल सुबह 10 बजे",
+    "slot_en": "tomorrow at 10 AM",
+    "slot_iso": "2026-12-25T10:00",
+    "slot_ok": true
+   },
+   "probs": {
+    "accept": 0.007401062175631523,
+    "haggle": 0.930219829082489,
+    "next_shop": 0.03255799412727356,
+    "ask_user": 0.02982110157608986
+   },
+   "move": "haggle",
+   "reason": "Prism",
+   "overridden": false
+  },
+  {
+   "seq": 621,
+   "ts": 1798129767.1967394,
+   "type": "line",
+   "call": "saheli",
+   "who": "kal",
+   "text": "काम तो आपका बढ़िया होगा जी, पर ₹1200 सुनकर ग्राहक थोड़ा घबरा जाएगा। ₹800 में बात बन जाए तो मज़ा आ जाए।",
+   "en": "The work will be great from your side sir, but the customer will get scared hearing ₹1200. It would be great if we can finalize at ₹800.",
+   "line": "8"
+  },
+  {
+   "seq": 623,
+   "ts": 1798129767.6648345,
+   "type": "line",
+   "call": "fatafat",
+   "who": "shop",
+   "text": "जी भाई साहब, कोई परेशान होने वाली बात नहीं। बस 210 रुपये अलग से visit charge लगेगा। बाकी सब इसी में है।",
+   "en": "No worries sir, just a separate visit charge of 210 rupees. Everything else is included in it.",
+   "line": "9"
+  },
+  {
+   "seq": 624,
+   "ts": 1798129768.1260118,
+   "type": "line",
+   "call": "saheli",
+   "who": "shop",
+   "text": "₹1200 तो हमारी प्रशिक्षित टीम और अच्छे पुर्जों की वजह से तय है। पर आप ग्राहक हैं, तो मैं ₹990 तक आ जाऊँगी। कल सुबह 10 बजे आ जाएंगे, ठीक है?",
+   "en": "₹1200 is for our trained team and quality parts. But since you are a customer, I can come down to ₹990. We will come at 10 am tomorrow, okay?",
+   "line": "10"
+  },
+  {
+   "seq": 625,
+   "ts": 1798129768.6347792,
+   "type": "line",
+   "call": "chauhan",
+   "who": "shop",
+   "text": "ठीक है, ₹690 में कर दूंगा। कल सुबह साढ़े 11 बजे आ जाऊंगा।",
+   "en": "ठीक है, ₹690 में कर दूंगा। कल सुबह साढ़े 11 बजे आ जाऊंगा।",
+   "line": "11"
+  },
+  {
+   "seq": 632,
+   "ts": 1798129769.5227346,
+   "type": "decision",
+   "call": "fatafat",
+   "heard": {
+    "price": 720,
+    "visit_charge": 210,
+    "slot_text": null,
+    "slot_iso": null,
+    "warranty": null,
+    "en": "No worries sir, just a separate visit charge of 210 rupees. Everything else is included in it."
+   },
+   "quote": {
+    "shop": "फटाफट फ़िक्स",
+    "shop_en": "Fatafat Fix",
+    "price": 720,
+    "visit_charge": 210,
+    "total": 930,
+    "slot": "कल सुबह साढ़े 9 बजे",
+    "slot_en": "tomorrow at 9:30 AM",
+    "slot_iso": "2026-12-25T09:30",
+    "slot_ok": true
+   },
+   "probs": {
+    "accept": 0.017406025901436806,
+    "haggle": 0.8472033143043518,
+    "next_shop": 0.10311003774404526,
+    "ask_user": 0.03228069469332695
+   },
+   "move": "haggle",
+   "reason": "Prism",
+   "overridden": false
+  },
+  {
+   "seq": 633,
+   "ts": 1798129769.524572,
+   "type": "line",
+   "call": "fatafat",
+   "who": "kal",
+   "text": "₹930? भैया ये तो ज़ोर का झटका है। इतने में तो मान लो ₹740 ना आपका ना मेरा।",
+   "en": "₹930? Brother that's a big shock. Just make it ₹740 neither yours nor mine.",
+   "line": "12"
+  },
+  {
+   "seq": 635,
+   "ts": 1798129769.9617262,
+   "type": "decision",
+   "call": "saheli",
+   "heard": {
+    "price": 990,
+    "visit_charge": null,
+    "slot_text": "कल सुबह 10 बजे",
+    "slot_iso": "2026-12-25T10:00",
+    "warranty": null,
+    "en": "1200 is fixed due to our trained team and good parts. But since you are a customer, I can come down to 990. We will come tomorrow morning at 10 am, okay?"
+   },
+   "quote": {
+    "shop": "सहेली होम सर्विस",
+    "shop_en": "Saheli Home Service",
+    "price": 990,
+    "visit_charge": null,
+    "total": 990,
+    "slot": "कल सुबह 10 बजे",
+    "slot_en": "tomorrow at 10 AM",
+    "slot_iso": "2026-12-25T10:00",
+    "slot_ok": true
+   },
+   "probs": {
+    "accept": 0.011218351311981678,
+    "haggle": 0.8324988484382629,
+    "next_shop": 0.10896539688110352,
+    "ask_user": 0.04731740057468414
+   },
+   "move": "haggle",
+   "reason": "Prism",
+   "overridden": false
+  },
+  {
+   "seq": 636,
+   "ts": 1798129769.964191,
+   "type": "line",
+   "call": "saheli",
+   "who": "kal",
+   "text": "थोड़ा कम कीजिए ना, सब मिलाकर ₹800 में हो जाएगा?",
+   "en": "Can you come down a bit? ₹800, all included?",
+   "line": "13"
+  },
+  {
+   "seq": 637,
+   "ts": 1798129769.9989057,
+   "type": "subtitle",
+   "call": "chauhan",
+   "en": "Okay, I will do it for ₹690. I will come tomorrow morning at 11:30."
+  },
+  {
+   "seq": 639,
+   "ts": 1798129770.377925,
+   "type": "decision",
+   "call": "chauhan",
+   "heard": {
+    "price": 690,
+    "visit_charge": 0,
+    "slot_text": "कल सुबह साढ़े 11 बजे",
+    "slot_iso": "2026-12-25T11:30",
+    "warranty": null,
+    "en": "Okay, I will do it for ₹690. I will come tomorrow morning at 11:30."
+   },
+   "quote": {
+    "shop": "चौहान रिपेयरिंग",
+    "shop_en": "Chauhan Repairing",
+    "price": 690,
+    "visit_charge": 0,
+    "total": 690,
+    "slot": "कल सुबह साढ़े 11 बजे",
+    "slot_en": "tomorrow at 11:30 AM",
+    "slot_iso": "2026-12-25T11:30",
+    "slot_ok": true
+   },
+   "probs": {
+    "accept": 0.9557576179504395,
+    "haggle": 0.02533596195280552,
+    "next_shop": 0.008881893008947372,
+    "ask_user": 0.010024500079452991
+   },
+   "move": "accept",
+   "reason": "Prism",
+   "overridden": false
+  },
+  {
+   "seq": 640,
+   "ts": 1798129770.3802652,
+   "type": "line",
+   "call": "chauhan",
+   "who": "kal",
+   "text": "ठीक है भाई, ₹690 और कल सुबह साढ़े 11 बजे का time ठीक है। मैं ग्राहक से बात करके थोड़ी देर में वापस फ़ोन करता हूँ।",
+   "en": "Okay brother, ₹690 and the time tomorrow morning at 11:30 is fine. I will talk to the customer and call back in a bit to confirm.",
+   "line": "14"
+  },
+  {
+   "seq": 641,
+   "ts": 1798129770.3808875,
+   "type": "call_end",
+   "call": "chauhan",
+   "result": "shortlisted",
+   "reason": "Prism"
+  },
+  {
+   "seq": 644,
+   "ts": 1798129771.6368291,
+   "type": "line",
+   "call": "saheli",
+   "who": "shop",
+   "text": "देखिए, ₹990 में तो हम अपनी बेहतरीन सर्विस दे रहे हैं। पर आपके लिए मैं ₹800 ही कर दूँगी। कल सुबह 10 बजे आ जाएंगे।",
+   "en": "देखिए, ₹990 में तो हम अपनी बेहतरीन सर्विस दे रहे हैं। पर आपके लिए मैं ₹800 ही कर दूँगी। कल सुबह 10 बजे आ जाएंगे।",
+   "line": "15"
+  },
+  {
+   "seq": 650,
+   "ts": 1798129778.1190882,
+   "type": "line",
+   "call": "fatafat",
+   "who": "shop",
+   "text": "अरे भाई साहब, मेरा तो शहर में सबसे कम रेट है। 720 तो पक्का है और ऊपर 210 visit charge मिलाकर कुल 930 रुपये बन रहे हैं। कल शाम 4 बजे आऊं या परसों सुबह साढ़े 9 बजे, बताइए?",
+   "en": "अरे भाई साहब, my rate is the lowest in town. 720 is fixed and with the 210 visit charge the total is 930 rupees. Should I come tomorrow at 4 PM or day after at 9:30 AM, tell me?",
+   "line": "16"
+  },
+  {
+   "seq": 663,
+   "ts": 1798129782.211461,
+   "type": "subtitle",
+   "call": "fatafat",
+   "en": "Brother, mine is the lowest rate in the city. 720 is fixed and with 210 visit charge on top, the total is becoming 930 rupees. Tell me if I should come tomorrow evening at 4 or day after tomorrow morning at 9:30?"
+  },
+  {
+   "seq": 664,
+   "ts": 1798129782.6417615,
+   "type": "decision",
+   "call": "fatafat",
+   "heard": {
+    "price": 720,
+    "visit_charge": 210,
+    "slot_text": null,
+    "slot_iso": null,
+    "warranty": null,
+    "en": "Brother, mine is the lowest rate in the city. 720 is fixed and with 210 visit charge on top, the total is becoming 930 rupees. Tell me if I should come tomorrow evening at 4 or day after tomorrow morning at 9:30?"
+   },
+   "quote": {
+    "shop": "फटाफट फ़िक्स",
+    "shop_en": "Fatafat Fix",
+    "price": 720,
+    "visit_charge": 210,
+    "total": 930,
+    "slot": "कल सुबह साढ़े 9 बजे",
+    "slot_en": "tomorrow at 9:30 AM",
+    "slot_iso": "2026-12-25T09:30",
+    "slot_ok": true
+   },
+   "probs": {
+    "accept": 0.011233215220272541,
+    "haggle": 0.11509920656681061,
+    "next_shop": 0.8356904983520508,
+    "ask_user": 0.037977129220962524
+   },
+   "move": "next_shop",
+   "reason": "Prism",
+   "overridden": false
+  },
+  {
+   "seq": 665,
+   "ts": 1798129782.6437614,
+   "type": "line",
+   "call": "fatafat",
+   "who": "kal",
+   "text": "ठीक है भाई साहब, अभी के लिए इतना ही। धन्यवाद।",
+   "en": "Alright brother, that's all for now. Thanks.",
+   "line": "17"
+  },
+  {
+   "seq": 666,
+   "ts": 1798129782.6443064,
+   "type": "call_end",
+   "call": "fatafat",
+   "result": "dropped",
+   "reason": "Prism"
+  },
+  {
+   "seq": 672,
+   "ts": 1798129788.3160584,
+   "type": "subtitle",
+   "call": "saheli",
+   "en": "Look, we are providing our best service for 990 rupees. But for you, I will do it for only 800 rupees. We will come tomorrow morning at 10 o'clock."
+  },
+  {
+   "seq": 673,
+   "ts": 1798129788.691862,
+   "type": "decision",
+   "call": "saheli",
+   "heard": {
+    "price": 800,
+    "visit_charge": null,
+    "slot_text": "कल सुबह 10 बजे",
+    "slot_iso": "2026-12-25T10:00",
+    "warranty": null,
+    "en": "Look, we are providing our best service for 990 rupees. But for you, I will do it for only 800 rupees. We will come tomorrow morning at 10 o'clock."
+   },
+   "quote": {
+    "shop": "सहेली होम सर्विस",
+    "shop_en": "Saheli Home Service",
+    "price": 800,
+    "visit_charge": null,
+    "total": 800,
+    "slot": "कल सुबह 10 बजे",
+    "slot_en": "tomorrow at 10 AM",
+    "slot_iso": "2026-12-25T10:00",
+    "slot_ok": true
+   },
+   "probs": {
+    "accept": 0.9689366817474365,
+    "haggle": 0.008535184897482395,
+    "next_shop": 0.00865208450704813,
+    "ask_user": 0.013876080513000488
+   },
+   "move": "accept",
+   "reason": "Prism",
+   "overridden": false
+  },
+  {
+   "seq": 674,
+   "ts": 1798129788.694039,
+   "type": "line",
+   "call": "saheli",
+   "who": "kal",
+   "text": "अच्छा, ₹800 में कल सुबह 10 बजे। इसमें सब आ गया ना, visit charge वगैरह भी?",
+   "en": "So ₹800, tomorrow at 10 AM. That covers everything, visit charge too?",
+   "line": "18"
+  },
+  {
+   "seq": 675,
+   "ts": 1798129789.3482516,
+   "type": "line",
+   "call": "saheli",
+   "who": "shop",
+   "text": "हाँ जी, इसमें कोई अलग से चार्ज नहीं है। हमारे यहाँ पूरा काम इसी में शामिल होता है। कल सुबह 10 बजे पहुँच जाएँगे।",
+   "en": "Yes, no extra charges. We include everything in this. We will reach tomorrow at 10 am.",
+   "line": "19"
+  },
+  {
+   "seq": 676,
+   "ts": 1798129790.6606472,
+   "type": "decision",
+   "call": "saheli",
+   "heard": {
+    "price": 800,
+    "visit_charge": 0,
+    "slot_text": "कल सुबह 10 बजे",
+    "slot_iso": "2026-12-25T10:00",
+    "warranty": null,
+    "en": "Yes sir, there is no separate charge in this. Our full work is included in this. We will reach tomorrow morning at 10 o'clock."
+   },
+   "quote": {
+    "shop": "सहेली होम सर्विस",
+    "shop_en": "Saheli Home Service",
+    "price": 800,
+    "visit_charge": 0,
+    "total": 800,
+    "slot": "कल सुबह 10 बजे",
+    "slot_en": "tomorrow at 10 AM",
+    "slot_iso": "2026-12-25T10:00",
+    "slot_ok": true
+   },
+   "probs": null,
+   "move": "accept",
+   "reason": "nothing added to the agreed price",
+   "overridden": false
+  },
+  {
+   "seq": 677,
+   "ts": 1798129790.6614487,
+   "type": "call_end",
+   "call": "saheli",
+   "result": "shortlisted",
+   "reason": "nothing added to the agreed price"
+  },
+  {
+   "seq": 678,
+   "ts": 1798129791.0420148,
+   "type": "choice",
+   "order": [
+    "chauhan",
+    "saheli"
+   ],
+   "probs": {
+    "chauhan": 0.976479709148407,
+    "saheli": 0.023520315065979958
+   }
+  },
+  {
+   "seq": 679,
+   "ts": 1798129791.0425246,
+   "type": "call_start",
+   "call": "chauhan-back",
+   "shop": "चौहान रिपेयरिंग",
+   "shop_en": "Chauhan Repairing",
+   "back": true
+  },
+  {
+   "seq": 680,
+   "ts": 1798129791.0440528,
+   "type": "line",
+   "call": "chauhan-back",
+   "who": "kal",
+   "text": "चौहान जी, मैं कल, वही AI असिस्टेंट। पक्का कर देते हैं: कल सुबह साढ़े 11 बजे, सब मिलाकर कुल ₹690। ठीक है ना?",
+   "en": "It's Kal again, the AI assistant. Let's confirm: tomorrow at 11:30 AM, ₹690 in total. All right?",
+   "line": "20"
+  },
+  {
+   "seq": 681,
+   "ts": 1798129791.6235003,
+   "type": "line",
+   "call": "chauhan-back",
+   "who": "shop",
+   "text": "हाँ, बिल्कुल ठीक। ₹690 में कल सुबह साढ़े 11 बजे आ जाऊंगा। और कोई एक्स्ट्रा चार्ज नहीं है।",
+   "en": "Yes, absolutely correct. ₹690 total, I'll come tomorrow at 11:30 AM. No extra charges.",
+   "line": "21"
+  },
+  {
+   "seq": 682,
+   "ts": 1798129792.0174224,
+   "type": "confirm",
+   "call": "chauhan-back",
+   "p": 0.97548508644104,
+   "booked": true
+  },
+  {
+   "seq": 683,
+   "ts": 1798129792.0183885,
+   "type": "line",
+   "call": "chauhan-back",
+   "who": "kal",
+   "text": "बढ़िया, बुकिंग पक्की। बहुत शुक्रिया!",
+   "en": "Great, it's booked. Thank you!",
+   "line": "22"
+  },
+  {
+   "seq": 684,
+   "ts": 1798129792.0186946,
+   "type": "call_end",
+   "call": "chauhan-back",
+   "result": "booked",
+   "reason": ""
+  },
+  {
+   "seq": 685,
+   "ts": 1798129792.0191953,
+   "type": "done",
+   "booked": {
+    "shop": "चौहान रिपेयरिंग",
+    "shop_en": "Chauhan Repairing",
+    "price": 690,
+    "visit_charge": 0,
+    "total": 690,
+    "slot": "कल सुबह साढ़े 11 बजे",
+    "slot_en": "tomorrow at 11:30 AM",
+    "slot_iso": "2026-12-25T11:30",
+    "slot_ok": true,
+    "shop_id": "chauhan"
+   },
+   "seconds": 28,
+   "days_postponed": 21,
+   "summary": {
+    "hi": "हो गया! चौहान रिपेयरिंग वाले कल सुबह साढ़े 11 बजे आएँगे। कुल ₹690 लगेंगे।",
+    "en": "Done! Chauhan Repairing, tomorrow at 11:30 AM, ₹690 in total.",
+    "line": "23"
+   }
+  }
+ ]
+}

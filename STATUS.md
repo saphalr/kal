@@ -6,7 +6,7 @@
 | M1 Understand the task | done |
 | M2 Decide | done |
 | M3 Full job in the terminal | done |
-| M4 The web page | not started |
+| M4 The web page | done |
 | M5 Excuse Court and share card | not started |
 | M6 You be the shopkeeper | not started |
 | M7 Phone adapter, off | not started |
@@ -35,6 +35,11 @@
 - Prism's question includes one sentence of calling policy (haggle first, accept once the shop has come down). Without it Prism was often under 0.6 and Kal kept asking the customer. The rules in section 6 are unchanged.
 - Before shortlisting, Kal asks once about extra charges, unless the shop has already covered it.
 - If the customer taps yes on an `ask_user` card, that tap can approve a price over the original budget, for that quote only.
+- `missing_question_hi` is chosen in code from three fixed questions. The model's own wording sounded bookish.
+- The model sometimes wrote endless blank lines instead of finishing its JSON (5 of 25 test calls). A `frequency_penalty` of 0.2 brought that to 0 of 40. Worth sending to Sarvam as feedback.
+- Kal once claimed another shop had quoted ₹730 when none had. Code now blocks any line about another shop that does not contain that shop's real price.
+- The page shows call lines at reading speed (about 1.3 s each), so it runs a little behind the server. The "done in N seconds" figure is the server's real time.
+- Subtitles that come back as romanised Hindi are replaced by the translation Kal made while listening. I applied the same rule once to the saved example run; nothing else in it was edited.
 
 ## Checks
 
@@ -64,6 +69,11 @@ at a wrong time, or without a budget.
 Offline tests cover: over-budget quotes with Prism forced to "accept", a shop changing the price at the call back, failures, and the 8-line limit.
 Known weak spots in the Hindi: subtitles are sometimes loose, and Kal repeats "थोड़ा ज़्यादा हो गया" across calls. A native speaker should read it.
 
+### M4
+Driven in Chromium at 390 px and 1280 px: recorded run; live run from a fake microphone playing Bulbul audio; a typed request
+with the follow-up question; an `ask_user` card; the queue with two visitors; the calendar file. No console errors, no sideways scroll.
+Screenshots are in `docs/screens/`. Not tested: a real phone, Safari, or a real human voice.
+
 ## Live API calls made and estimated spend
 
 - One Bulbul call before this repo existed (7 characters, about ₹0.01).
@@ -75,6 +85,9 @@ pip install -r requirements.txt
 ```
 ```bash
 python -m app.demo "मेरा AC तीन हफ़्ते से ठंडा नहीं कर रहा, बजट 800 रुपये, कल सुबह किसी को बुला दो।"
+```
+```bash
+uvicorn app.main:app --port 8000
 ```
 ```bash
 pytest

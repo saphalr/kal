@@ -42,10 +42,11 @@ async def main(text):
     print(f"REQUEST: {text}\nTASK: {task}\n")
     if not task["job"]:
         return print(task["missing_question_hi"])
-    job_id = store.new_job({"task": task})
+    job_id = store.new_job({"text": text, "task": task})
     await calls.run_job(calls.Job(job_id, task, ask_seconds=0.1))
     print(transcript(store.events(job_id)))
-    print(f"\nEstimated Sarvam cost of this run (no audio): ₹{store.spent() - before:.2f}")
+    print(f"\nJob {job_id}: keep it as the page's example with scripts/record_run.py {job_id}")
+    print(f"Estimated Sarvam cost of this run (no audio): ₹{store.spent() - before:.2f}")
 
 
 if __name__ == "__main__":

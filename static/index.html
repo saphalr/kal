@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>कल (Kal): एक voice note, तीन दुकानें, एक booking</title>
+<meta name="description" content="Leave one Hindi voice note about a chore you keep putting off. Kal calls three shops, haggles and books one.">
+<meta name="theme-color" content="#D3231B">
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/static/fonts/baloo-2-devanagari-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body data-screen="home">
+<main>
+  <aside class="wall" aria-hidden="true">
+    <div class="pad" id="pad">
+      <div class="sheet today">
+        <div class="band"><span data-month="today"></span><span data-year="today"></span></div>
+        <div class="word">आज</div>
+        <div class="foot"><b data-date="today"></b><span data-day="today"></span></div>
+      </div>
+      <div class="sheet tomorrow" id="tomorrow">
+        <div class="band"><span data-month="tomorrow"></span><span data-year="tomorrow"></span></div>
+        <div class="word">कल</div>
+        <div class="foot"><b data-date="tomorrow"></b><span data-day="tomorrow"></span></div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="stage">
+    <p class="notice" id="notice" role="alert" hidden></p>
+
+    <section id="home">
+      <h1 tabindex="-1">कल करेंगे?<br>कल कर देगा।</h1>
+      <p class="en">Say the chore you keep putting off. Kal phones three shops, haggles, and books one.</p>
+      <div class="speak">
+        <button class="mic" data-mic="note"><span class="mic-face"></span></button>
+        <p class="mic-label" data-mic-label="note">दबाइए और बोलिए, क्या टाल रहे हैं?<small>Tap and speak, up to 25 seconds</small></p>
+      </div>
+      <p class="example">“मेरा AC तीन हफ़्ते से ठंडा नहीं कर रहा, बजट 800 रुपये, कल सुबह किसी को बुला दो।”</p>
+      <form class="type" id="type-form">
+        <label for="type-text">या लिख दीजिए <small>or type it</small></label>
+        <div><input id="type-text" maxlength="500" autocomplete="off" lang="hi"><button class="plain">भेजो</button></div>
+      </form>
+      <div class="samples">
+        <button class="ink" id="play-recorded">उदाहरण देखिए<small>Recorded run</small></button>
+        <button class="plain" id="run-sample">यही लाइव चलाओ<small>Run the example live</small></button>
+      </div>
+    </section>
+
+    <section id="card" hidden>
+      <h2 tabindex="-1">ये समझा मैंने<small>Here's what I understood</small></h2>
+      <p class="said" id="said"></p>
+      <div id="question" class="question" hidden>
+        <p id="question-text"></p>
+        <div class="speak small">
+          <button class="mic" data-mic="reply"><span class="mic-face"></span></button>
+          <p class="mic-label" data-mic-label="reply">बोलकर बताइए<small>Answer by voice</small></p>
+        </div>
+        <form class="type" id="reply-form">
+          <label for="reply-text">या लिख दीजिए <small>or type it</small></label>
+          <div><input id="reply-text" maxlength="200" autocomplete="off" lang="hi"><button class="plain">भेजो</button></div>
+        </form>
+      </div>
+      <form id="go-form">
+        <dl class="facts" id="facts"></dl>
+        <div class="fields">
+          <label>बजट, सब मिलाकर <small>Budget, all included</small>
+            <span class="rupee"><input id="budget" type="number" inputmode="numeric" min="50" max="100000" step="1"></span></label>
+          <label>किसके नाम पर? <small>Name for the booking, optional</small>
+            <input id="name" maxlength="40" autocomplete="off"></label>
+        </div>
+        <button class="red big">कॉल करो<small>Call three shops</small></button>
+        <p class="consent" id="consent"></p>
+      </form>
+    </section>
+
+    <section id="calls" hidden>
+      <h2 tabindex="-1"><span id="calls-title"></span><small id="calls-title-en"></small></h2>
+      <p class="simulated">ये दुकानें असली नहीं हैं। दुकानदार Sarvam 105B बन रहा है।<small>Simulated shops, played by an AI. No real phone rings.</small></p>
+      <div class="phones" id="phones"></div>
+      <div id="back-calls"></div>
+    </section>
+
+    <section id="done" hidden>
+      <h2 tabindex="-1"><span id="done-title"></span><small id="done-title-en"></small></h2>
+      <div id="done-body"></div>
+      <div class="actions" id="done-actions"></div>
+    </section>
+  </div>
+</main>
+<p class="sr" id="status" role="status"></p>
+<script src="/static/app.js" type="module"></script>
+</body>
+</html>
