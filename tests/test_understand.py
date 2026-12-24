@@ -91,7 +91,8 @@ def test_day_words(text, day):
     assert said_day(text) == day
 
 
-@pytest.mark.parametrize("start,end", [(None, None), ("2026-12-27T16:00", "2026-12-27T20:00")])
+@pytest.mark.parametrize("start,end", [
+    (None, None), ("2026-12-27T16:00", "2026-12-27T20:00"), ("2026-12-26T16:00", "2026-12-26T16:00"), ("2026-12-26T20:00", "2026-12-26T16:00")])
 def test_code_repairs_a_missing_or_wrong_date(monkeypatch, start, end):
     from datetime import datetime
 
