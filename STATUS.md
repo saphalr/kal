@@ -46,7 +46,7 @@
 - Requests are paced to stay under Sarvam's per-minute limits. The first evaluation attempt hit HTTP 429 and lost a call.
 - If a shop asks whether Kal is a person, code adds "जी, मैं इंसान नहीं, AI असिस्टेंट हूँ।" In one test the model dodged the question.
 - आज, कल and परसों are checked in code. The model picked the wrong date in 2 of 10 tries for one sentence, and in 10 of 10 for
-  "पंखा परसों से ख़राब है, कल सुबह…". After the fix, 39 of 40 tries gave the right date and 1 gave none, so Kal would ask.
+  "पंखा परसों से ख़राब है, कल सुबह…". After the fixes, 40 of 40 tries were right.
 
 ## Needs a human
 
@@ -108,16 +108,27 @@ No console errors or sideways scroll. Offline tests: no wording gets Kal over bu
 The request body matches the published OpenAPI file. The webhook body follows the plan and is unconfirmed.
 
 ### M8
-- Evaluation: EVALNOTE
+- Evaluation: 20 jobs per run, always the same 20 requests. The code was fixed between runs, and the README shows only the last one.
+
+  | Run | Booked, of 19 possible | Confirmed total over budget | Wrong time | Average saving | What it led to |
+  |---|---|---|---|---|---|
+  | 1 | 15 | 0 | 0 | 20% | showed a wrong date being read for "परसों", so days are now checked in code |
+  | 2 | 14 | 0 | 1 | 16% | the model gave no date, so code now fills it in from the words |
+  | 3 | 12 | 0 | 1 | 18% | the model gave a window with no length, now repaired too |
+  | 4 (published) | 13 | 0 | 0 | 17% | |
+
+  I also changed one measure after run 2. It had counted a booking as over budget when the simulated shop waived its scripted visit charge,
+  said the price was all-in and confirmed it. Those are now a separate row (1, 2, 2 and 1 bookings in the four runs).
+  20 jobs is a small sample: zero wrong bookings here does not prove there are never any.
 - Docker: the image built here and served the page, the script and the recorded run as a non-root user; the phone route answered "locked".
   The build used a local copy of the base image with this sandbox's network certificate added. The Dockerfile itself was unchanged.
 - Fresh clone, following the README: the page loads and the recorded run plays to the end at 390 px and 1280 px, with no console errors.
-- `pytest` in that clone with the internet cut off: `140 passed`.
+- `pytest` in a fresh clone with the internet cut off: `144 passed`.
 - Review: no secrets in tracked files; the page never uses `innerHTML`; `place_call()` is the only code that can dial, and it checks all four locks itself.
 
 ## Live API calls made and estimated spend
 
-- Estimated total: **₹SPEND** of the ₹150 cap, from the meter in the code. CALLS.
+- Estimated total: **₹51** of the ₹150 cap, from the meter in the code. 2,248 chat, 895 Prism, 13 transcription and 71 speech calls
 - That is an estimate from list prices. Transcriptions are charged as a full 30 seconds each, so it leans high.
 - Real phone calls placed: **0**.
 
