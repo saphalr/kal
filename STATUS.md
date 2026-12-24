@@ -3,8 +3,8 @@
 | Milestone | State |
 |---|---|
 | M0 Smoke test | done |
-| M1 Understand the task | not started |
-| M2 Decide | not started |
+| M1 Understand the task | done |
+| M2 Decide | done |
 | M3 Full job in the terminal | not started |
 | M4 The web page | not started |
 | M5 Excuse Court and share card | not started |
@@ -25,6 +25,9 @@
 - Auth: every endpoint takes `api-subscription-key` (docs llms.txt says so for all of them, chat included). The proxy adds the key here, so the code sends no header when `SARVAM_API_KEY` is unset. I could not test a self-sent key.
 - The spending cap counts a rolling 24 hours, not a calendar day, so it does not reset at midnight during this run.
 - Browser recordings have no reliable length, so each transcription is charged as the full 30 seconds in the meter. The meter overstates, never understates.
+- A budget is used only if the number parser also finds it in what the customer said. Otherwise Kal asks.
+- Extraction has two fields beyond the plan: `job_en` (English subtitle) and `typical_price_inr`. The second only sets the simulated shops' prices and is never shown to Kal.
+- A booking also fails if the shop's "yes" contains a different amount, whatever Prism says.
 
 ## Checks
 
@@ -40,6 +43,14 @@ OK    stt transcribe                      0.71s  मेरा एसी 3 हफ
 OK    chat                                0.53s
 OK    prism                               0.41s  {'confirmed': 0.969}
 ```
+
+### M1
+`pytest` on 13 varied requests and 15 number phrases: all pass from saved real responses. The first live attempt failed 3 requests
+(plain शाम became 17:00, and one "आज शाम" became tomorrow). I fixed the prompt, not the tests.
+
+### M2
+`pytest`: every combination of price, slot, budget, probabilities and haggle count is checked. None accepts over budget,
+at a wrong time, or without a budget.
 
 ## Live API calls made and estimated spend
 
