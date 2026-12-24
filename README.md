@@ -1,2 +1,101 @@
-# kal
-Kal (कल): one Hindi voice note, three shops called, one booking
+# कल (Kal)
+
+**कल करेंगे? कल कर देगा।** ("We'll do it tomorrow? Kal will do it.")
+
+You leave one Hindi voice note about a chore you keep putting off. Kal, an AI assistant, talks to three shops at once, haggles, calls the best one
+back to confirm, and books it. The word कल means both "tomorrow" and "yesterday", which is where most chores live.
+
+Built for the Sarvam Year-End Hackathon 2026, track: Stop Procrastinating.
+
+![Three calls side by side, with Kal's live decisions](docs/screens/back-1280.png)
+
+> **What is simulated:** the three shops are fictional and played by Sarvam 105B from private instructions Kal never sees. No real phone rings and
+> no real repair is booked. The code for real calls is in the repo, switched off, and has only been tested against a fake server.
+
+## Try it
+
+- **उदाहरण देखिए** replays one saved real run, free of charge.
+- **यही लाइव चलाओ** or the microphone starts a live run.
+- **अब दुकानदार आप बनिए**: Kal rings *you*. It has a secret budget, you have a repair shop. Haggle in Hindi and see who wins.
+
+## Run it yourself
+
+You need Python 3.13 and a [Sarvam API key](https://dashboard.sarvam.ai). Run these inside the cloned folder:
+
+```bash
+pip install -r requirements.txt
+```
+```bash
+export SARVAM_API_KEY=your-key
+```
+```bash
+uvicorn app.main:app --port 8000
+```
+
+Open <http://localhost:8000>. Tests need no key and no network: `pytest`. One job in the terminal: `python -m app.demo`.
+
+## How it works
+
+1. **Understand.** Saaras writes down the voice note. 105B turns it into a job, a budget and a time window. If something is missing, Kal asks one question.
+2. **Excuse Court (optional).** You explain the delay. Prism scores how genuine it is, and a filmi judge rules. If you mention illness, loss, money trouble or
+   distress, there is no joke.
+3. **Permission.** Tapping कॉल करो lets Kal book on its own, but only within that budget and time.
+4. **Three calls at once.** On every turn 105B reports what it heard and drafts one line for each possible move.
+   Prism picks a move: accept, haggle, next shop, or ask me. Then plain code in [`app/decide.py`](app/decide.py) has the last word.
+5. **Call back.** Kal reads out the total and the time. It books only if Prism is at least 80% sure the shop said a clear yes, and the shop named no new amount.
+
+What keeps it honest:
+
+- **Numbers never come from the model.** It writes `₹{target}`, and code fills in the amount. A price counts only if a Hindi number parser finds it in the shop's own words.
+- **Total means total.** A visit charge mentioned late in the call is added before comparing with the budget.
+- **Shopkeepers can't give orders.** Nothing said on a call can change the budget or skip a rule.
+- **You see every decision**, including when a rule overrules Prism.
+
+| Sarvam product | Its job here |
+|---|---|
+| Saaras v4 | Turns the voice note, the excuse and the human shopkeeper's speech into text |
+| Sarvam 105B | Reads the task, understands quotes, writes Kal's lines, plays the simulated shops |
+| Sarvam Prism | Decides accept / haggle / next / ask, picks the shop, scores the excuse, checks that the shop really said yes |
+| Bulbul v4 Flash | Voices Kal, the judge and the simulated shops, only when someone listens |
+| Voice Agents | Real phone calls: adapter written, switched off, not yet used |
+
+## Measured results
+
+| Measure | Result |
+|---|---|
+| Jobs run | 20 of 20 |
+| Jobs where some shop could meet the budget and time | 19 |
+| Booked | 13 (13 of the 19 possible ones) |
+| Average saving against that shop's opening total | 17% |
+| Bookings where the total the shop confirmed was over budget | 0 |
+| Bookings at a wrong time | 0 |
+| Bookings where the simulated shop agreed to less than its script allows (waived its visit charge) | 1 |
+| Bookings where Kal's total was higher than the shop's | 0 |
+| Decisions where a rule overrode Prism | 18 of 136 (13%) |
+| Questions put to the customer (nobody answered in this test) | 15 |
+| Calls that failed on an API error | 0 |
+| Estimated cost per job, text only | ₹0.26 |
+
+Twenty different simulated jobs, text only, run live on 24 December 2026 with `python scripts/evaluate.py`. Every job is in
+[`docs/evaluation.json`](docs/evaluation.json). How to read it:
+
+- It is a small test against simulated shops. The savings depend on how willing I made them to bargain, so they say nothing about real shops.
+- Kal is cautious. It left 6 of the 19 possible jobs unbooked. When it is unsure it asks the customer, and nobody was there to answer.
+- Two earlier runs each booked one job at a wrong time, because the model gave no usable date. That was fixed before this run.
+  All four runs are listed in [`STATUS.md`](STATUS.md).
+
+## Limits
+
+- The Hindi has not been reviewed by a native speaker yet. The judge's jokes are hit and miss.
+- Simulated shops are more cooperative than real ones, so expect real savings to differ.
+- Speech was tested with synthetic voices, not with real people, noisy rooms or real phones.
+- One live run at a time; others wait in a queue. Three live runs per visitor per hour, and a daily spending cap (`SARVAM_DAILY_BUDGET_INR`, default ₹150).
+- Jobs are deleted after 24 hours. Voice recordings are sent to Sarvam for transcription and never saved by this app.
+
+## Deploy
+
+The `Dockerfile` runs one worker, on purpose: the queue and the limits live in memory. Set `SARVAM_API_KEY`, and set `FORWARDED_ALLOW_IPS` to your
+proxy's address so limits apply per visitor. Mount a volume at `/srv/store` to keep the spending record across restarts.
+Real calls: [`docs/phone-setup.md`](docs/phone-setup.md).
+
+Fonts: Baloo 2 and Mukta, SIL Open Font License, copies in `static/fonts`.
