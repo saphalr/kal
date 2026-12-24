@@ -4,6 +4,8 @@ import base64
 import hashlib
 import json
 import os
+import time
+from collections import defaultdict, deque
 from pathlib import Path
 
 import httpx
@@ -13,6 +15,8 @@ from . import store
 BASE = "https://api.sarvam.ai"
 FIXTURES = Path(__file__).parent.parent / "fixtures"
 DEFAULT_CAP_INR = 150
+PER_MINUTE = {"chat": 55, "prism": 110, "stt": 140, "tts": 140}  # a little under Sarvam's limits
+_sent = defaultdict(deque)
 
 
 class SarvamError(Exception):
@@ -32,6 +36,18 @@ def _fixture(api, request):
     return FIXTURES / f"{api}-{digest}.json"
 
 
+async def _pace(api):
+    """Wait for a free place in the last minute, so a busy site slows down and doesn't drop calls."""
+    sent = _sent[api]
+    while True:
+        now = time.monotonic()
+        while sent and sent[0] < now - 60:
+            sent.popleft()
+        if len(sent) < PER_MINUTE[api]:
+            return sent.append(now)
+        await asyncio.sleep(sent[0] + 60 - now + 0.05)
+
+
 async def _post(api, path, request, cost, **kwargs):
     """`request` identifies the call for fixtures; KAL_FIXTURES is unset (live), "record" or "replay"."""
     mode = os.getenv("KAL_FIXTURES")
@@ -48,6 +64,7 @@ async def _post(api, path, request, cost, **kwargs):
     for attempt in range(4):
         if attempt:
             await asyncio.sleep(2 ** attempt)
+        await _pace(api)
         try:
             async with httpx.AsyncClient(base_url=BASE, headers=headers, timeout=45) as client:
                 res = await client.post(path, **kwargs)

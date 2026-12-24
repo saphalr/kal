@@ -68,6 +68,8 @@ function playUrl(url) {
     player.play().catch(done);
   });
 }
+// iPhones let a player speak later only if a tap has already started it once.
+document.addEventListener("click", () => { player.src = "/static/silence.mp3"; player.play().catch(() => {}); }, { once: true, capture: true });
 function stopSound() { playing++; player.pause(); }
 
 /* ---------- microphone ---------- */
