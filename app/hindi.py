@@ -74,6 +74,14 @@ def numbers(text):
     return found
 
 
+def amounts(text):
+    """Only the numbers marked as money: "₹700", "700 रुपये", "सात सौ रुपये"."""
+    text = _norm(text)
+    parts = re.split(r"(?:रुपय\w*|रुपए|रुपे|rupees?|rupaye|rs\b)", text)
+    before = [n[-1] for part in parts[:-1] if (n := numbers(part))]
+    return set(before) | {n[0] for part in text.split("₹")[1:] if (n := numbers(part))}
+
+
 def says_price(text, price):
     return price in numbers(text)
 
@@ -102,6 +110,20 @@ def slot_hi(when, now):
     clock = {0: f"{hour}", 15: f"सवा {hour}", 30: {1: "डेढ़", 2: "ढाई"}.get(hour, f"साढ़े {hour}"),
              45: f"पौने {hour % 12 + 1}"}.get(when.minute, f"{hour}:{when.minute:02d}")
     return f"{day_hi(when, now)} {part} {clock} बजे"
+
+
+def slot_en(when, now):
+    gap = (when.date() - now.date()).days
+    day = {0: "today", 1: "tomorrow"}.get(gap) or f"{when:%A} {when.day} {when:%B}"
+    return f"{day} at {when.hour % 12 or 12}:{when:%M} {when:%p}".replace(":00 ", " ")
+
+
+def window_en(start, end, now):
+    if not start:
+        return "soon"
+    part = "" if end and (end - start).total_seconds() > 5 * 3600 else (
+        " morning" if start.hour < 12 else " afternoon" if start.hour < 15 else " evening")
+    return slot_en(start, now).split(" at ")[0] + part
 
 
 def window_hi(start, end, now):

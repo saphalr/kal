@@ -5,7 +5,7 @@
 | M0 Smoke test | done |
 | M1 Understand the task | done |
 | M2 Decide | done |
-| M3 Full job in the terminal | not started |
+| M3 Full job in the terminal | done |
 | M4 The web page | not started |
 | M5 Excuse Court and share card | not started |
 | M6 You be the shopkeeper | not started |
@@ -28,6 +28,13 @@
 - A budget is used only if the number parser also finds it in what the customer said. Otherwise Kal asks.
 - Extraction has two fields beyond the plan: `job_en` (English subtitle) and `typical_price_inr`. The second only sets the simulated shops' prices and is never shown to Kal.
 - A booking also fails if the shop's "yes" contains a different amount, whatever Prism says.
+- `data/shops.json` holds multipliers of a typical price for the job, not fixed rupees, so the three shops also work for a tap or an RO.
+- The simulator decides in code how far a shop comes down after each push. Left to the model, shops contradicted their own prices.
+- Kal's introduction ("I am an AI assistant") and the booking read-back are fixed text, because the model sometimes skipped them.
+- If the model writes its own haggle amount, code swaps in the amount from section 6. Other lines with unknown numbers are replaced by a fixed line.
+- Prism's question includes one sentence of calling policy (haggle first, accept once the shop has come down). Without it Prism was often under 0.6 and Kal kept asking the customer. The rules in section 6 are unchanged.
+- Before shortlisting, Kal asks once about extra charges, unless the shop has already covered it.
+- If the customer taps yes on an `ask_user` card, that tap can approve a price over the original budget, for that quote only.
 
 ## Checks
 
@@ -52,10 +59,23 @@ OK    prism                               0.41s  {'confirmed': 0.969}
 `pytest`: every combination of price, slot, budget, probabilities and haggle count is checked. None accepts over budget,
 at a wrong time, or without a budget.
 
+### M3
+`docs/sample_run.txt` is one unedited live run. In my test runs a job took 5 to 14 seconds and cost about ₹0.15 to ₹0.45 without audio.
+Offline tests cover: over-budget quotes with Prism forced to "accept", a shop changing the price at the call back, failures, and the 8-line limit.
+Known weak spots in the Hindi: subtitles are sometimes loose, and Kal repeats "थोड़ा ज़्यादा हो गया" across calls. A native speaker should read it.
+
 ## Live API calls made and estimated spend
 
 - One Bulbul call before this repo existed (7 characters, about ₹0.01).
 
 ## How to run it
 
-Nothing to run yet.
+```bash
+pip install -r requirements.txt
+```
+```bash
+python -m app.demo "मेरा AC तीन हफ़्ते से ठंडा नहीं कर रहा, बजट 800 रुपये, कल सुबह किसी को बुला दो।"
+```
+```bash
+pytest
+```

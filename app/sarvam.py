@@ -76,7 +76,7 @@ async def transcribe(audio, filename="note.wav", content_type="audio/wav", mode=
     return data["transcript"].strip()
 
 
-async def chat(system, user, schema, max_tokens=700, temperature=0.5):
+async def chat(system, user, schema, max_tokens=700, temperature=0.5, retries=2):
     body = {
         "model": "sarvam-105b",
         "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
@@ -92,6 +92,8 @@ async def chat(system, user, schema, max_tokens=700, temperature=0.5):
     try:
         return json.loads(choice["message"]["content"])
     except (TypeError, ValueError):
+        if retries and os.getenv("KAL_FIXTURES") != "replay":  # it sometimes runs on until max_tokens
+            return await chat(system, user, schema, max_tokens + 200, temperature + 0.15, retries - 1)
         raise SarvamError(f"chat: unusable output, finish_reason={choice['finish_reason']}")
 
 

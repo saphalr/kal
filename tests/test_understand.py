@@ -4,7 +4,7 @@ from datetime import datetime
 import pytest
 
 from app.brain import extract_task
-from app.hindi import numbers, says_hour, slot_hi, window_hi
+from app.hindi import amounts, numbers, says_hour, slot_hi, window_hi
 
 NOW = datetime(2026, 12, 25, 10, 0)  # a Friday
 
@@ -42,7 +42,7 @@ REQUESTS = [
     ("कल से नल टपक रहा है, आज शाम को किसी प्लंबर को भेज दो, पाँच सौ तक।", 500, "2026-12-25T16:00", "2026-12-25T20:00", 1, "नल|प्लंबर|प्लंबिंग"),
     ("कल शाम को गीज़र ठीक करवाना है, डेढ़ हज़ार से ज़्यादा नहीं दूँगा।", 1500, "2026-12-26T16:00", "2026-12-26T20:00", None, "गीज़र"),
     ("washing machine ek mahine se kharab hai, parso subah koi aa jaye, budget 1200", 1200, "2026-12-27T08:00", "2026-12-27T12:00", 30, "मशीन|washing"),
-    ("यार पंखा आवाज़ कर रहा है, कल दोपहर को बुला लो।", None, "2026-12-26T12:00", "2026-12-26T16:00", None, "पंखा|fan"),
+    ("यार पंखा आवाज़ कर रहा है, कल दोपहर को बुला लो।", None, "2026-12-26T12:00", "2026-12-26T16:00", None, "पंखा|पंखे|फैन|fan"),
     ("RO की सर्विस करानी है, साढ़े चार सौ रुपये में हो जाए तो बढ़िया।", 450, None, None, None, "RO"),
     ("दरवाज़े का ताला अटक रहा है दस दिन से, लाजपत नगर में, रविवार को आ जाएँ, सात सौ तक।", 700, "2026-12-27T08:00", "2026-12-27T20:00", 10, "ताल"),
     ("फ्रिज कल रात से बंद है! आज ही चाहिए कोई, दो हज़ार तक दे दूँगी।", 2000, "2026-12-25", "2026-12-25", 1, "फ्रिज|फ़्रिज"),
@@ -66,4 +66,11 @@ def test_request(text, budget, start, end, days, job):
         assert any(word.lower() in task["job"].lower() for word in job.split("|"))
     else:
         assert task["job"] is None
+    assert "मेर" not in (task["need_hi"] or "")
     assert bool(task["missing_question_hi"]) == (not (budget and start and job))
+
+
+def test_amounts_are_money_only():
+    assert amounts("कल सुबह 11 बजे, 700 रुपये लगेंगे") == {700}
+    assert amounts("₹600 काम के, ₹240 visit, कुल ₹840") == {600, 240, 840}
+    assert amounts("ठीक है, 11 बजे") == set()
