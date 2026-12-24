@@ -62,13 +62,15 @@ async def extract_task(text, now):
     if task["budget_inr"] not in numbers(text):
         task["budget_inr"] = None  # not something the customer said
     start, end = parse_iso(task["window_start"]), parse_iso(task["window_end"])
+    if start and end and end <= start:
+        start = end = None
     day = said_day(text)
     if start and end and day is not None and start.date() == end.date():
         shift = now.date() + timedelta(days=day) - start.date()  # the model sometimes picks the wrong date
         start, end = start + shift, end + shift
-    elif day is not None and not (start and end):  # or misses it completely
+    elif day is not None and not (start and end) and "बजे" not in text:  # or gives no usable window
         start, end = (datetime(now.year, now.month, now.day) + timedelta(days=day, hours=h) for h in said_hours(text))
-    if not start or not end or end <= start or end <= now:
+    if not start or not end or end <= now:
         start = end = None
     task["window_start"] = start and start.isoformat(timespec="minutes")
     task["window_end"] = end and end.isoformat(timespec="minutes")
