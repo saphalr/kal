@@ -1,0 +1,151 @@
+{
+ "request": {
+  "model": "sarvam-105b",
+  "messages": [
+   {
+    "role": "system",
+    "content": "You read a customer's spoken Hindi or Hinglish request for a home or repair service and fill in a form.\n\nCalendar (India time). Now: 2026-12-25 10:00.\n2026-12-25 शुक्रवार आज\n2026-12-26 शनिवार कल (आने वाला)\n2026-12-27 रविवार परसों\n2026-12-28 सोमवार\n2026-12-29 मंगलवार\n2026-12-30 बुधवार\n2026-12-31 गुरुवार\n2027-01-01 शुक्रवार\n\nकल has two meanings. Attached to when someone should come, it is the coming day. Attached to something past (\"कल से खराब है\"), it is yesterday and says nothing about when to come. आज is always 2026-12-25.\n\nFields:\n- job: two to four Hindi words for the service, e.g. \"AC रिपेयर\". null if no task is named.\n- job_en: the same in English.\n- problem: one short Hindi phrase saying what is wrong, from the customer's words only. null if not said.\n- need_hi: the one short spoken sentence an assistant would say to a shop about this, such as \"एक घर का AC ठंडा नहीं कर रहा।\", \"एक घर में RO की सर्विस करवानी है।\" or \"एक जगह नल टपक रहा है।\" It is the customer's home, so never say मेरा or हमारा. State only what the customer said: add no symptom, brand, price or date. null if no task is named.\n- need_en: the same sentence in English.\n- area: the neighbourhood, only if said. Otherwise null.\n- budget_inr: the most the customer will pay, in rupees, only if said. Never guess. Otherwise null.\n- window_start, window_end: when someone should come, as YYYY-MM-DDTHH:MM. सुबह is 08:00 to 12:00, दोपहर 12:00 to 16:00, शाम 16:00 to 20:00, a whole day 08:00 to 20:00. Use exactly these hours unless the customer names a clock time: \"सुबह 10 बजे के बाद\" is 10:00 to 12:00. A range of days starts on the first day and ends on the last. Both null if the customer did not say when.\n- days_postponed: how many days the problem has existed or the task has been put off. A week is 7, a month is 30. null if not said.\n- missing_question_hi: one short, friendly Hindi question asking for whatever is missing among job, budget and time. null if all three are known.\n- typical_price_inr: a fair market price in a big Indian city for this job. Always fill it."
+   },
+   {
+    "role": "user",
+    "content": "बजट ढाई सौ है, साइकिल का पंक्चर, परसों शाम पाँच बजे के बाद।"
+   }
+  ],
+  "reasoning_effort": null,
+  "temperature": 0,
+  "max_tokens": 500,
+  "response_format": {
+   "type": "json_schema",
+   "json_schema": {
+    "name": "reply",
+    "strict": true,
+    "schema": {
+     "type": "object",
+     "properties": {
+      "job": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "job_en": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "problem": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "need_hi": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "need_en": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "area": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "budget_inr": {
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "window_start": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "window_end": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "days_postponed": {
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "missing_question_hi": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "typical_price_inr": {
+       "type": "integer"
+      }
+     },
+     "required": [
+      "job",
+      "job_en",
+      "problem",
+      "need_hi",
+      "need_en",
+      "area",
+      "budget_inr",
+      "window_start",
+      "window_end",
+      "days_postponed",
+      "missing_question_hi",
+      "typical_price_inr"
+     ],
+     "additionalProperties": false
+    }
+   }
+  }
+ },
+ "response": {
+  "id": "20261224_18af09e7-f527-44a6-8e4a-822b8c955336",
+  "choices": [
+   {
+    "finish_reason": "stop",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "content": "{\n  \"job\": \"साइकिल पंक्चर\",\n  \"job_en\": \"Bicycle puncture\",\n  \"problem\": null,\n  \"need_hi\": \"एक जगह साइकिल का पंक्चर करवाना है।\",\n  \"need_en\": \"A bicycle puncture needs to be fixed at one place.\",\n  \"area\": null,\n  \"budget_inr\": 250,\n  \"window_start\": \"2026-12-27T17:00\",\n  \"window_end\": \"2026-12-27T20:00\",\n  \"days_postponed\": null,\n  \"missing_question_hi\": null,\n  \"typical_price_inr\": 50\n}",
+     "refusal": null,
+     "reasoning_content": null,
+     "role": "assistant",
+     "tool_calls": null
+    }
+   }
+  ],
+  "created": 1798129301,
+  "model": "sarvam-105b",
+  "object": "chat.completion",
+  "service_tier": null,
+  "system_fingerprint": null,
+  "usage": {
+   "completion_tokens": 176,
+   "prompt_tokens": 721,
+   "total_tokens": 897,
+   "completion_tokens_details": {
+    "accepted_prediction_tokens": null,
+    "audio_tokens": null,
+    "reasoning_tokens": 0,
+    "rejected_prediction_tokens": null
+   },
+   "prompt_tokens_details": {
+    "audio_tokens": null,
+    "cached_tokens": 672
+   }
+  }
+ }
+}

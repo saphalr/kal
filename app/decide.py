@@ -42,7 +42,9 @@ def haggle_target(price, budget, haggles_used):
 async def ask_prism_move(state):
     answers = await sarvam.prism(state, {"move": {
         "type": "choice", "instructions": "You are booking a home service by phone for a customer. "
-        "What should the caller do next with this shop's latest quote?", "criteria": MOVES}})
+        "What should the caller do next with this shop's latest quote? The total already includes any visit charge. "
+        "A good caller haggles on a first quote, accepts once the shop has come down or is cheap and the total fits the budget, "
+        "and leaves when the shop will not move and is still over budget.", "criteria": MOVES}})
     return answers["move"]
 
 
@@ -52,7 +54,8 @@ async def choose_shop(task, quotes):
     if len(quotes) < 2:
         return by_price, None
     probs = (await sarvam.prism({"task": task, "quotes": quotes}, {"shop": {
-        "type": "choice", "instructions": "Which quote is best for this customer?",
+        "type": "choice", "instructions": "Every quote here fits the customer's time and budget. Which one should be booked? "
+        "A clearly lower total price wins, unless the difference is small.",
         "criteria": {s: f"{q['shop']}: {q['total']} rupees in total, {q['slot']}" for s, q in quotes.items()}}}))["shop"]
     top = max(probs, key=probs.get)
     if probs[top] >= SURE:
