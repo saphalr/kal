@@ -76,7 +76,7 @@ async def transcribe(audio, filename="note.wav", content_type="audio/wav", mode=
     return data["transcript"].strip()
 
 
-async def chat(system, user, schema, max_tokens=700, temperature=0.5, retries=2):
+async def chat(system, user, schema=None, max_tokens=700, temperature=0.5, retries=2):
     body = {
         "model": "sarvam-105b",
         "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
@@ -84,12 +84,15 @@ async def chat(system, user, schema, max_tokens=700, temperature=0.5, retries=2)
         "temperature": temperature,
         "max_tokens": max_tokens,
         "frequency_penalty": 0.2,  # without it, JSON output sometimes ends in endless blank lines
-        "response_format": {"type": "json_schema",
-                            "json_schema": {"name": "reply", "strict": True, "schema": schema}},
     }
+    if schema:
+        body["response_format"] = {"type": "json_schema",
+                                   "json_schema": {"name": "reply", "strict": True, "schema": schema}}
     data = await _post("chat", "/v1/chat/completions", body, json=body, cost=lambda d: (
         d["usage"]["prompt_tokens"] * 10 + d["usage"]["completion_tokens"] * 25) / 1e6)
     choice = data["choices"][0]
+    if not schema:
+        return choice["message"]["content"] or ""
     try:
         return json.loads(choice["message"]["content"])
     except (TypeError, ValueError):

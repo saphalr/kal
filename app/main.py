@@ -17,7 +17,7 @@ from .hindi import parse_iso, window_en, window_hi
 STATIC = Path(__file__).parent.parent / "static"
 MAX_UPLOAD = 1_000_000
 AUDIO_TYPES = {"audio/webm": "webm", "audio/ogg": "ogg", "audio/mp4": "mp4", "audio/mpeg": "mp3", "audio/wav": "wav"}
-LIMITS = {"run": 3, "understand": 12}  # per visitor per hour
+LIMITS = {"run": 3, "understand": 20}  # per visitor per hour
 
 _visits = defaultdict(deque)
 _tasks = set()
@@ -118,6 +118,20 @@ async def understand(request: Request, audio: UploadFile | None = File(None), te
     else:
         job_id = store.new_job({"text": said, "task": task})
     return {"job_id": job_id, "said": said, "task": public_task(task)}
+
+
+JUDGE_VOICE = "advait_hi_character"
+
+
+@app.post("/api/court")
+async def court(request: Request, job_id: str = Form(), audio: UploadFile | None = File(None), text: str | None = Form(None)):
+    """बहाना कोर्ट: optional, and never a joke about something painful."""
+    limit(request, "understand")
+    job = job_or_404(job_id)
+    reason = await heard(audio, text)
+    verdict = await brain.judge_excuse(reason, job["task"]["job"])
+    voice = JUDGE_VOICE if verdict["kind"] == "joke" else calls.KAL_VOICE
+    return {**verdict, "said": reason, "line_id": store.add_line(job_id, verdict["line"]["hi"], voice)}
 
 
 class Start(BaseModel):

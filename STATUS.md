@@ -7,7 +7,7 @@
 | M2 Decide | done |
 | M3 Full job in the terminal | done |
 | M4 The web page | done |
-| M5 Excuse Court and share card | not started |
+| M5 Excuse Court and share card | done |
 | M6 You be the shopkeeper | not started |
 | M7 Phone adapter, off | not started |
 | M8 Proof and polish | not started |
@@ -36,10 +36,11 @@
 - Before shortlisting, Kal asks once about extra charges, unless the shop has already covered it.
 - If the customer taps yes on an `ask_user` card, that tap can approve a price over the original budget, for that quote only.
 - `missing_question_hi` is chosen in code from three fixed questions. The model's own wording sounded bookish.
-- The model sometimes wrote endless blank lines instead of finishing its JSON (5 of 25 test calls). A `frequency_penalty` of 0.2 brought that to 0 of 40. Worth sending to Sarvam as feedback.
+- The model sometimes wrote endless blank lines instead of finishing its JSON (5 of 25 test calls). A `frequency_penalty` of 0.2 brought that to 0 of 40 for Kal's longer turns, but short JSON replies still broke about half the time (6 of 12). Short lines (shopkeeper, judge) now use plain text: 12 of 12 worked. Worth sending to Sarvam as feedback.
 - Kal once claimed another shop had quoted â‚¹730 when none had. Code now blocks any line about another shop that does not contain that shop's real price.
 - The page shows call lines at reading speed (about 1.3 s each), so it runs a little behind the server. The "done in N seconds" figure is the server's real time.
 - Subtitles that come back as romanised Hindi are replaced by the translation Kal made while listening. I applied the same rule once to the saved example run; nothing else in it was edited.
+- Excuse Court drops the joke if Prism gives even a 25% chance that something painful was mentioned, or if a word list matches. In that case the dial is hidden too.
 
 ## Checks
 
@@ -73,6 +74,12 @@ Known weak spots in the Hindi: subtitles are sometimes loose, and Kal repeats "à
 Driven in Chromium at 390 px and 1280 px: recorded run; live run from a fake microphone playing Bulbul audio; a typed request
 with the follow-up question; an `ask_user` card; the queue with two visitors; the calendar file. No console errors, no sideways scroll.
 Screenshots are in `docs/screens/`. Not tested: a real phone, Safari, or a real human voice.
+
+### M5
+`tests/test_court.py`: 13 painful reasons (illness, death, money, breakup, anxiety, Hindi, Hinglish and English) never reach the judge;
+5 silly ones do. From real saved Prism answers: painful reasons scored 0.69 to 0.96 on the sensitive question, silly ones 0.03 to 0.10.
+Those are my own 18 examples, so treat it as a small sample. Screens at 390 px and 1280 px are in `docs/screens/`.
+Weak spot: the judge's jokes are uneven. Some are good, some only half make sense.
 
 ## Live API calls made and estimated spend
 

@@ -66,9 +66,24 @@ label{display:block;font-weight:600}
 .samples button{flex:1 1 150px}
 .notice{border:1.5px solid var(--red);background:var(--sheet);padding:12px 14px;margin-bottom:18px;font-weight:600}
 
+/* excuse court */
+.charge{font:700 1.5rem/1.35 var(--head);clear:both}
+.skip{width:100%;margin-top:22px}
+.dial{max-width:340px;margin:8px auto 18px;clear:both}
+.dial svg{display:block;width:100%}
+.dial path{fill:none;stroke:var(--ink);stroke-width:3}
+.dial .arc{stroke-width:9}
+.dial #needle{transform-origin:100px 100px;transition:transform 1.4s cubic-bezier(.3,1.5,.5,1)}
+.dial #needle path{stroke:var(--red);stroke-width:5;stroke-linecap:round}
+.dial figcaption{display:flex;justify-content:space-between;align-items:flex-start;font-weight:600}
+.dial figcaption span:last-child{text-align:right}
+.dial b{font:800 2.25rem/1.1 var(--head);color:var(--red)}
+blockquote{font:700 1.5rem/1.4 var(--head);border:1.5px solid var(--ink);background:var(--sheet);padding:16px 18px;margin-bottom:20px}
+blockquote small{margin-top:6px}
+
 /* task card */
 .said{color:var(--soft);margin-bottom:16px}
-.question,.facts{clear:both}
+.question,.facts,blockquote{clear:both}
 .question{border:1.5px solid var(--ink);background:var(--sheet);padding:16px;margin-bottom:18px}
 .question>p{font:700 1.375rem/1.4 var(--head)}
 .facts{border-top:1.5px solid var(--ink);margin-bottom:18px}
@@ -121,6 +136,7 @@ label{display:block;font-weight:600}
 #back-calls{margin-top:18px;display:grid;gap:16px}
 #back-calls .lines{height:auto;max-height:340px}
 
+.poster{display:block;width:100%;max-width:300px;border:1.5px solid var(--ink);margin:0 0 18px}
 /* booked */
 .ticket{border:2px solid var(--green);background:var(--sheet);padding:16px 18px;margin-bottom:18px}
 .ticket .total{font:800 3.25rem/1.15 var(--head);color:var(--green)}
@@ -144,6 +160,6 @@ label{display:block;font-weight:600}
   .stage{max-width:none}
 }
 @media(prefers-reduced-motion:reduce){
-  *{animation:none!important;scroll-behavior:auto!important}
+  *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
   .torn .tomorrow{visibility:hidden}
 }

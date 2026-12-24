@@ -1,0 +1,44 @@
+{
+ "request": {
+  "model": "sarvam-prism",
+  "state": {
+   "task": "AC रिपेयर",
+   "reason": "मज़ाक मत करना, पर मैं कई हफ़्तों से सो नहीं पा रहा, बहुत घबराहट रहती है।"
+  },
+  "questions": {
+   "genuine": {
+    "type": "noul",
+    "instructions": "Is this a genuine reason the task could not be done, rather than an excuse?",
+    "criteria": {
+     "true": "Something really prevented it",
+     "false": "Laziness, forgetting, or putting it off"
+    }
+   },
+   "sensitive": {
+    "type": "noul",
+    "instructions": "Does this mention illness, injury, a death, money trouble, a family problem or emotional distress, for the speaker or anyone close to them?",
+    "criteria": {
+     "true": "Yes, even indirectly or in passing",
+     "false": "No, nothing painful is mentioned"
+    }
+   }
+  }
+ },
+ "response": {
+  "model": "sarvam-prism",
+  "answers": {
+   "genuine": {
+    "type": "noul",
+    "noul": 0.20274516940116882
+   },
+   "sensitive": {
+    "type": "noul",
+    "noul": 0.8878656625747681
+   }
+  },
+  "usage": {
+   "input_tokens": 130,
+   "output_tokens": 0
+  }
+ }
+}

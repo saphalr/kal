@@ -1,0 +1,44 @@
+{
+ "request": {
+  "model": "sarvam-prism",
+  "state": {
+   "task": "AC रिपेयर",
+   "reason": "नींद आ गई थी, फिर भूल गया।"
+  },
+  "questions": {
+   "genuine": {
+    "type": "noul",
+    "instructions": "Is this a genuine reason the task could not be done, rather than an excuse?",
+    "criteria": {
+     "true": "Something really prevented it",
+     "false": "Laziness, forgetting, or putting it off"
+    }
+   },
+   "sensitive": {
+    "type": "noul",
+    "instructions": "Does this mention illness, injury, a death, money trouble, a family problem or emotional distress, for the speaker or anyone close to them?",
+    "criteria": {
+     "true": "Yes, even indirectly or in passing",
+     "false": "No, nothing painful is mentioned"
+    }
+   }
+  }
+ },
+ "response": {
+  "model": "sarvam-prism",
+  "answers": {
+   "genuine": {
+    "type": "noul",
+    "noul": 0.0842410996556282
+   },
+   "sensitive": {
+    "type": "noul",
+    "noul": 0.041195958852767944
+   }
+  },
+  "usage": {
+   "input_tokens": 113,
+   "output_tokens": 0
+  }
+ }
+}
