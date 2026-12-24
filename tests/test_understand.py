@@ -89,3 +89,17 @@ def test_amounts_are_money_only():
 def test_day_words(text, day):
     from app.hindi import said_day
     assert said_day(text) == day
+
+
+@pytest.mark.parametrize("start,end", [(None, None), ("2026-12-27T16:00", "2026-12-27T20:00")])
+def test_code_repairs_a_missing_or_wrong_date(monkeypatch, start, end):
+    from datetime import datetime
+
+    from app import brain, sarvam
+
+    async def chat(*args, **kwargs):
+        return {"job": "गीज़र रिपेयर", "job_en": "Geyser repair", "problem": None, "need_hi": "x", "need_en": "x", "area": None, "budget_inr": None,
+                "window_start": start, "window_end": end, "days_postponed": None, "typical_price_inr": 500}
+    monkeypatch.setattr(sarvam, "chat", chat)
+    task = asyncio.run(brain.extract_task("गीज़र ख़राब है, परसों शाम को किसी को बुला दो", datetime(2026, 12, 24, 22, 0)))
+    assert (task["window_start"], task["window_end"]) == ("2026-12-26T16:00", "2026-12-26T20:00")

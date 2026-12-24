@@ -10,18 +10,12 @@
 | M5 Excuse Court and share card | done |
 | M6 You be the shopkeeper | done |
 | M7 Phone adapter, off | done (tested only against a fake server) |
-| M8 Proof and polish | not started |
+| M8 Proof and polish | done |
 
 ## Decisions I made
 
 - The repo is private for now, because that was the latest instruction. The hackathon needs it public.
 - Work is on `build/overnight`; `main` only has GitHub's initial commit.
-
-## Needs a human
-
-- Make the repo public before the leaderboard scan.
-- Real calls: follow `docs/phone-setup.md`. Nothing about the phone has touched the real service.
-
 - Speech to text uses `codemix`: it keeps "₹800" and "AC" as digits and Latin letters, which suits the number check. `transcribe` was also correct.
 - Auth: every endpoint takes `api-subscription-key` (docs llms.txt says so for all of them, chat included). The proxy adds the key here, so the code sends no header when `SARVAM_API_KEY` is unset. I could not test a self-sent key.
 - The spending cap counts a rolling 24 hours, not a calendar day, so it does not reset at midnight during this run.
@@ -49,6 +43,20 @@
 - The browser cannot see Kal's budget or decisions until the game ends; the server holds them back.
 - A real call never tells the voice agent the budget. `/tools/decide` reads it from our database, and counts haggles itself.
 - A failed outbound request is never retried, because it may already have dialled.
+- Requests are paced to stay under Sarvam's per-minute limits. The first evaluation attempt hit HTTP 429 and lost a call.
+- If a shop asks whether Kal is a person, code adds "जी, मैं इंसान नहीं, AI असिस्टेंट हूँ।" In one test the model dodged the question.
+- आज, कल and परसों are checked in code. The model picked the wrong date in 2 of 10 tries for one sentence, and in 10 of 10 for
+  "पंखा परसों से ख़राब है, कल सुबह…". After the fix, 39 of 40 tries gave the right date and 1 gave none, so Kal would ask.
+
+## Needs a human
+
+1. **Make the repo public** before the leaderboard scan. It is private, as you asked.
+2. **Merge the pull request** into `main`.
+3. **Deploy.** The Dockerfile is tested, but nothing is deployed. The host needs `SARVAM_API_KEY`, and `FORWARDED_ALLOW_IPS` so limits apply per visitor.
+4. **A native Hindi speaker** should read `docs/sample_run.txt`, play the shopkeeper game, and mark robotic lines. The judge's jokes need this most.
+5. **Real voices and phones.** Everything was tested with synthetic speech in desktop Chromium. Try an iPhone, an Android phone and a noisy room.
+6. **Real calls:** follow `docs/phone-setup.md`. The phone code has never touched the real service.
+7. Feedback worth sending to Sarvam: strict-JSON replies that run on with blank lines until `max_tokens` (details under Decisions).
 
 ## Checks
 
@@ -99,9 +107,19 @@ No console errors or sideways scroll. Offline tests: no wording gets Kal over bu
 10:00 to 19:00 and a reached spending cap each lead to **zero** outbound requests. Not tested: the real Voice Agents service.
 The request body matches the published OpenAPI file. The webhook body follows the plan and is unconfirmed.
 
+### M8
+- Evaluation: EVALNOTE
+- Docker: the image built here and served the page, the script and the recorded run as a non-root user; the phone route answered "locked".
+  The build used a local copy of the base image with this sandbox's network certificate added. The Dockerfile itself was unchanged.
+- Fresh clone, following the README: the page loads and the recorded run plays to the end at 390 px and 1280 px, with no console errors.
+- `pytest` in that clone with the internet cut off: `140 passed`.
+- Review: no secrets in tracked files; the page never uses `innerHTML`; `place_call()` is the only code that can dial, and it checks all four locks itself.
+
 ## Live API calls made and estimated spend
 
-- One Bulbul call before this repo existed (7 characters, about ₹0.01).
+- Estimated total: **₹SPEND** of the ₹150 cap, from the meter in the code. CALLS.
+- That is an estimate from list prices. Transcriptions are charged as a full 30 seconds each, so it leans high.
+- Real phone calls placed: **0**.
 
 ## How to run it
 

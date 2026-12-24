@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from . import sarvam
-from .hindi import DAYS, numbers, parse_iso, said_day
+from .hindi import DAYS, numbers, parse_iso, said_day, said_hours
 
 IST = ZoneInfo("Asia/Kolkata")
 
@@ -66,6 +66,8 @@ async def extract_task(text, now):
     if start and end and day is not None and start.date() == end.date():
         shift = now.date() + timedelta(days=day) - start.date()  # the model sometimes picks the wrong date
         start, end = start + shift, end + shift
+    elif day is not None and not (start and end):  # or misses it completely
+        start, end = (datetime(now.year, now.month, now.day) + timedelta(days=day, hours=h) for h in said_hours(text))
     if not start or not end or end <= start or end <= now:
         start = end = None
     task["window_start"] = start and start.isoformat(timespec="minutes")
