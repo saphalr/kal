@@ -137,6 +137,20 @@ blockquote small{margin-top:6px}
 #back-calls .lines{height:auto;max-height:340px}
 
 .poster{display:block;width:100%;max-width:300px;border:1.5px solid var(--ink);margin:0 0 18px}
+/* you be the shopkeeper */
+.dare{width:100%;margin-top:10px;border-width:2px;border-color:var(--red);font-size:1.3125rem;padding:14px 20px 11px}
+.rules{clear:both;list-style:none;padding:0;border-top:1.5px solid var(--ink);margin-bottom:20px;font-size:1.1875rem}
+.rules li{padding:11px 0 9px;border-bottom:1px solid var(--line)}
+.incoming{clear:both;border:1.5px solid var(--ink);background:var(--sheet);padding:28px 18px 18px;display:grid;gap:10px;text-align:center}
+.caller{font:800 4rem/1.2 var(--head);color:var(--red);margin-bottom:14px;animation:ring .5s steps(2) infinite alternate}
+#talk,#reveal{clear:both}
+#talk .lines{height:min(46vh,400px)}
+.tally dt{width:auto;flex:1}.tally dd{font:800 1.75rem/1.2 var(--head)}.tally .secret{color:var(--red)}
+.split{height:22px;border:1.5px solid var(--ink);background:var(--red);margin-bottom:8px}
+.split i{display:block;height:100%;width:0;background:var(--green)}
+.share{margin-bottom:20px;font-weight:600}
+.inside{margin:28px 0 12px}
+
 /* booked */
 .ticket{border:2px solid var(--green);background:var(--sheet);padding:16px 18px;margin-bottom:18px}
 .ticket .total{font:800 3.25rem/1.15 var(--head);color:var(--green)}
@@ -149,12 +163,13 @@ blockquote small{margin-top:6px}
   main{padding-top:44px}
   body[data-screen="home"] main,body[data-screen="done"] main{display:grid;grid-template-columns:400px 1fr;gap:72px;align-items:start}
   body[data-screen="home"] .pad,body[data-screen="done"] .pad{--u:400px;width:400px}
-  body[data-screen="card"] main,body[data-screen="court"] main{display:grid;grid-template-columns:240px minmax(0,600px);gap:56px;align-items:start}
-  body:is([data-screen="card"],[data-screen="court"]) .pad{--u:240px;width:240px}
-  body:is([data-screen="card"],[data-screen="court"]) .wall{float:none;margin:0}
+  body:is([data-screen="card"],[data-screen="court"],[data-screen="shop"]) main{display:grid;grid-template-columns:240px minmax(0,600px);gap:56px;align-items:start}
+  body:is([data-screen="card"],[data-screen="court"],[data-screen="shop"]) .pad{--u:240px;width:240px}
+  body:is([data-screen="card"],[data-screen="court"],[data-screen="shop"]) .wall{float:none;margin:0}
   body[data-screen="calls"] main{display:block;padding-top:28px}
-  body:is([data-screen="calls"],[data-screen="shop"]) .pad{--u:132px;width:132px}
+  body[data-screen="calls"] .pad{--u:132px;width:132px}
   .phones{grid-template-columns:repeat(3,minmax(0,1fr));clear:both}
+  #reveal .phones{grid-template-columns:1fr 1fr}
   .fields{grid-template-columns:1fr 1fr}
   .actions{grid-template-columns:1fr 1fr}
   .stage{max-width:none}

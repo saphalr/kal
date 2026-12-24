@@ -46,6 +46,7 @@
         <button class="ink" id="play-recorded">उदाहरण देखिए<small>Recorded run</small></button>
         <button class="plain" id="run-sample">यही लाइव चलाओ<small>Run the example live</small></button>
       </div>
+      <button class="plain dare" id="be-shop">अब दुकानदार आप बनिए<small>You be the shopkeeper: Kal rings you, and you haggle</small></button>
     </section>
 
     <section id="court" hidden>
@@ -105,6 +106,35 @@
       <p class="simulated">ये दुकानें असली नहीं हैं। दुकानदार Sarvam 105B बन रहा है।<small>Simulated shops, played by an AI. No real phone rings.</small></p>
       <div class="phones" id="phones"></div>
       <div id="back-calls"></div>
+    </section>
+
+    <section id="shop" hidden>
+      <h2 tabindex="-1"><span id="shop-title"></span><small id="shop-title-en"></small></h2>
+      <div id="brief">
+        <ul class="rules">
+          <li>आपकी AC रिपेयर की दुकान है। इस काम में आपका अपना ख़र्चा ₹500 है।<small>You run an AC repair shop. This job costs you ₹500 to do.</small></li>
+          <li>कल का बजट राज़ है। जितना ज़्यादा दाम निकलवा सकें, निकलवाइए।<small>Kal's budget is secret. Get the best price you can.</small></li>
+          <li>दाम और समय बोलिए, जैसे “बारह सौ लगेंगे, कल ग्यारह बजे”।<small>Say a price and a time, for example "₹1200, tomorrow at 11".</small></li>
+        </ul>
+        <button class="red big" id="ready">दुकान खोलो<small>Open the shop</small></button>
+      </div>
+      <div id="incoming" class="incoming" hidden>
+        <p class="caller">कल<small>AI assistant, calling your shop</small></p>
+        <button class="green big" id="pick-up">फ़ोन उठाओ<small>Pick up</small></button>
+        <button class="plain" id="decline">काट दो<small>Decline</small></button>
+      </div>
+      <div id="talk" hidden>
+        <div class="phone"><div class="lines" id="talk-lines" tabindex="0" role="group" aria-label="बातचीत"></div></div>
+        <div class="speak">
+          <button class="mic" data-mic="talk" id="talk-mic"><span class="mic-face"></span></button>
+          <p class="mic-label" data-mic-label="talk">दबाकर जवाब दीजिए<small>Tap, speak, tap again</small></p>
+        </div>
+        <form class="type" id="talk-form">
+          <label for="talk-text">या लिख दीजिए <small>or type it</small></label>
+          <div><input id="talk-text" maxlength="300" autocomplete="off" lang="hi"><button class="plain" id="talk-send">बोलो</button></div>
+        </form>
+      </div>
+      <div id="reveal" hidden></div>
     </section>
 
     <section id="done" hidden>
