@@ -58,6 +58,11 @@ def events(job_id, after=0):
     return [{"seq": s, "ts": ts, "type": t, **json.loads(d)} for s, ts, t, d in rows]
 
 
+def job_of_attempt(attempt_id):
+    rows = _q("SELECT job_id FROM events WHERE type='phone_call' AND json_extract(data,'$.attempt_id')=?", (str(attempt_id),))
+    return rows[0][0] if rows else None
+
+
 def add_line(job_id, text, speaker):
     line_id = secrets.token_urlsafe(12)
     _q("INSERT INTO lines VALUES(?,?,?,?)", (line_id, job_id, text, speaker))

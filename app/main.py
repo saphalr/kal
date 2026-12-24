@@ -6,23 +6,24 @@ from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi import FastAPI, File, Form, Header, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
-from . import brain, calls, sarvam, store
+from . import brain, calls, phone, sarvam, store
 from .hindi import parse_iso, window_en, window_hi
 
 STATIC = Path(__file__).parent.parent / "static"
 MAX_UPLOAD = 1_000_000
 AUDIO_TYPES = {"audio/webm": "webm", "audio/ogg": "ogg", "audio/mp4": "mp4", "audio/mpeg": "mp3", "audio/wav": "wav"}
-LIMITS = {"run": 3, "understand": 20}  # per visitor per hour
+LIMITS = {"run": 3, "understand": 20, "game": 6, "speak": 60}  # per visitor per hour
 
 _visits = defaultdict(deque)
 _tasks = set()
 _one_run = asyncio.Lock()
 _queue = []
+MAX_GAMES = 3  # games are slow and light, so they skip the queue, but share its rate limit
 _audio_locks = defaultdict(asyncio.Lock)
 
 
@@ -66,6 +67,12 @@ def limit(request, kind):
     if len(visits) >= LIMITS[kind]:
         raise HTTPException(429, "limit")
     visits.append(now)
+
+
+def keep(work):
+    task = asyncio.create_task(work)
+    _tasks.add(task)  # asyncio only holds a weak reference
+    task.add_done_callback(_tasks.discard)
 
 
 def job_or_404(job_id):
@@ -128,6 +135,8 @@ async def court(request: Request, job_id: str = Form(), audio: UploadFile | None
     """बहाना कोर्ट: optional, and never a joke about something painful."""
     limit(request, "understand")
     job = job_or_404(job_id)
+    if job.get("game"):
+        raise HTTPException(404, "not found")
     reason = await heard(audio, text)
     verdict = await brain.judge_excuse(reason, job["task"]["job"])
     voice = JUDGE_VOICE if verdict["kind"] == "joke" else calls.KAL_VOICE
@@ -165,15 +174,15 @@ async def start(job_id: str, body: Start, request: Request):
         finally:
             _queue.remove(job_id)
             calls.Job.running.pop(job_id, None)
-    background = asyncio.create_task(go())
-    _tasks.add(background)
-    background.add_done_callback(_tasks.discard)
+    keep(go())
     return {"ok": True}
 
 
 @app.get("/api/jobs/{job_id}")
 async def read_job(job_id: str, after: int = 0):
     job = job_or_404(job_id)
+    if job.get("game"):
+        raise HTTPException(404, "not found")
     return {"task": public_task(job["task"]), "events": store.events(job_id, after), "running": job_id in calls.Job.running}
 
 
@@ -207,6 +216,104 @@ async def audio(line_id: str):
     return FileResponse(path, media_type="audio/mpeg")
 
 
+@app.post("/api/game")
+async def game(request: Request):
+    """You be the shopkeeper: the visitor has just picked up Kal's call."""
+    if sum(isinstance(j, calls.Game) for j in calls.Job.running.values()) >= MAX_GAMES:
+        raise HTTPException(429, "busy")
+    limit(request, "game")
+    if store.spent() >= sarvam.cap():
+        raise sarvam.BudgetReached("cap")
+    job_id = store.new_job({"text": "", "game": True, "started": True, "task": {}})
+    run = calls.Game(job_id, calls.game_budget())
+
+    async def go():
+        try:
+            await calls.run_game(run)
+        except Exception:
+            calls.log.exception("game failed")
+            run.emit("done", total=None, winner="nobody", error="sarvam")
+        finally:
+            calls.Job.running.pop(job_id, None)
+    keep(go())
+    return {"job_id": job_id}
+
+
+SECRETS = {"decision", "subtitle"}  # these show Kal's thinking, so they wait for the reveal
+
+
+@app.get("/api/game/{job_id}")
+async def read_game(job_id: str, after: int = 0):
+    if not job_or_404(job_id).get("game"):
+        raise HTTPException(404, "not found")
+    events = store.events(job_id)
+    over = any(e["type"] == "done" for e in events)
+    return {"over": over, "running": job_id in calls.Job.running,
+            "events": [e for e in events if e["seq"] > after and (over or e["type"] not in SECRETS)]}
+
+
+@app.post("/api/game/{job_id}/speak")
+async def speak(request: Request, job_id: str, audio: UploadFile | None = File(None), text: str | None = Form(None)):
+    limit(request, "speak")
+    run = calls.Job.running.get(job_id)
+    turn = isinstance(run, calls.Game) and run.keeper.turn
+    if not turn or turn.done():
+        raise HTTPException(409, "not your turn")
+    said = await heard(audio, text)
+    if turn.done():
+        raise HTTPException(409, "not your turn")
+    turn.set_result(said)
+    return {"said": said}
+
+
+class PhoneCall(BaseModel):
+    job_id: str
+    number: str = Field(max_length=20)
+
+
+@app.post("/api/phone/call")
+async def phone_call(body: PhoneCall, x_admin_token: str = Header("")):
+    """Off unless every lock in app/phone.py is open."""
+    if phone.missing_locks(body.number, x_admin_token, brain.india_now()):
+        raise HTTPException(403, "locked")  # before the job lookup, so a stranger learns nothing
+    if not job_or_404(body.job_id)["task"].get("job"):
+        raise HTTPException(409, "cannot start")
+    try:
+        return {"attempt_id": await phone.place_call(body.job_id, body.number, x_admin_token)}
+    except phone.Locked as e:
+        raise HTTPException(403, str(e))
+
+
+@app.post("/hooks/call/{secret}")
+async def call_hook(secret: str, body: dict):
+    if not phone.token_ok("WEBHOOK_SECRET", secret) or not phone.record_result(body):
+        raise HTTPException(404, "not found")
+    return {"ok": True}
+
+
+class Quote(BaseModel):
+    job_id: str
+    price: int | None = Field(None, ge=0, le=1_000_000)
+    visit_charge: int | None = Field(None, ge=0, le=1_000_000)
+    slot_iso: str | None = Field(None, max_length=40)
+    transcript: str = Field("", max_length=20_000)
+
+    @field_validator("price", "visit_charge", "slot_iso", mode="before")
+    @classmethod
+    def blank(cls, value):
+        return None if value in ("", "null", "None") else value  # agents send empty strings
+
+
+@app.post("/tools/decide")
+async def tool_decide(body: Quote, authorization: str = Header("")):
+    """The voice agent asks this in the middle of a real call, so real calls follow the same rules."""
+    if not phone.token_ok("TOOL_TOKEN", authorization.removeprefix("Bearer ")):
+        raise HTTPException(403, "locked")
+    if not job_or_404(body.job_id)["task"].get("job"):
+        raise HTTPException(404, "not found")
+    return await phone.decide_live(body.job_id, body.price, body.visit_charge, body.slot_iso, body.transcript)
+
+
 def _ics(text):
     return text.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\r", "").replace("\n", "\\n")
 
@@ -214,7 +321,7 @@ def _ics(text):
 @app.get("/api/jobs/{job_id}/booking.ics")
 async def booking_ics(job_id: str):
     task = job_or_404(job_id)["task"]
-    booked = next((e["booked"] for e in store.events(job_id) if e["type"] == "done"), None)
+    booked = next((e.get("booked") for e in store.events(job_id) if e["type"] == "done"), None)
     if not booked:
         raise HTTPException(404, "nothing booked")
 

@@ -40,6 +40,8 @@ const ERRORS = {
   empty: ["कुछ तो बताइए।", "Please say or type something."],
   "too big": ["रिकॉर्डिंग बहुत बड़ी है। छोटा करके बोलिए।", "That recording is too large. Keep it shorter."],
   mic: ["माइक नहीं मिला। नीचे लिख दीजिए।", "No microphone access. You can type instead."],
+  busy: ["सारी लाइनें व्यस्त हैं। एक मिनट में फिर आइए।", "All lines are busy. Try again in a minute."],
+  "not your turn": ["अभी कल बोल रहा है। एक पल रुकिए।", "Kal is still talking. One moment."],
   other: ["कुछ गड़बड़ हो गई। फिर से कोशिश कीजिए।", "Something went wrong. Please try again."],
 };
 function notice(kind) {
@@ -96,7 +98,9 @@ function setupMic(button, onAudio) {
       button.classList.remove("on");
       button.disabled = true;
       label.replaceChildren(...two("समझ रहा हूँ…", "Working it out"));
-      try { await onAudio(blob); } finally { reset(); }
+      let locked;
+      try { locked = await onAudio(blob); } finally { reset(); }
+      if (locked) button.disabled = true;
     };
     button.classList.add("on");
     tick();
@@ -417,6 +421,121 @@ function tally(e) {
     : [`${hi} में हो गया।`, `Done in ${en}.`];
 }
 
+/* ---------- you be the shopkeeper ---------- */
+let game = null;
+const part = (name) => { for (const id of ["brief", "incoming", "talk", "reveal"]) $(id).hidden = id !== name; };
+function shopTitle(hi, en) {
+  $("shop-title").textContent = hi;
+  $("shop-title-en").textContent = en;
+  $("status").textContent = `${hi}. ${en}`;
+}
+function openShop() {
+  stopSound();
+  run = game = null;
+  show("shop");
+  part("brief");
+  shopTitle("दुकानदार आप बनिए", "You be the shopkeeper");
+}
+let bell = null;
+function ringBell() { // an Indian ringback: 0.4 on, 0.2 off, 0.4 on, 2 off
+  const ctx = new AudioContext(), volume = ctx.createGain();
+  volume.gain.value = 0;
+  volume.connect(ctx.destination);
+  for (const hz of [400, 450]) { const o = ctx.createOscillator(); o.frequency.value = hz; o.connect(volume); o.start(); }
+  for (let t = 0; t < 45; t += 3) for (const [at, v] of [[0, 0.12], [0.4, 0], [0.6, 0.12], [1, 0]]) volume.gain.setValueAtTime(v, ctx.currentTime + t + at);
+  bell = () => { bell = null; ctx.close(); };
+}
+function ring() {
+  part("incoming");
+  shopTitle("फ़ोन बज रहा है", "Your phone is ringing");
+  ringBell();
+  $("pick-up").focus({ preventScroll: true });
+}
+async function pickUp() {
+  bell?.();
+  let id;
+  try { id = (await post("/api/game", {})).job_id; } catch (e) { return notice(e.message); }
+  const me = (game = { id });
+  part("talk");
+  $("talk-lines").replaceChildren();
+  yourTurn(false);
+  let after = 0, misses = 0;
+  while (me === game) {
+    try {
+      const news = await api(`/api/game/${id}?after=${after}`);
+      misses = 0;
+      if (news.over) return reveal(me, news.events.filter((e) => e.seq > after));
+      for (const e of news.events) { after = e.seq; await hear(me, e); }
+    } catch (e) {
+      if (++misses > 4) return me === game && notice(e.message);
+    }
+    await wait(700);
+  }
+}
+async function hear(me, e) {
+  if (me !== game) return;
+  if (e.type === "turn") return yourTurn(true);
+  if (e.type !== "line") return;
+  $("talk-lines").append(el("div", { className: `line ${e.who}` }, el("b", {}, e.who === "kal" ? "कल" : "आप"), e.text, e.en && el("small", { lang: "en" }, e.en)));
+  $("talk-lines").scrollTop = $("talk-lines").scrollHeight;
+  if (e.who !== "kal") return;
+  shopTitle("कल बोल रहा है", "Kal is talking");
+  run = null;
+  await playUrl(audioUrl(e.line));
+}
+function yourTurn(yes) {
+  for (const id of ["talk-mic", "talk-text", "talk-send"]) $(id).disabled = !yes;
+  if (yes) { shopTitle("अब आप बोलिए", "Your turn: price and time"); $("talk-mic").focus({ preventScroll: true }); }
+  else shopTitle("कल सोच रहा है", "Kal is thinking");
+}
+async function answerKal({ audio, text }) {
+  const form = new FormData();
+  if (audio) form.append("audio", audio, "answer");
+  else form.append("text", text);
+  try {
+    await api(`/api/game/${game.id}/speak`, { method: "POST", body: form });
+    $("talk-text").value = "";
+    $("notice").hidden = true;
+  } catch (e) { return notice(e.message); }
+  yourTurn(false);
+  return true; // keep the mic locked until Kal has answered
+}
+const WINNERS = {
+  you: ["आप जीते!", "You won the haggle"], kal: ["कल जीत गया!", "Kal won the haggle"],
+  tie: ["बराबरी!", "A perfect tie"], nobody: ["सौदा नहीं हुआ", "No deal, so nobody won"],
+};
+async function reveal(me, fresh) {
+  for (const e of fresh) await hear(me, e);
+  if (me !== game) return;
+  const { events } = await api(`/api/game/${me.id}`);
+  const end = events.at(-1);
+  if (end.error) { part("reveal"); $("reveal").replaceChildren(el("button", { className: "plain", type: "button", onclick: openShop }, ...two("फिर से", "Try again"))); return notice(end.error); }
+  shopTitle(...WINNERS[end.winner]);
+  const row = (hi, en, amount, css) => el("div", {}, el("dt", {}, ...two(hi, en)), el("dd", { className: css || "" }, `₹${dev(amount)}`));
+  const room = end.budget - end.cost;
+  const pct = (n) => `${Math.max(0, Math.min(100, (n / room) * 100))}%`;
+  const scale = el("div", { className: "split" }, el("i"));
+  if (end.total) scale.firstChild.style.width = pct(end.total - end.cost);
+  const thoughts = events.filter((e) => e.type === "decision").map((e) => el("div", { className: "phone" }, el("div", { className: "mind" }, bars(e))));
+  $("reveal").replaceChildren(
+    el("dl", { className: "facts tally" },
+      row("कल का राज़: बजट", "Kal's secret budget", end.budget, "secret"),
+      end.total && row("आपका सौदा", "Your deal", end.total),
+      row("आपका ख़र्चा", "Your cost", end.cost)),
+    end.total ? el("div", { className: "share" }, scale, el("p", {}, ...two(
+      end.total < end.cost ? `घाटे का सौदा! आपके ₹${end.cost - end.total} गए।` : `₹${room} में से ₹${end.total - end.cost} आपके, ₹${end.budget - end.total} कल के।`,
+      end.total < end.cost ? `You sold below cost and lost ₹${end.cost - end.total}.` : `Of the ₹${room} in play, you kept ₹${end.total - end.cost} and Kal saved ₹${end.budget - end.total}.`)))
+      : el("p", { className: "none" }, ...two("कल दूसरी दुकान पर चला गया।", "Kal went to another shop.")),
+    el("div", { className: "actions" },
+      el("button", { className: "red", type: "button", onclick: openShop }, ...two("एक बार और", "Play again")),
+      el("button", { className: "plain", type: "button", onclick: () => { game = null; stopSound(); show("home"); } }, ...two("मेरा काम करवाओ", "Get my own chore done"))),
+    thoughts.length && el("h3", { className: "inside" }, ...two("कल क्या सोच रहा था", "What Kal was thinking, turn by turn")),
+    ...(thoughts.length ? [el("div", { className: "phones" }, thoughts)] : []));
+  part("reveal");
+  scrollTo(0, 0);
+  game = null;
+}
+
 /* ---------- share card: the real numbers of this run, drawn as a picture ---------- */
 async function poster(e) {
   await document.fonts.ready;
@@ -430,9 +549,9 @@ async function poster(e) {
   g.fillStyle = "#F6F6F1"; g.fillRect(0, 0, 1080, 1350);
   g.fillStyle = "#FFF"; g.fillRect(50, 50, 980, 1130);
   g.fillStyle = "#0B7A3B"; g.fillRect(50, 50, 980, 130);
-  const part = (key) => document.querySelector(`[data-${key}=today]`).textContent;
-  text(part("month"), 90, 138, 64, "#FFF", 700, "left");
-  text(part("year"), 990, 138, 64, "#FFF", 700, "right");
+  const day = (key) => document.querySelector(`[data-${key}=today]`).textContent;
+  text(day("month"), 90, 138, 64, "#FFF", 700, "left");
+  text(day("year"), 990, 138, 64, "#FFF", 700, "right");
   text("आज", 540, 540, 330, "#0B7A3B");
   const [hi] = took(e.seconds);
   const days = e.days_postponed;
@@ -459,6 +578,12 @@ setupMic(document.querySelector('[data-mic="note"]'), (audio) => understand({ au
 setupMic(document.querySelector('[data-mic="reply"]'), (audio) => understand({ audio, reply: true }));
 setupMic(document.querySelector('[data-mic="plea"]'), (audio) => plead({ audio }));
 $("skip-court").onclick = $("after-court").onclick = () => { stopSound(); showCard(); };
+setupMic($("talk-mic"), (audio) => answerKal({ audio }));
+$("talk-form").onsubmit = (e) => { e.preventDefault(); answerKal({ text: $("talk-text").value }); };
+$("be-shop").onclick = openShop;
+$("ready").onclick = ring;
+$("pick-up").onclick = (e) => busy(e.currentTarget, pickUp);
+$("decline").onclick = () => { bell?.(); show("home"); };
 async function busy(button, work) {
   button.disabled = true;
   try { await work(); } finally { button.disabled = false; }

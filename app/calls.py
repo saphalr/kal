@@ -2,6 +2,7 @@
 import asyncio
 import json
 import logging
+import random
 import re
 import time
 from datetime import datetime, timedelta
@@ -141,6 +142,10 @@ class Job:
             return None
         return self.start <= slot <= self.end if self.start else slot > self.now
 
+    def offer_limit(self, haggles):
+        """The most Kal offers while haggling."""
+        return self.task["budget_inr"]
+
     async def ask(self, call, **about):
         """Pause this call and let the customer choose. No answer in time means move on."""
         future = self.waiting[call] = asyncio.get_running_loop().create_future()
@@ -213,7 +218,7 @@ async def run_call(job, shop, keeper, variant=0):
         others = [q["total"] for s, q in job.quotes.items() if s != call and q["slot_ok"]]
         known = {"price": price, "visit_charge": visit, "time": slot and slot_hi(slot, job.now)}
         turn = await brain.kal_turn(job.task, job.user[0], job.now, shop["name"], transcript, known,
-                                    bool(others) and min(others) < (price or 0) + (visit or 0), variant)
+                                    bool(others) and min(others) < (price or 0) + (visit or 0), variant + haggles)
         heard, lines = turn["heard"], turn["lines"]
         if NOT_ENGLISH.search(reply["en"] or "है"):
             job.emit("subtitle", call=call, en=heard["en"])
@@ -230,7 +235,7 @@ async def run_call(job, shop, keeper, variant=0):
         if total is not None:
             values["price"] = total
             if haggles < 2:
-                values["target"] = decide.haggle_target(total, budget, haggles)
+                values["target"] = decide.haggle_target(total, job.offer_limit(haggles), haggles)
         if slot:
             values["slot"] = slot_hi(slot, job.now), slot_en(slot, job.now)
         if others and (total is None or min(others) < total):
@@ -354,6 +359,72 @@ async def run_job(job, shops=SHOPS, keeper=SimKeeper):
     finally:
         Job.running.pop(job.id, None)
     return booked
+
+
+# ---- You be the shopkeeper: the same run_call, with a visitor on the other end ----
+VISITOR_SHOP = {"id": "you", "name": "रिपेयर वाले", "name_en": "Your shop", "voice": "mani_hi_conversational"}
+GAME_COST = 500  # what the brief says the repair costs the visitor
+SPEAK_SECONDS = 90
+
+
+class HumanKeeper:
+    """The visitor. Each answer waits for the browser to send words."""
+
+    def __init__(self, job, seconds=SPEAK_SECONDS):
+        self.job, self.seconds, self.turn = job, seconds, None
+
+    async def answer(self, transcript):
+        self.turn = asyncio.get_running_loop().create_future()
+        self.job.emit("turn", call=VISITOR_SHOP["id"])
+        try:
+            return {"hi": await asyncio.wait_for(self.turn, self.seconds), "en": ""}
+        except TimeoutError:
+            return None
+
+
+class Game(Job):
+    """Kal has a budget the visitor cannot see. There is no customer to ask, so code plays a plain one."""
+
+    def __init__(self, job_id, budget, now=None):
+        tomorrow = (now or brain.india_now()).date() + timedelta(days=1)
+        super().__init__(job_id, {
+            "job": "AC रिपेयर", "job_en": "AC repair", "problem": "AC ठंडा नहीं कर रहा", "area": None, "budget_inr": budget,
+            "window_start": f"{tomorrow}T09:00", "window_end": f"{tomorrow}T20:00", "days_postponed": None,
+            "need_hi": "एक घर का AC ठंडा नहीं कर रहा।", "need_en": "An AC at a home isn't cooling."})
+        self.keeper = HumanKeeper(self)
+
+    def offer_limit(self, haggles):
+        return self.task["budget_inr"] * (0.75 if haggles == 0 else 0.9)  # offering the whole budget would reveal it
+
+    async def ask(self, call, quote, reason, can_haggle):
+        if quote["total"] <= self.task["budget_inr"] and quote["slot_ok"]:
+            return "accept"
+        return "haggle" if can_haggle and quote["slot_ok"] else "next_shop"
+
+
+def game_budget():
+    return random.randrange(900, 1401, 50)
+
+
+def who_won(total, budget, cost=GAME_COST):
+    """Between the shop's cost and Kal's budget lies the money to fight over. The bigger share wins."""
+    if total is None:
+        return "nobody"
+    yours, kals = total - cost, budget - total
+    return "you" if yours > kals else "kal" if kals > yours else "tie"
+
+
+async def run_game(game):
+    started, quote, error = time.time(), None, None
+    try:
+        quote = await run_call(game, VISITOR_SHOP, game.keeper, 1)
+    except sarvam.SarvamError as e:
+        error = _public(e)
+    total = quote and quote["total"]
+    budget = game.task["budget_inr"]
+    game.emit("done", total=total, slot=quote and quote["slot"], slot_en=quote and quote["slot_en"], budget=budget,
+              cost=GAME_COST, winner=who_won(total, budget), seconds=round(time.time() - started), error=error)
+    Job.running.pop(game.id, None)
 
 
 def _public(error):
