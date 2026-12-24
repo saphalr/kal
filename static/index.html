@@ -48,6 +48,31 @@
       </div>
     </section>
 
+    <section id="court" hidden>
+      <h2 tabindex="-1">बहाना कोर्ट<small>Excuse Court. Optional, and the chore gets done either way.</small></h2>
+      <div id="plea">
+        <p class="charge" id="charge"></p>
+        <div class="speak">
+          <button class="mic" data-mic="plea"><span class="mic-face"></span></button>
+          <p class="mic-label" data-mic-label="plea">वजह बताइए<small>Tap and plead your case</small></p>
+        </div>
+        <form class="type" id="plea-form">
+          <label for="plea-text">या लिख दीजिए <small>or type it</small></label>
+          <div><input id="plea-text" maxlength="300" autocomplete="off" lang="hi"><button class="plain">पेश करो</button></div>
+        </form>
+        <button class="plain skip" id="skip-court">छोड़ो, सीधे काम पर<small>Skip to the chore</small></button>
+      </div>
+      <div id="verdict" hidden>
+        <figure class="dial" id="dial">
+          <svg viewBox="0 0 200 112" aria-hidden="true"><path class="arc" d="M14 100a86 86 0 0 1 172 0"/><path class="tick" d="M100 14v14M39.200 39.200l9.900 9.900M160.800 39.200l-9.900 9.900"/><g id="needle"><path d="M100 100V30"/></g><circle cx="100" cy="100" r="8"/></svg>
+          <figcaption><span>बहाना<small>excuse</small></span><b id="genuine"></b><span>सच्ची वजह<small>genuine</small></span></figcaption>
+        </figure>
+        <p class="said" id="plea-said"></p>
+        <blockquote id="verdict-line"></blockquote>
+        <button class="red big" id="after-court">चलो, काम पर<small>On to the chore</small></button>
+      </div>
+    </section>
+
     <section id="card" hidden>
       <h2 tabindex="-1">ये समझा मैंने<small>Here's what I understood</small></h2>
       <p class="said" id="said"></p>

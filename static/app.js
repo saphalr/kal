@@ -114,7 +114,44 @@ async function understand({ audio, text, reply }) {
   try {
     current = await api("/api/understand", { method: "POST", body: form });
   } catch (e) { return notice(e.message); }
-  showCard();
+  if (reply || !current.task.job) showCard();
+  else showCourt();
+}
+
+/* ---------- excuse court ---------- */
+function showCourt() {
+  const days = current.task.days_postponed;
+  show("court");
+  $("plea").hidden = false;
+  $("verdict").hidden = true;
+  $("plea-text").value = "";
+  $("charge").replaceChildren(...(days ? two(`${current.task.job}: ${dev(days)} दिन से टल रहा है। क्यों?`, `${current.task.job_en}: put off for ${days} days. Why?`)
+    : two(`${current.task.job}: अब तक क्यों टला?`, `${current.task.job_en}: why has it waited this long?`)));
+}
+async function plead({ audio, text }) {
+  const form = new FormData();
+  form.append("job_id", current.job_id);
+  if (audio) form.append("audio", audio, "plea");
+  else form.append("text", text);
+  let v;
+  try { v = await api("/api/court", { method: "POST", body: form }); } catch (e) { return notice(e.message); }
+  const joke = v.kind === "joke";
+  $("notice").hidden = true;
+  $("plea").hidden = true;
+  $("verdict").hidden = false;
+  $("dial").hidden = !joke;
+  $("plea-said").textContent = `“${v.said}”`;
+  $("verdict-line").replaceChildren(...two(v.line.hi, v.line.en));
+  if (joke) {
+    const p = Math.round(v.genuine * 100);
+    $("genuine").textContent = `${p}%`;
+    $("needle").style.transform = "rotate(-90deg)";
+    requestAnimationFrame(() => requestAnimationFrame(() => ($("needle").style.transform = `rotate(${p * 1.8 - 90}deg)`)));
+  }
+  $("status").textContent = `${v.line.hi} ${v.line.en}`;
+  $("after-court").focus({ preventScroll: true });
+  run = null;
+  playUrl(audioUrl(v.line_id));
 }
 
 function showCard() {
@@ -366,6 +403,11 @@ function finish(e) {
     el("p", { className: "simulated" }, ...two("यह demo booking है। दुकान असली नहीं है।", "This is a demo booking with a simulated shop.")));
   const ics = !run.recorded && el("a", { className: "button green", href: `/api/jobs/${run.id}/booking.ics` }, ...two("कैलेंडर में डालो", "Add to calendar"));
   $("done-actions").replaceChildren(...[ics, listen, look, again].filter(Boolean));
+  poster(e).then((file) => {
+    const src = URL.createObjectURL(file);
+    $("done-body").append(el("img", { className: "poster", src, alt: tally(e)[0], width: 300, height: 375 }));
+    $("done-actions").prepend(el("button", { className: "ink", type: "button", onclick: () => share(file) }, ...two("शेयर करो", "Share this card")));
+  });
   $("status").textContent = `${e.summary.hi} ${e.summary.en}`;
   playUrl(audioUrl(e.summary.line));
 }
@@ -375,15 +417,54 @@ function tally(e) {
     : [`${hi} में हो गया।`, `Done in ${en}.`];
 }
 
+/* ---------- share card: the real numbers of this run, drawn as a picture ---------- */
+async function poster(e) {
+  await document.fonts.ready;
+  const c = el("canvas", { width: 1080, height: 1350 });
+  const g = c.getContext("2d");
+  const text = (t, x, y, size, color, weight = 800, align = "center", font = "Baloo 2") => {
+    g.textAlign = align; g.fillStyle = color;
+    do g.font = `${weight} ${size}px "${font}", Mukta, sans-serif`; while (g.measureText(t).width > 920 && (size -= 4) > 20);
+    g.fillText(t, x, y);
+  };
+  g.fillStyle = "#F6F6F1"; g.fillRect(0, 0, 1080, 1350);
+  g.fillStyle = "#FFF"; g.fillRect(50, 50, 980, 1130);
+  g.fillStyle = "#0B7A3B"; g.fillRect(50, 50, 980, 130);
+  const part = (key) => document.querySelector(`[data-${key}=today]`).textContent;
+  text(part("month"), 90, 138, 64, "#FFF", 700, "left");
+  text(part("year"), 990, 138, 64, "#FFF", 700, "right");
+  text("आज", 540, 540, 330, "#0B7A3B");
+  const [hi] = took(e.seconds);
+  const days = e.days_postponed;
+  text(days ? `${dev(days)} दिन टाला।` : "आज नहीं टाला।", 540, 760, 104, "#1A1A1A");
+  text(`${hi} में हो गया।`, 540, 890, 104, "#D3231B");
+  text(`${current.task.job} · ₹${dev(e.booked.total)}`, 540, 1010, 60, "#1A1A1A", 700);
+  text(`${days ? `Put off ${days} days. ` : ""}Done in ${took(e.seconds)[1]}.`, 540, 1090, 38, "#5C5C56", 400, "center", "Mukta");
+  g.strokeStyle = "#1A1A1A"; g.lineWidth = 4; g.strokeRect(50, 50, 980, 1130);
+  text("कल करेंगे? कल कर देगा।", 540, 1262, 60, "#1A1A1A");
+  text("Kal, demo with simulated shops", 540, 1314, 32, "#5C5C56", 400, "center", "Mukta");
+  const blob = await new Promise((done) => c.toBlob(done, "image/png"));
+  return new File([blob], "kal.png", { type: "image/png" });
+}
+async function share(file) {
+  if (navigator.canShare?.({ files: [file] })) return navigator.share({ files: [file] }).catch(() => {});
+  const link = el("a", { href: URL.createObjectURL(file), download: "kal.png" });
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
+
 /* ---------- wiring ---------- */
 paintCalendar();
 setupMic(document.querySelector('[data-mic="note"]'), (audio) => understand({ audio }));
 setupMic(document.querySelector('[data-mic="reply"]'), (audio) => understand({ audio, reply: true }));
+setupMic(document.querySelector('[data-mic="plea"]'), (audio) => plead({ audio }));
+$("skip-court").onclick = $("after-court").onclick = () => { stopSound(); showCard(); };
 async function busy(button, work) {
   button.disabled = true;
   try { await work(); } finally { button.disabled = false; }
 }
 $("type-form").onsubmit = (e) => { e.preventDefault(); busy(e.submitter, () => understand({ text: $("type-text").value })); };
+$("plea-form").onsubmit = (e) => { e.preventDefault(); busy(e.submitter, () => plead({ text: $("plea-text").value })); };
 $("reply-form").onsubmit = (e) => { e.preventDefault(); busy(e.submitter, () => understand({ text: $("reply-text").value, reply: true })); };
 $("run-sample").onclick = (e) => busy(e.currentTarget, () => understand({ text: SAMPLE }));
 $("play-recorded").onclick = (e) => busy(e.currentTarget, replay);

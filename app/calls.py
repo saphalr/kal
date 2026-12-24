@@ -108,9 +108,8 @@ class SimKeeper:
         if offers and not self.earlier and self.pushes < 2:
             self.pushes += 1
             self.price = min(last_price, max(self.prices[self.pushes], min(offers)))
-        line = await brain.shopkeeper_line(self.shop, self.persona, self.price, last_price, self.job,
+        return await brain.shopkeeper_line(self.shop, self.persona, self.price, last_price, self.job,
                                            transcript, self.earlier)
-        return {lang: text.strip().split("\n")[0] for lang, text in line.items()}  # it sometimes writes extra turns
 
     def call_back(self, transcript):
         self.earlier = list(transcript)
