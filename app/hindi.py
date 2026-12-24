@@ -157,6 +157,13 @@ def said_day(text):
     return found.pop() if len(found) == 1 else None
 
 
+def said_hours(text):
+    """(start, end) hours for सुबह, दोपहर or शाम, or the whole working day."""
+    parts = {(8, 12): r"सुबह|subah", (12, 16): r"दोपहर|dopahar|dopahr", (16, 20): r"शाम|shaam|sham\b"}
+    found = [hours for hours, words in parts.items() if re.search(words, text.lower())]
+    return found[0] if len(found) == 1 else (8, 20)
+
+
 def parse_iso(text):
     try:
         return datetime.fromisoformat(text).replace(tzinfo=None) if text else None

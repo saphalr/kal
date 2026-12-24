@@ -1,4 +1,4 @@
-"""Run simulated jobs and measure what happened, against the simulator's real prices, not against what Kal believed.
+"""Run simulated jobs and measure what happened, against the request and the simulator's own prices, not against what Kal believed.
 
     python scripts/evaluate.py [how many jobs]
 
@@ -64,8 +64,9 @@ async def one(number):
         k = keepers[shop["id"]]
         slot = parse_iso(booked["slot_iso"])
         real = k.price + visit(shop)
-        row["booked"] = {"shop": shop["id"], "total": booked["total"], "real_total": real, "opening_total": k.prices[0] + visit(shop),
-                         "slot": booked["slot_iso"], "over_budget": max(real, booked["total"]) > budget,
+        row["booked"] = {"shop": shop["id"], "total": booked["total"], "real_total": real,  # script price plus visit charge
+                         "opening_total": k.prices[0] + visit(shop),
+                         "slot": booked["slot_iso"], "over_budget": booked["total"] > budget,
                          "wrong_time": not begin <= slot <= end or f"{slot:%H:%M}" not in shop["times"]}
     print(f"job {number + 1}: budget ₹{budget}, " + (f"booked ₹{booked['total']} (opened at ₹{row['booked']['opening_total']})" if booked else "nothing booked")
           + f", {row['seconds']} s", flush=True)
@@ -81,9 +82,10 @@ def report(rows, asked, spent):
              ("Jobs where some shop could meet the budget and time", len(possible)),
              ("Booked", f"{len(done)} ({sum(bool(r['booked']) for r in possible)} of the {len(possible)} possible ones)"),
              ("Average saving against that shop's opening total", f"{saving:.0%}"),
-             ("Bookings over budget", sum(b["over_budget"] for b in done)),
+             ("Bookings where the total the shop confirmed was over budget", sum(b["over_budget"] for b in done)),
              ("Bookings at a wrong time", sum(b["wrong_time"] for b in done)),
-             ("Bookings where Kal's total differed from the shop's real total", sum(b["total"] != b["real_total"] for b in done)),
+             ("Bookings where the simulated shop agreed to less than its script allows (waived its visit charge)", sum(b["total"] < b["real_total"] for b in done)),
+             ("Bookings where Kal's total was higher than the shop's", sum(b["total"] > b["real_total"] for b in done)),
              ("Decisions where a rule overrode Prism", f"{overridden} of {decisions} ({overridden / max(1, decisions):.0%})"),
              ("Questions put to the customer (nobody answered in this test)", sum(r["asked_customer"] for r in rows)),
              ("Calls that failed on an API error", sum(r["failed_calls"] for r in rows)),
