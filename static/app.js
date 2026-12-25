@@ -448,7 +448,8 @@ function render(e) {
     };
     const choice = (css, move, hi, en) => put(el("button", { className: css, type: "button", onclick: choose(move) }), hi, en);
     const box = el("div", { className: "ask" },
-      put(el("p"), `₹${e.quote.total}, ${e.quote.slot}। क्या बोलूँ?`, `₹${e.quote.total}, ${e.quote.slot_en}. What do I tell them? You’ve got ${e.seconds} seconds.`),
+      put(el("p"), `₹${e.quote.total}, ${e.quote.slot}।${e.quote.slot_ok ? "" : " समय थोड़ा अलग है।"} क्या बोलूँ?`,
+        `₹${e.quote.total}, ${e.quote.slot_en}.${e.quote.slot_ok ? "" : " Not quite the time you wanted."} What do I tell them? You’ve got ${e.seconds} seconds.`),
       el("div", {}, choice("green", "accept", "ले लो", "Take it"), e.can_haggle && choice("", "haggle", "और कम कराओ", "Push them lower"), choice("quiet-button", "next_shop", "छोड़ो", "Leave it")));
     call.ask = box;
     call.root.append(box);

@@ -1,4 +1,5 @@
 import asyncio
+from datetime import datetime
 from itertools import product
 
 import pytest
@@ -28,6 +29,14 @@ def test_every_combination():
         elif max(probs.values()) < 0.6:
             assert move == "ask_user"
     assert len(SPLITS) > 20 and seen == {*MOVES, "clarify"}
+
+
+@pytest.mark.parametrize("price,used,move", [(600, 0, "ask_user"), (700, 2, "ask_user"), (800, 0, "haggle"), (800, 2, "next_shop")])
+def test_near_miss(price, used, move):
+    assert next_move(price, False, 700, {"accept": 0, "haggle": 0, "next_shop": 1, "ask_user": 0}, used, near=True)[0] == move
+    ten, eleven = datetime(2026, 12, 26, 10), datetime(2026, 12, 26, 11)
+    near = {hour: decide.near_miss(datetime(2026, 12, 26, hour, 30), ten, eleven) for hour in (7, 9, 10, 12, 13)}
+    assert near == {7: False, 9: True, 10: False, 12: True, 13: False}
 
 
 def test_haggle_target():
