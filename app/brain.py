@@ -22,11 +22,11 @@ MAYBE_TEXT = {"type": ["string", "null"]}
 MAYBE_INT = {"type": ["integer", "null"]}
 
 TASK_SCHEMA = _object(
-    job=MAYBE_TEXT, job_en=MAYBE_TEXT, problem=MAYBE_TEXT, need_hi=MAYBE_TEXT, need_en=MAYBE_TEXT, area=MAYBE_TEXT, budget_inr=MAYBE_INT,
+    who={"type": "string", "enum": ["shop", "user"]}, job=MAYBE_TEXT, job_en=MAYBE_TEXT, problem=MAYBE_TEXT, need_hi=MAYBE_TEXT, need_en=MAYBE_TEXT, area=MAYBE_TEXT, budget_inr=MAYBE_INT,
     window_start=MAYBE_TEXT, window_end=MAYBE_TEXT, days_postponed=MAYBE_INT,
     typical_price_inr={"type": "integer"})
 
-TASK_PROMPT = """You read a customer's spoken Hindi, Hinglish or English request and fill in a form. It can be anything a local shop or person does for money: a haircut, a cake, a repair, cleaning, tuition, tailoring, food.
+TASK_PROMPT = """You read a customer's spoken Hindi, Hinglish or English request about something they keep putting off, and fill in a form.
 
 Calendar (India time). Now: {now}.
 {calendar}
@@ -34,10 +34,11 @@ Calendar (India time). Now: {now}.
 कल has two meanings. Attached to when the customer wants it, it is the coming day. Attached to something past ("कल से खराब है"), it is yesterday and says nothing about when it is wanted. आज is always {today}.
 
 Fields:
-- job: two to four everyday Hindi words for the service, e.g. "हेयरकट", "बर्थडे केक" or "AC रिपेयर". Food, paperwork and errands count too. null only if the customer named nothing they want.
+- who: who has to do it. "shop" if a local shop or person would do it for money: a haircut, a cake, food, a repair, cleaning by someone else, a tutor, tailoring, an agent for paperwork. "user" if the customer has to do it themselves: study, an assignment, writing, exercise, calling or replying to someone, applying for jobs, a habit, tidying their own room. If they ask for someone to come or name a price, it is "shop".
+- job: two to four everyday Hindi words for the thing, e.g. "हेयरकट", "बर्थडे केक", "नल रिपेयर", "असाइनमेंट पूरा करना" or "माँ को फ़ोन". null only if they named nothing to do.
 - job_en: the same in English.
 - problem: one short Hindi phrase with what is wrong or what exactly is wanted, from the customer's words only, and never how long it was put off. null if not said.
-- need_hi: the one short spoken sentence an assistant would say to a shop about this, such as "एक ग्राहक को हेयरकट करवाना है।", "एक किलो का चॉकलेट केक चाहिए।", "एक घर का AC ठंडा नहीं कर रहा।" or "एक जगह नल टपक रहा है।" Mention a home only for work done at one. It is for the customer, so never say मेरा or हमारा. State only what the customer said: add no symptom or brand. Leave out the price, the date and the time, and write any other number as a word. null if job is null.
+- need_hi: the one short spoken sentence an assistant would say to a shop about this, such as "एक ग्राहक को हेयरकट करवाना है।", "एक किलो का चॉकलेट केक चाहिए।", "एक घर में सोफ़ा साफ़ करवाना है।" or "एक जगह नल टपक रहा है।" Mention a home only for work done at one. It is for the customer, so never say मेरा or हमारा. State only what the customer said: add no symptom or brand. Leave out the price, the date and the time, and write any other number as a word. null if job is null or who is "user".
 - need_en: the same sentence in natural English, numbers as words too, such as "A customer wants a haircut."
 - area: the neighbourhood, only if said. Otherwise null.
 - budget_inr: the most the customer will pay, in rupees, only if said. Never guess. Otherwise null.
@@ -83,6 +84,8 @@ async def extract_task(text, now):
     task["window_end"] = end and end.isoformat(timespec="minutes")
     if re.search("टाल|टल |देरी|देर ", task["problem"] or ""):
         task["problem"] = None  # that they put it off is between them and Kal, not for the shop
+    if task["budget_inr"]:
+        task["who"] = "shop"  # nobody names a price for their own homework
     days = 1 if re.search("कल रात से|since (last night|yesterday)", text, re.I) else task["days_postponed"] and (said_span(text) or task["days_postponed"])  # it once read "three weeks" as 3
     task["days_postponed"] = days if days and days > 0 else None
     task["typical_price_inr"] = min(max(task["typical_price_inr"], 200), 20000)
@@ -112,6 +115,8 @@ def missing_question(task):
     """The one question Kal may ask, covering whatever is missing."""
     if not task["job"]:
         return "कौन सा काम करवाना है?"
+    if task.get("who") == "user":
+        return None  # nothing to book, so no price or time to ask about
     if task["budget_inr"] and task["window_start"]:
         return None
     if task["budget_inr"]:

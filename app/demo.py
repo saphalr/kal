@@ -1,4 +1,4 @@
-"""Run one full job in the terminal: python -m app.demo "मेरा AC ..." """
+"""Run one full job in the terminal: python -m app.demo "Haircut tomorrow ..." """
 import asyncio
 import logging
 import os
@@ -6,7 +6,7 @@ import sys
 
 from . import brain, calls, sarvam, store
 
-DEFAULT = "मेरा AC तीन हफ़्ते से ठंडा नहीं कर रहा, बजट 800 रुपये, कल सुबह किसी को बुला दो।"
+DEFAULT = "एक महीने से हेयरकट टल रहा है। कल शाम, 350 रुपये तक।"
 
 
 def transcript(events):

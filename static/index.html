@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kal rings the shops for you</title>
-<meta name="description" content="Say what you keep putting off. Kal phones around, gets the price down and books it.">
+<title>Kal, for the thing you keep putting off</title>
+<meta name="description" content="Say what you keep putting off. Kal phones around and books it, or nags you if only you can do it.">
 <meta name="theme-color" content="#123A86">
 <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
 <link rel="preload" href="/static/fonts/yatra-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -23,7 +23,7 @@
     <div class="wall">
       <div class="pitch">
         <h1 tabindex="-1" data-hi="पिछले हफ़्ते भी “कल” कहा था।">You said “tomorrow” last week.</h1>
-        <p data-hi="हेयरकट, टपकता नल, बर्थडे केक। एक बार बता दीजिए, बुक मैं करवा दूँगा।">Haircut, leaking tap, birthday cake. Tell me once and I’ll get it booked.</p>
+        <p data-hi="हेयरकट? फ़ोन करके बुक करवा दूँगा। असाइनमेंट? लिख तो नहीं सकता, पर पीछे पड़ सकता हूँ।">Haircut? I’ll phone around and book it. Assignment? I can’t write it, but I can nag you.</p>
       </div>
       <button class="mic" data-mic="note"><span class="seat"><svg id="kal" class="kal" viewBox="0 0 240 265" aria-hidden="true">
         <defs><clipPath id="kal-body"><path d="M50 108c5-22 24-32 70-32s65 10 70 32l22 88c4 17-5 26-22 26H50c-17 0-26-9-22-26z"/></clipPath></defs>
@@ -67,7 +67,7 @@
           <label for="plea-text" data-hi="या लिख दीजिए">Or type it</label>
           <div><input id="plea-text" maxlength="300" autocomplete="off"><button data-hi="पेश करो">Send</button></div>
         </form>
-        <button class="quiet-button" id="skip-court" data-hi="रहने दो, सीधे फ़ोन लगाओ">Skip this, just ring them</button>
+        <button class="quiet-button" id="skip-court"></button>
       </div>
       <div id="verdict" hidden>
         <p class="said" id="plea-said"></p>
@@ -101,6 +101,7 @@
         </div>
         <button class="red" data-hi="फ़ोन लगाओ">Ring them</button>
         <p class="consent" id="consent"></p>
+        <button class="quiet-button" type="button" id="do-it-myself" data-hi="नहीं, मैं ख़ुद करूँगा। बस याद दिलाना">No, I’ll do it myself. Nag me</button>
       </form>
     </div>
   </section>
@@ -174,7 +175,7 @@
     </div>
   </section>
 </main>
-<footer><p data-hi="कल मतलब आने वाला कल। बीता हुआ भी। अब समझे?">Kal is Hindi for tomorrow. It’s also Hindi for yesterday. Explains a lot.</p></footer>
+<footer><p data-hi="यह एक डेमो है। दुकानदार AI हैं, इसलिए असल में कुछ बुक नहीं होता। याद मैं सच में दिलाता हूँ।">This is a demo. The shops are played by AI, so nothing gets booked for real. The nagging is real.</p></footer>
 
 <div class="visit" id="visit" role="dialog" aria-labelledby="visit-line" hidden>
   <span class="seat" id="visit-seat"></span>

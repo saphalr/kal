@@ -17,14 +17,14 @@
   "frequency_penalty": 0.2
  },
  "response": {
-  "id": "20261225_f88a2509-db46-418c-9942-d73343d4439a",
+  "id": "20261225_b4f4da75-35e3-4cc3-bf94-6269a21fa8d4",
   "choices": [
    {
     "finish_reason": "stop",
     "index": 0,
     "logprobs": null,
     "message": {
-     "content": "गेंदबाज़ आराम से फेंक रहा है, पर ये बहाना अब तक वाइड है! अदालत का हुक्म है, काम आज ही होगा।\nThe ball is being bowled fine, but this excuse is a clear wide! Court orders, finish the work today.",
+     "content": "क्रिकेट का ओवर तो ख़त्म हुआ, पर ये बहाना अभी तक वाइड चल रहा है! अदालत का आदेश है, आज ही रिपेयर करवाओ।\nThe match overs are done, but this excuse keeps going wide! Court orders the repair be done today.",
      "refusal": null,
      "reasoning_content": null,
      "role": "assistant",
@@ -32,7 +32,7 @@
     }
    }
   ],
-  "created": 1798183086,
+  "created": 1798184487,
   "model": "sarvam-105b",
   "object": "chat.completion",
   "service_tier": null,

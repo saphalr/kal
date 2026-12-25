@@ -1,7 +1,12 @@
 # Kal (कल)
 
-You tell Kal about a chore you keep putting off. Kal, an AI assistant, talks to three shops at once, haggles in Hindi, calls the best one
-back to confirm, and books it. कल is Hindi for tomorrow. It is also Hindi for yesterday, which is where most chores live.
+You tell Kal about something you keep putting off, and he works out who has to do it.
+
+- **Someone else can** (a haircut, a cake, a leaking tap): Kal, an AI assistant, talks to three shops at once, haggles in Hindi, calls the best one
+  back to confirm, and books it.
+- **Only you can** (an assignment, the gym, calling your mom): he hears your excuse, then turns up at the time you pick and nags you.
+
+कल (kal) is Hindi for tomorrow.
 
 Built for the Sarvam Year-End Hackathon 2026, track: Stop Procrastinating.
 
@@ -16,8 +21,8 @@ The page is in English. The switch at the top right turns all of it to Hindi, at
 The calls to the shops are always in Hindi, with English subtitles.
 
 - **Watch one I did earlier** replays one saved real run, free of charge.
-- Tap Kal and talk, type, or tap one of the examples (haircut, cake, leaking tap) for a live run. Anything a local shop does for money works.
-- **You run the shop**: Kal rings *you*. It has a secret budget. You bake cakes, clean sofas or fix ACs, a new one each round. See who gets the better deal.
+- Tap Kal and talk, type, or tap one of the examples. A haircut starts phone calls, an assignment starts nagging.
+- **You run the shop**: Kal rings *you*. It has a secret budget. You bake cakes, clean sofas or do mehndi, a new one each round. See who gets the better deal.
 - **Get me to nag you**: say what and when ("remind me to drink water every hour"). Kal walks in at that time, rings, and says it out loud.
 
 <img src="docs/screens/reminder-390.png" width="260" alt="Kal, a red telephone with legs, standing on a sign that says to drink the water, with Done and 10 more minutes buttons">
@@ -40,7 +45,8 @@ Open <http://localhost:8000>. Tests need no key and no network: `pytest`. One jo
 
 ## How it works
 
-1. **Understand.** Saaras writes down the voice note, in Hindi or English. 105B turns it into a job, a budget and a time window. If something is missing, Kal asks one question.
+1. **Understand.** Saaras writes down the voice note, in Hindi or English. 105B decides whether a shop or only you can do it, and turns it into a job, a budget and a time window.
+   If a booking is missing something, Kal asks one question. If only you can do it, steps 3 to 5 are replaced by a reminder.
 2. **Excuse Court (optional).** You explain the delay. Prism scores how genuine it is, and a filmi judge rules. If you mention illness, loss, money trouble or
    distress, there is no joke.
 3. **Permission.** Tapping "Ring them" lets Kal book on its own, but only within that budget and time.
