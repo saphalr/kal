@@ -111,7 +111,7 @@ async def main(count):
     rows = [r for r in await asyncio.gather(*(guarded(n) for n in range(count))) if r]
     text = report(rows, count, store.spent() - before)
     print("\n" + text + ("\n\nStopped at the spending cap." if stop.is_set() else "") + "".join(f"\n{e}" for e in errors))
-    (ROOT / "docs" / "evaluation.json").write_text(json.dumps({"date": f"{brain.india_now():%Y-%m-%d}", "jobs": rows, "errors": errors}, ensure_ascii=False, indent=1))
+    (ROOT / "docs" / "evaluation.json").write_text(json.dumps({"date": f"{brain.india_now():%Y-%m-%d}", "jobs": rows, "errors": errors}, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
 if __name__ == "__main__":

@@ -54,7 +54,7 @@ async def _post(api, path, request, cost, **kwargs):
     mode = os.getenv("KAL_FIXTURES")
     fixture = _fixture(api, request)
     if mode in ("record", "replay") and fixture.exists():
-        return json.loads(fixture.read_text())["response"]
+        return json.loads(fixture.read_text(encoding="utf-8"))["response"]
     if mode == "replay":
         raise SarvamError(f"no fixture {fixture.name} for this {api} request")
     if store.spent() >= cap():
@@ -77,7 +77,7 @@ async def _post(api, path, request, cost, **kwargs):
             store.add_spend(api, cost(data))
             if mode == "record":
                 FIXTURES.mkdir(exist_ok=True)
-                fixture.write_text(json.dumps({"request": request, "response": data}, ensure_ascii=False, indent=1))
+                fixture.write_text(json.dumps({"request": request, "response": data}, ensure_ascii=False, indent=1), encoding="utf-8")
             return data
         error = f"{api}: HTTP {res.status_code} {res.text[:300]}"
         if res.status_code != 429 and res.status_code < 500:
