@@ -120,7 +120,7 @@ async def understand(request: Request, audio: UploadFile | None = File(None), te
     task = await brain.extract_task(full, brain.india_now())
     if earlier:
         if task["job"]:
-            task["missing_question_hi"] = None  # only ever one question
+            task["missing_question_hi"] = task["missing_question_en"] = None  # only ever one question
         store.update_job(job_id, text=full, task=task)
     else:
         job_id = store.new_job({"text": said, "task": task})

@@ -1,6 +1,5 @@
 const $ = (id) => document.getElementById(id);
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
-const SAMPLE = "मेरा AC तीन हफ़्ते से ठंडा नहीं कर रहा, बजट 800 रुपये, कल सुबह किसी को बुला दो।";
 
 /** Build an element. Strings become text nodes, never HTML: transcripts are untrusted. */
 function el(tag, props = {}, ...children) {
@@ -9,44 +8,57 @@ function el(tag, props = {}, ...children) {
   node.append(...children.flat().filter((c) => c !== null && c !== undefined && c !== false));
   return node;
 }
-/** Hindi text with a small English line under it. */
-const two = (hi, en) => [hi, el("small", { lang: "en" }, en)];
-const dev = (n) => String(n).replace(/\d/g, (d) => "०१२३४५६७८९"[d]);
 
-/* ---------- calendar ---------- */
-function paintCalendar() {
-  const india = (d, opts) => d.toLocaleDateString("hi-IN-u-nu-deva", { timeZone: "Asia/Kolkata", ...opts });
-  for (const [name, date] of [["today", new Date()], ["tomorrow", new Date(Date.now() + 864e5)]]) {
-    const put = (key, opts) => (document.querySelector(`[data-${key}=${name}]`).textContent = india(date, opts));
-    put("month", { month: "long" }); put("year", { year: "numeric" });
-    put("date", { day: "numeric" }); put("day", { weekday: "long" });
-  }
+/* ---------- two languages: every piece of text carries both, so switching works in the middle of anything ---------- */
+const memory = { // blocked storage only means nothing is remembered
+  get(key) { try { return localStorage[key]; } catch { return undefined; } },
+  set(key, value) { try { localStorage[key] = value; } catch { /* nothing to do */ } },
+};
+let lang = memory.get("lang") === "hi" ? "hi" : "en";
+function put(node, hi, en) {
+  node.dataset.hi = hi;
+  node.dataset.en = en || hi;
+  node.textContent = node.dataset[lang];
+  return node;
+}
+const t = (hi, en) => put(el("span"), hi, en);
+const pick = (hi, en) => (lang === "hi" ? hi : en || hi);
+const announce = (hi, en) => ($("status").textContent = pick(hi, en));
+const upper = (s) => s && s[0].toUpperCase() + s.slice(1);
+function speakLanguage(to) {
+  lang = to;
+  memory.set("lang", to);
+  document.documentElement.lang = to;
+  for (const node of document.querySelectorAll("[data-hi]")) node.textContent = node.dataset[to];
+  $("type-text").placeholder = pick("AC ठंडा नहीं कर रहा, 800 तक, कल सुबह", "AC not cooling, ₹800 max, tomorrow morning");
+  $("remind-text").placeholder = pick("हर घंटे पानी", "Water, every hour");
+  document.title = pick("कल: फ़ोन मैं कर देता हूँ", "Kal rings the shops for you");
 }
 
 /* ---------- screens and messages ---------- */
 const SCREENS = ["home", "court", "card", "calls", "done", "shop", "remind"];
 function show(name) {
-  for (const s of SCREENS) if ($(s)) $(s).hidden = s !== name;
+  for (const s of SCREENS) $(s).hidden = s !== name;
   document.body.dataset.screen = name;
   $("notice").hidden = true;
-  if (name !== "done") $("pad").classList.remove("torn");
   scrollTo(0, 0);
+  sit();
   $(name).querySelector("h1,h2").focus({ preventScroll: true });
 }
 const ERRORS = {
-  budget: ["आज का खर्चा पूरा हो गया, इसलिए लाइव बंद है। उदाहरण अब भी चलेगा।", "Today's spending cap is reached, so live runs are off. The recorded run still works."],
-  limit: ["एक घंटे में इतने ही लाइव। थोड़ी देर बाद आइए, तब तक उदाहरण देखिए।", "Hourly limit reached. Please try the recorded run meanwhile."],
-  silence: ["कुछ सुनाई नहीं दिया। फिर से बोलिए।", "I couldn't hear anything. Please try again."],
-  empty: ["कुछ तो बताइए।", "Please say or type something."],
-  "too big": ["रिकॉर्डिंग बहुत बड़ी है। छोटा करके बोलिए।", "That recording is too large. Keep it shorter."],
-  mic: ["माइक नहीं मिला। नीचे लिख दीजिए।", "No microphone access. You can type instead."],
-  busy: ["सारी लाइनें व्यस्त हैं। एक मिनट में फिर आइए।", "All lines are busy. Try again in a minute."],
-  "not your turn": ["अभी कल बोल रहा है। एक पल रुकिए।", "Kal is still talking. One moment."],
-  far: ["मैं अगले 24 घंटे तक का ही याद रख पाता हूँ।", "I can only remember reminders for the next 24 hours."],
-  other: ["कुछ गड़बड़ हो गई। फिर से कोशिश कीजिए।", "Something went wrong. Please try again."],
+  budget: ["आज के पैसे ख़त्म, इसलिए लाइव बंद है। पुराना किस्सा अब भी चलेगा।", "I’ve used up today’s money, so no live calls. The one I did earlier still plays."],
+  limit: ["एक घंटे में इतना ही। थोड़ी देर बाद आइए।", "That’s all I can do in an hour. Come back in a bit."],
+  silence: ["कुछ सुनाई नहीं दिया। एक बार और?", "Didn’t catch a word of that. Again?"],
+  empty: ["कुछ तो बताइए।", "You’ll have to give me something."],
+  "too big": ["बहुत लंबा हो गया। छोटा करके बोलिए।", "Too long. Give me the short version."],
+  mic: ["माइक नहीं मिला। लिख दीजिए।", "I can’t get to your microphone. Type it instead."],
+  busy: ["सारी लाइनें व्यस्त हैं। एक मिनट में फिर आइए।", "All lines are busy. Try me in a minute."],
+  "not your turn": ["एक पल, अभी मैं बोल रहा हूँ।", "Hang on, I’m still talking."],
+  far: ["24 घंटे से आगे का मुझे याद नहीं रहता।", "I can’t remember anything past 24 hours."],
+  other: ["कुछ गड़बड़ हो गई। एक बार और कोशिश कीजिए।", "Something broke on my end. Try that again."],
 };
 function notice(kind) {
-  $("notice").replaceChildren(...two(...(ERRORS[kind] || ERRORS.other)));
+  put($("notice"), ...(ERRORS[kind] || ERRORS.other));
   $("notice").hidden = false;
   $("notice").scrollIntoView({ block: "nearest" });
 }
@@ -57,16 +69,25 @@ async function api(path, options) {
   return body;
 }
 const post = (path, data) => api(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+/** Audio or typed text, as the form every "heard" route takes. */
+function words({ audio, text }, extra = {}) {
+  const body = new FormData();
+  if (audio) body.append("audio", audio, "note");
+  else body.append("text", text);
+  for (const [k, v] of Object.entries(extra)) body.append(k, v);
+  return { method: "POST", body };
+}
 
 /* ---------- sound: one player, unlocked by the visitor's first tap ---------- */
 const player = new Audio();
 let playing = 0;
 const audioUrl = (line) => (run?.recorded ? `/static/recorded/${line}.mp3` : `/api/audio/${line}`);
+const toMe = (line) => audioUrl(lang === "hi" ? line.line : line.line_en); // Kal talking to the customer, not to a shop
 let endClip = () => {}, speaking = false; // player.paused stays false after a clip fails to load
 function playUrl(url, isKal) {
   endClip(); // a clip that is replaced gets no "pause" event, so end it here
   return new Promise((finished) => {
-    const hush = isKal ? parrotSays(url) : () => {};
+    const hush = isKal ? kalSays(url) : () => {};
     let over = false;
     speaking = true;
     const done = (endClip = () => { if (!over) { over = true; speaking = false; hush(); finished(); } });
@@ -78,11 +99,28 @@ function playUrl(url, isKal) {
 // iPhones let a player speak later only if a tap has already started it once.
 document.addEventListener("click", () => { player.src = "/static/silence.mp3"; player.play().catch(() => {}); }, { once: true, capture: true });
 function stopSound() { playing++; player.pause(); }
+let bell = null;
+function ringBell(rings) { // an Indian ringback: 0.4 on, 0.2 off, 0.4 on, 2 off
+  const ctx = new AudioContext(), volume = ctx.createGain();
+  volume.gain.value = 0;
+  volume.connect(ctx.destination);
+  for (const hz of [400, 450]) { const o = ctx.createOscillator(); o.frequency.value = hz; o.connect(volume); o.start(); }
+  for (let n = 0; n < rings; n++) for (const [at, v] of [[0, 0.12], [0.4, 0], [0.6, 0.12], [1, 0]]) volume.gain.setValueAtTime(v, ctx.currentTime + n * 3 + at);
+  bell = () => { bell = null; ctx.close(); };
+}
 
-/* ---------- the parrot: one bird, on the calendar or visiting the corner ---------- */
-const bird = $("bird");
-const mood = (name) => (bird.dataset.mood = name || "");
-/** How loud the clip is, 50 times a second, 0 to 1. Read from a copy, so the sound itself never depends on the bird. */
+/* ---------- Kal, the telephone: there is one of him, and he sits wherever the screen has a seat ---------- */
+const kal = $("kal");
+let resting = ""; // what he goes back to after talking
+const mood = (name = resting) => (kal.dataset.mood = name);
+function rest(name) { resting = name; mood(); }
+function sit() {
+  if (!$("visit").hidden) return;
+  const seats = [...$(document.body.dataset.screen).querySelectorAll(".seat")].filter((s) => !s.parentElement.closest("[hidden]"));
+  const close = seats.find((s) => s.closest(".mic, .incoming"));
+  ((!matchMedia("(min-width:860px)").matches && close) || seats[0]).append(kal);
+}
+/** How loud the clip is, 50 times a second, 0 to 1. Read from a copy, so the sound itself never depends on the drawing. */
 async function loudness(url) {
   const data = await (await fetch(url)).arrayBuffer();
   const sound = (await new OfflineAudioContext(1, 1, 24000).decodeAudioData(data)).getChannelData(0);
@@ -90,67 +128,66 @@ async function loudness(url) {
   const loud = steps.toSorted((a, b) => a - b)[Math.floor(steps.length * 0.92)] || 1;
   return steps.map((x) => Math.min(1, x / loud));
 }
-/** Move the beak with the clip in `player`. Returns the function that ends it. */
-function parrotSays(url) {
+/** Move his mouth with the clip in `player`. Returns the function that ends it. */
+function kalSays(url) {
   let steps = null, open = 0, frame;
   loudness(url).then((s) => (steps = s), () => (steps = [])); // no loudness: just flap
-  if ($("visit").hidden && $("perch").getBoundingClientRect().top < 0) visit(true); // his perch is scrolled away
+  const box = kal.getBoundingClientRect();
+  if ($("visit").hidden && (box.bottom < 90 || box.top > innerHeight - 60)) visit(true); // his seat is off screen
   mood("talk");
   const draw = () => {
-    const t = player.currentTime;
-    const target = !steps || !t || player.paused ? 0 : steps.length ? steps[Math.floor(t * 50)] || 0 : Math.abs(Math.sin(t * 14));
+    const now = player.currentTime;
+    const target = !steps || !now || player.paused ? 0 : steps.length ? steps[Math.floor(now * 50)] || 0 : Math.abs(Math.sin(now * 14));
     open += (target - open) * 0.45;
-    bird.style.setProperty("--open", open.toFixed(3));
+    kal.style.setProperty("--open", open.toFixed(3));
     frame = requestAnimationFrame(draw);
   };
   draw();
   return () => {
     cancelAnimationFrame(frame);
-    bird.style.setProperty("--open", 0);
+    kal.style.setProperty("--open", 0);
     mood();
     if ($("visit").classList.contains("quiet")) leave();
   };
 }
 function visit(quiet) {
   $("visit").classList.toggle("quiet", quiet);
-  $("visit-bubble").hidden = quiet;
-  $("visit").prepend(bird);
+  $("visit-says").hidden = quiet;
+  $("visit-seat").append(kal);
   $("visit").hidden = false;
 }
 function leave() {
   $("visit").hidden = true;
-  $("perch").append(bird);
+  sit();
 }
 
 /* ---------- microphone ---------- */
-const LABELS = {};
 let recorder = null;
 function setupMic(button, onAudio) {
-  const label = document.querySelector(`[data-mic-label="${button.dataset.mic}"]`);
-  LABELS[button.dataset.mic] = [...label.childNodes];
-  button.setAttribute("aria-label", label.textContent);
-  const reset = () => { label.replaceChildren(...LABELS[button.dataset.mic]); button.classList.remove("on"); button.disabled = false; if (bird.dataset.mood !== "talk") mood(); };
+  const label = button.querySelector("[data-mic-label]");
+  const idle = [label.dataset.hi, label.dataset.en];
+  const reset = () => { put(label, ...idle); button.classList.remove("on"); button.disabled = false; if (kal.dataset.mood !== "talk") mood(); };
   button.onclick = async () => {
     if (recorder) return recorder.stop();
     stopSound();
     let stream;
     try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { return notice("mic"); }
-    const type = ["audio/webm;codecs=opus", "audio/mp4", "audio/ogg;codecs=opus"].find((t) => MediaRecorder.isTypeSupported(t));
+    const type = ["audio/webm;codecs=opus", "audio/mp4", "audio/ogg;codecs=opus"].find((x) => MediaRecorder.isTypeSupported(x));
     recorder = new MediaRecorder(stream, type ? { mimeType: type, audioBitsPerSecond: 48000 } : {});
     const parts = [];
     recorder.ondataavailable = (e) => parts.push(e.data);
     let left = 25;
-    const tick = () => label.replaceChildren(...two(`सुन रहा हूँ… ${left}`, "Listening. Tap again when done."));
+    const tick = () => put(label, `हो जाए तो दबाइए, ${left}`, `Tap when done, ${left}`);
     const timer = setInterval(() => (--left <= 0 ? recorder.stop() : tick()), 1000);
     recorder.onstop = async () => {
       clearInterval(timer);
-      stream.getTracks().forEach((t) => t.stop());
+      stream.getTracks().forEach((track) => track.stop());
       const blob = new Blob(parts, { type: (recorder.mimeType || "audio/webm").split(";")[0] });
       recorder = null;
       button.classList.remove("on");
       button.disabled = true;
       mood("think");
-      label.replaceChildren(...two("समझ रहा हूँ…", "Working it out"));
+      put(label, "एक सेकंड", "One second");
       let locked;
       try { locked = await onAudio(blob); } finally { reset(); }
       if (locked) button.disabled = true;
@@ -163,15 +200,16 @@ function setupMic(button, onAudio) {
 }
 
 /* ---------- understanding the task ---------- */
+const SAMPLE = {
+  hi: "मेरा AC तीन हफ़्ते से ठंडा नहीं कर रहा, बजट 800 रुपये, कल सुबह किसी को बुला दो।",
+  en: "My AC hasn’t been cooling for three weeks. Budget 800 rupees, send someone tomorrow morning.",
+};
 let current = null; // {job_id, task, said}
 async function understand({ audio, text, reply }) {
-  const form = new FormData();
-  if (audio) form.append("audio", audio, "note");
-  else form.append("text", text);
-  if (reply) form.append("job_id", current.job_id);
+  mood("think");
   try {
-    current = await api("/api/understand", { method: "POST", body: form });
-  } catch (e) { return notice(e.message); }
+    current = await api("/api/understand", words({ audio, text }, reply ? { job_id: current.job_id } : {}));
+  } catch (e) { return notice(e.message); } finally { mood(); }
   if (!reply && /याद\s*(दिल|कर)|yaa?d\s*(dil|kar)|\bremind/i.test(current.said)) {
     openReminders();
     return remindMe({ text: current.said });
@@ -182,104 +220,98 @@ async function understand({ audio, text, reply }) {
 
 /* ---------- excuse court ---------- */
 function showCourt() {
-  const days = current.task.days_postponed;
-  show("court");
+  const { days_postponed: days, job, job_en } = current.task;
   $("plea").hidden = false;
   $("verdict").hidden = true;
+  put($("court-title"), "तो बहाना क्या है?", "So what’s your excuse?");
+  show("court");
   $("plea-text").value = "";
-  $("charge").replaceChildren(...(days ? two(`${current.task.job}: ${dev(days)} दिन से टल रहा है। क्यों?`, `${current.task.job_en}: put off for ${days} days. Why?`)
-    : two(`${current.task.job}: अब तक क्यों टला?`, `${current.task.job_en}: why has it waited this long?`)));
+  put($("charge"), days ? `${job}, ${days} दिन से टल रहा है।` : `${job}। अब तक क्यों टला?`,
+    days ? `${job_en}. ${days} ${days === 1 ? "day" : "days"} late.` : `${job_en}. Why is it still not done?`);
 }
-async function plead({ audio, text }) {
-  const form = new FormData();
-  form.append("job_id", current.job_id);
-  if (audio) form.append("audio", audio, "plea");
-  else form.append("text", text);
+async function plead(answer) {
   let v;
-  try { v = await api("/api/court", { method: "POST", body: form }); } catch (e) { return notice(e.message); }
+  mood("think");
+  try { v = await api("/api/court", words(answer, { job_id: current.job_id })); } catch (e) { return notice(e.message); } finally { mood(); }
   const joke = v.kind === "joke";
   $("notice").hidden = true;
   $("plea").hidden = true;
   $("verdict").hidden = false;
   $("dial").hidden = !joke;
-  $("plea-said").textContent = `“${v.said}”`;
-  $("verdict-line").replaceChildren(...two(v.line.hi, v.line.en));
-  if (joke) {
-    const p = Math.round(v.genuine * 100);
-    $("genuine").textContent = `${p}%`;
-    $("needle").style.transform = "rotate(-90deg)";
-    requestAnimationFrame(() => requestAnimationFrame(() => ($("needle").style.transform = `rotate(${p * 1.8 - 90}deg)`)));
-  }
-  $("status").textContent = `${v.line.hi} ${v.line.en}`;
+  $("plea-said").textContent = v.said;
+  put($("court-title"), ...(!joke ? ["कोई बात नहीं", "That’s all right"] : v.genuine < 0.5 ? ["अच्छी कोशिश थी", "Nice try"] : ["चलिए, मान लिया", "Fair enough"]));
+  put($("after-court"), ...(joke ? ["ठीक है, फ़ोन लगाओ", "Fine, ring them"] : ["फ़ोन लगाओ", "Ring them for me"]));
+  put($("verdict-line"), v.line.hi, v.line.en);
+  if (joke) $("genuine").textContent = Math.round(v.genuine * 100);
+  sit();
+  announce(v.line.hi, v.line.en);
   $("after-court").focus({ preventScroll: true });
   run = null;
-  playUrl(audioUrl(v.line_id), !joke); // the judge has his own voice
+  playUrl(toMe(v.line), !joke); // the judge has his own voice
 }
 
 function showCard() {
-  const t = current.task;
+  const task = current.task;
+  $("question").hidden = !task.missing_question_hi;
+  if (task.missing_question_hi) put($("question-text"), task.missing_question_hi, task.missing_question_en);
   show("card");
-  $("said").textContent = `“${current.said}”`;
-  const asks = Boolean(t.missing_question_hi);
-  $("question").hidden = !asks;
-  if (asks) $("question-text").replaceChildren(...two(t.missing_question_hi, "One question before I call"));
-  const fact = (hi, en, value, sub) => value && el("div", {}, el("dt", {}, ...two(hi, en)), el("dd", {}, value, sub && el("small", { lang: "en" }, sub)));
+  $("said").textContent = current.said;
+  const fact = (hi, en, value) => value && el("div", {}, put(el("dt"), hi, en), el("dd", {}, value));
+  const days = task.days_postponed;
   $("facts").replaceChildren(...[
-    fact("काम", "Job", t.job, t.job_en),
-    fact("दिक्कत", "Problem", t.problem),
-    fact("इलाका", "Area", t.area),
-    fact("कब", "When", t.window_hi, t.window_en),
-    fact("टाला", "Put off", t.days_postponed && `${dev(t.days_postponed)} दिन`, t.days_postponed && `${t.days_postponed} days`),
+    fact("काम", "Job", task.job && t(task.job, task.job_en)),
+    fact("दिक्कत", "Problem", task.need_hi && t(task.need_hi, task.need_en)),
+    fact("कहाँ", "Where", task.area),
+    fact("कब", "When", task.window_hi && t(task.window_hi, upper(task.window_en))),
+    fact("कब से", "Overdue", days && t(`${days} दिन`, `${days} ${days === 1 ? "day" : "days"}`)),
   ].filter(Boolean));
-  $("go-form").hidden = !t.job;
-  $("budget").value = t.budget_inr ?? "";
+  $("go-form").hidden = !task.job;
+  $("budget").value = task.budget_inr ?? "";
   consent();
 }
 function consent() {
   const budget = Number($("budget").value);
-  const t = current.task;
-  const [hi, en] = budget
-    ? [`यह बटन आपकी इजाज़त है: ₹${budget} तक, ${t.window_hi ? `${t.window_hi} के लिए` : "जो भी समय मिले"}, मैं खुद बुकिंग पक्की कर दूँगा।`,
-       `This tap lets Kal call and book on its own, up to ₹${budget}, ${t.window_en || "at any time offered"}.`]
-    : ["बजट नहीं दिया, तो कोई भी दाम पक्का करने से पहले आपसे पूछूँगा।", "With no budget, Kal will ask you before taking any price."];
-  $("consent").replaceChildren(...two(hi, en));
+  const task = current.task;
+  put($("consent"), ...(budget
+    ? [`यह बटन आपकी हाँ है: ₹${budget} तक, ${task.window_hi ? `${task.window_hi} के लिए` : "जो भी समय मिले"}, मैं ख़ुद बुक कर दूँगा।`,
+       `That’s your go-ahead. I’ll book on my own, up to ₹${budget}, for ${task.window_en ? task.window_en : "whenever they can come"}.`]
+    : ["बजट नहीं बताया, तो हाँ बोलने से पहले आपसे पूछूँगा।", "No budget? Then I’ll check with you before I say yes to anyone."]));
 }
 
 /* ---------- a run: live or recorded ---------- */
-let run = null; // {id, recorded, calls, lines, barrier, over}
+let run = null; // {id, recorded, calls, lanes, barrier, over, first}
 const MOVES = {
-  accept: ["ले लो", "accept"], haggle: ["मोलभाव", "haggle"], next_shop: ["अगली दुकान", "next shop"],
-  ask_user: ["आपसे पूछो", "ask me"], clarify: ["साफ़ पूछो", "clarify"],
+  accept: ["ले लो", "Take it"], haggle: ["मोलभाव", "Haggle"], next_shop: ["छोड़ो", "Walk away"],
+  ask_user: ["आपसे पूछो", "Ask you"], clarify: ["साफ़ पूछो", "Ask again"],
 };
 const REASONS = {
-  "Prism": ["Prism का फ़ैसला", "Prism's decision"],
+  "Prism": ["Prism का फ़ैसला", "Prism’s call"],
   "Prism is unsure": ["Prism 60% से कम पक्का था", "Prism was under 60% sure"],
-  "no budget was given": ["बजट नहीं दिया गया", "no budget was given"],
-  "over budget": ["दाम बजट से ऊपर है", "over budget"],
-  "over budget or wrong time": ["बजट से ऊपर या गलत समय", "over budget or wrong time"],
-  "haggle limit reached": ["दो बार मोलभाव हो चुका", "haggle limit reached"],
-  "price or time not known yet": ["दाम या समय अभी साफ़ नहीं", "price or time not known yet"],
-  "still unclear after asking": ["पूछने पर भी साफ़ नहीं हुआ", "still unclear after asking"],
-  "nothing added to the agreed price": ["दाम वही रहा, कुछ नहीं जुड़ा", "nothing was added to the price"],
+  "no budget was given": ["बजट नहीं बताया गया", "you didn’t give a budget"],
+  "over budget": ["बजट से ऊपर है", "it’s over budget"],
+  "over budget or wrong time": ["बजट से ऊपर या ग़लत समय", "over budget, or the wrong time"],
+  "haggle limit reached": ["दो बार मोलभाव हो चुका", "I’ve haggled twice already"],
+  "price or time not known yet": ["दाम या समय साफ़ नहीं", "no clear price or time yet"],
+  "still unclear after asking": ["पूछने पर भी साफ़ नहीं हुआ", "asked, and it’s still not clear"],
+  "nothing added to the agreed price": ["दाम वही रहा", "the price held"],
 };
 const STATES = {
-  ringing: ["घंटी जा रही है", "ringing"], talking: ["बात चल रही है", "talking"], shortlisted: ["पसंद आई", "shortlisted"],
-  dropped: ["छोड़ दी", "dropped"], failed: ["लाइन कट गई", "call failed"], no_answer: ["जवाब नहीं", "no answer"],
-  booked: ["पक्की", "booked"], not_confirmed: ["पक्का नहीं हुआ", "not confirmed"],
+  ringing: ["घंटी जा रही है", "Ringing"], talking: ["बात चल रही है", "Talking"], shortlisted: ["पसंद आई", "Still in it"],
+  dropped: ["छोड़ दी", "Walked away"], failed: ["लाइन कट गई", "Line dropped"], no_answer: ["जवाब नहीं", "Went quiet"],
+  booked: ["पक्की", "Booked"], not_confirmed: ["पक्का नहीं हुआ", "Fell through"],
 };
-
 function startRun(id, recorded) {
   stopSound();
   run = { id, recorded, calls: {}, lanes: {}, barrier: Promise.resolve(), over: false, first: {} };
   $("phones").replaceChildren();
   $("back-calls").replaceChildren();
   show("calls");
-  title(recorded ? ["रिकॉर्डेड उदाहरण", "Recorded run: a real run, saved earlier"] : ["कॉल लगा रहा हूँ", "Calling"]);
+  rest("listen");
+  title(...(recorded ? ["यह मैंने पहले किया था", "One I did earlier"] : ["फ़ोन लगा रहा हूँ", "Dialling"]));
 }
-function title([hi, en]) {
-  $("calls-title").textContent = hi;
-  $("calls-title-en").textContent = en;
-  $("status").textContent = `${hi}. ${en}`;
+function title(hi, en) {
+  put($("calls-title"), hi, en);
+  announce(hi, en);
 }
 
 /** Each call shows its events in order at reading speed; job-wide events wait for every call to catch up. */
@@ -296,7 +328,6 @@ function enqueue(e) {
     run.lanes = {};
   }
 }
-
 async function follow() {
   const me = run;
   let after = 0, misses = 0;
@@ -313,7 +344,6 @@ async function follow() {
     await wait(1000);
   }
 }
-
 async function replay() {
   const saved = await api("/static/recorded/run.json").catch(() => null);
   if (!saved) return notice("other");
@@ -323,14 +353,17 @@ async function replay() {
 }
 
 function phone(e) {
-  const state = el("p", { className: "state" }, ...two(...STATES.ringing));
-  const lines = el("div", { className: "lines", tabIndex: 0, role: "group", ariaLabel: e.shop });
+  const state = el("p", { className: "state" }, t(...STATES.ringing));
+  const price = el("output", { className: "led" }, "---");
+  const lines = el("div", { className: "lines", tabIndex: 0, role: "group", ariaLabel: e.shop_en });
   const mind = el("div", { className: "mind" });
-  const listen = el("button", { className: "listen", type: "button" }, "सुनिए · Listen");
-  const root = el("article", { className: "phone ringing" },
-    el("header", {}, el("h3", {}, ...two(e.back ? `${e.shop}: पक्का करने की कॉल` : e.shop, e.back ? `${e.shop_en}: calling back to confirm` : e.shop_en)), state),
-    lines, listen, mind);
-  const call = (run.calls[e.call] = { root, state, lines, mind, listen, said: [], shop: e.shop });
+  const listen = el("button", { className: "listen", type: "button" }, t("सुनिए", "Listen in"));
+  const root = el("article", {},
+    put(el("h3"), e.back ? `${e.shop}, पक्का करने के लिए` : e.shop, e.back ? `${e.shop_en}, calling back` : e.shop_en),
+    el("div", { className: "meter" }, price, state), lines, listen, mind);
+  const call = (run.calls[e.call] = { css: `phone ${e.call.replace("-back", "")}`, root, state, price, lines, mind, listen, said: [], shop: [e.shop, e.shop_en] });
+  root.className = `${call.css} ringing`;
+  if (e.back) price.textContent = run.best.total;
   listen.onclick = () => (call.playing ? stopSound() : listenTo(call));
   $(e.back ? "back-calls" : "phones").append(root);
   if (e.back) root.scrollIntoView({ block: "nearest", behavior: "smooth" });
@@ -339,7 +372,7 @@ async function listenTo(call) {
   stopSound();
   const mine = playing;
   call.playing = true;
-  call.listen.textContent = "रोकिए · Stop";
+  call.listen.replaceChildren(t("रोकिए", "Stop"));
   for (let i = 0; mine === playing; i++) {
     while (!call.said[i] && !call.over && mine === playing) await wait(300);
     if (!call.said[i] || mine !== playing) break;
@@ -350,79 +383,78 @@ async function listenTo(call) {
     node.classList.remove("speaking");
   }
   call.playing = false;
-  call.listen.textContent = "सुनिए · Listen";
+  call.listen.replaceChildren(t("सुनिए", "Listen in"));
 }
 function setState(call, name, css) {
-  call.root.className = `phone ${css || name}`;
-  call.state.replaceChildren(...two(...STATES[name]));
+  call.root.className = `${call.css} ${css || name}`;
+  call.state.replaceChildren(t(...STATES[name]));
 }
+const bubble = (who, name, hi, en) => el("div", { className: `line ${who}-line` }, el("b", {}, name), t(hi, en));
 
-function bars(e) {
+function bars(e, showPrice) {
   const q = e.quote;
   const [hi, en] = REASONS[e.reason] || [e.reason, e.reason];
   const rows = Object.entries(e.probs || {}).map(([move, p]) => {
     const fill = el("i");
     fill.style.width = `${Math.round(p * 100)}%`;
-    return el("div", { className: `bar${move === e.move ? " chosen" : ""}` },
-      el("span", {}, ...two(...MOVES[move])), el("span", { className: "track" }, fill), el("output", {}, `${Math.round(p * 100)}%`));
+    return el("div", { className: `bar${move === e.move ? " chosen" : ""}` }, t(...MOVES[move]), el("span", { className: "track" }, fill), el("output", {}, `${Math.round(p * 100)}%`));
   });
+  const total = showPrice && q.total ? `₹${q.total}, ` : "";
   return el("div", { className: e.move },
-    el("div", { className: "price" },
-      el("b", {}, q.total ? `₹${dev(q.total)}` : "₹ ?"),
-      el("span", {}, ...(q.slot ? two(q.slot, `${q.total ? `₹${q.total} total, ` : ""}${q.slot_en}`) : two("समय पूछ रहा हूँ", "asking for a time")))),
+    put(el("p", { className: "slot" }), q.slot ? total + q.slot : "समय अभी पता नहीं", q.slot ? upper(total + q.slot_en) : "No time agreed yet"),
     rows,
-    el("p", { className: `why${e.overridden ? " rule" : ""}` }, ...(e.overridden
-      ? two(`नियम ने Prism को रोका: ${hi}`, `A rule overrode Prism: ${en}. Going with “${MOVES[e.move][1]}”.`)
-      : two(`${MOVES[e.move][0]}: ${hi}`, `${MOVES[e.move][1]}: ${en}`))));
+    e.overridden ? put(el("p", { className: "why rule" }), `Prism को रोका: ${hi}। अब ${MOVES[e.move][0]}।`, `Overruled Prism: ${en}. Going with “${MOVES[e.move][1].toLowerCase()}”.`)
+      : put(el("p", { className: "why" }), `${MOVES[e.move][0]}: ${hi}`, `${MOVES[e.move][1]}: ${en}`));
 }
 
 function render(e) {
   const call = run.calls[e.call];
-  if (e.type === "status" && e.status === "queued") return title(["आपसे पहले कोई और है, रुकिए", `Waiting: ${e.ahead} run ahead of you`]);
-  if (e.type === "status") return run.recorded || title(["तीनों से एक साथ बात चल रही है", "On the phone with all three at once"]);
+  const down = () => { if (!call.playing) call.lines.scrollTop = call.lines.scrollHeight; };
+  if (e.type === "status" && e.status === "queued") return title("आपसे पहले कोई और है, रुकिए", `Someone’s ahead of you. ${e.ahead} to go`);
+  if (e.type === "status") return run.recorded || title("तीनों से एक साथ बात चल रही है", "Talking to all three at once");
   if (e.type === "call_start") return phone(e);
   if (e.type === "line") {
     if (call.root.classList.contains("ringing")) setState(call, "talking");
-    const node = el("div", { className: `line ${e.who}` }, el("b", {}, e.who === "kal" ? "कल" : call.shop), e.text, el("small", { lang: "en" }, e.en || ""));
+    const node = bubble(e.who, e.who === "kal" ? t("कल", "Kal") : t(...call.shop), e.text, e.en);
     call.said.push({ node, line: e.line, who: e.who });
     call.lines.append(node);
-    if (!call.playing) call.lines.scrollTop = call.lines.scrollHeight;
-    return;
+    return down();
   }
-  if (e.type === "subtitle") return (call.said.at(-1).node.querySelector("small").textContent = e.en);
+  if (e.type === "subtitle") {
+    const text = call.said.at(-1).node.lastChild;
+    return put(text, text.dataset.hi, e.en);
+  }
   if (e.type === "decision") {
-    if (e.quote.total && !run.first[e.call]) run.first[e.call] = e.quote.total;
+    if (e.quote.total) {
+      run.first[e.call] ||= e.quote.total;
+      call.price.textContent = e.quote.total;
+    }
     call.mind.replaceChildren(bars(e));
-    call.lines.append(el("p", { className: "took" }, ...two(`→ ${MOVES[e.move][0]}`, MOVES[e.move][1])));
-    if (!call.playing) call.lines.scrollTop = call.lines.scrollHeight;
-    return;
+    call.lines.append(put(el("p", { className: "took" }), ...MOVES[e.move]));
+    return down();
   }
   if (e.type === "ask") {
     const choose = (move) => async () => {
       box.querySelectorAll("button").forEach((b) => (b.disabled = true));
       if (!run.recorded) await post(`/api/jobs/${run.id}/answer`, { call: e.call, move }).catch(() => {});
     };
+    const choice = (css, move, hi, en) => put(el("button", { className: css, type: "button", onclick: choose(move) }), hi, en);
     const box = el("div", { className: "ask" },
-      el("p", {}, ...two(`₹${e.quote.total}, ${e.quote.slot}। क्या करूँ?`, `₹${e.quote.total}, ${e.quote.slot_en}. Your call, ${e.seconds} seconds.`)),
-      el("div", {},
-        el("button", { className: "green", type: "button", onclick: choose("accept") }, "ले लो · Take it"),
-        e.can_haggle && el("button", { className: "plain", type: "button", onclick: choose("haggle") }, "और कम कराओ · Haggle"),
-        el("button", { className: "plain", type: "button", onclick: choose("next_shop") }, "छोड़ो · Skip")));
+      put(el("p"), `₹${e.quote.total}, ${e.quote.slot}। क्या बोलूँ?`, `₹${e.quote.total}, ${e.quote.slot_en}. What do I tell them? You’ve got ${e.seconds} seconds.`),
+      el("div", {}, choice("green", "accept", "ले लो", "Take it"), e.can_haggle && choice("", "haggle", "और कम कराओ", "Push them lower"), choice("quiet-button", "next_shop", "छोड़ो", "Leave it")));
     call.ask = box;
     call.root.append(box);
     if (document.querySelectorAll(".ask").length === 1) box.scrollIntoView({ block: "nearest", behavior: "smooth" });
-    $("status").textContent = box.textContent;
+    $("status").textContent = box.firstChild.textContent;
     return;
   }
   if (e.type === "answer") {
     call.ask?.remove();
-    call.lines.append(el("p", { className: "took" }, ...two(e.timed_out ? "आपका जवाब नहीं आया, आगे बढ़ा" : `आपने कहा: ${MOVES[e.move][0]}`, e.timed_out ? "No answer in time, moving on" : `You chose: ${MOVES[e.move][1]}`)));
-    return;
+    return call.lines.append(put(el("p", { className: "took" }), e.timed_out ? "आपका जवाब नहीं आया, आगे बढ़ा" : `आपने कहा: ${MOVES[e.move][0]}`, e.timed_out ? "No answer from you, so I moved on" : `You said: ${MOVES[e.move][1].toLowerCase()}`));
   }
   if (e.type === "confirm") {
-    call.mind.replaceChildren(el("p", { className: "why" }, ...two(`साफ़ हाँ? ${Math.round(e.p * 100)}%`,
-      `Prism: ${Math.round(e.p * 100)}% sure the shop said a clear yes. Booking needs 80% and no new amount.`)));
-    return;
+    const p = Math.round(e.p * 100);
+    return call.mind.replaceChildren(put(el("p", { className: "why" }), `Prism ${p}% पक्का है कि दुकान ने साफ़ हाँ कहा। बुकिंग के लिए 80% चाहिए।`, `Prism is ${p}% sure that was a clear yes. I need 80% to book.`));
   }
   if (e.type === "call_end") {
     call.over = true;
@@ -430,87 +462,80 @@ function render(e) {
   }
   if (e.type === "choice") {
     const best = run.calls[e.order[0]];
-    return title([`सबसे अच्छी: ${best.shop}। वापस फ़ोन कर रहा हूँ`, "Best quote picked. Calling back to confirm."]);
+    run.best = { total: best.price.textContent };
+    return title(`${best.shop[0]} सबसे ठीक। वापस फ़ोन कर रहा हूँ`, `${best.shop[1]} it is. Ringing them back`);
   }
   if (e.type === "done") return wait(1600).then(() => finish(e));
 }
 
-/* ---------- the end ---------- */
-const took = (s) => (s < 60 ? [`${dev(s)} सेकंड`, `${s} seconds`] : [`${dev(Math.round(s / 60))} मिनट`, `${Math.round(s / 60)} min`]);
+/* ---------- the end: a printed bill ---------- */
+const took = (s) => (s < 60 ? [`${s} सेकंड`, `${s} seconds`] : [`${Math.round(s / 60)} मिनट`, `${Math.round(s / 60)} min`]);
+function tally(e) {
+  const [hi, en] = took(e.seconds), days = e.days_postponed;
+  return days ? [`${days} दिन टाला। ${hi} में हो गया।`, `${days} ${days === 1 ? "day" : "days"} late. Done in ${en}.`] : [`${hi} में हो गया।`, `Done in ${en}.`];
+}
 function finish(e) {
   stopSound();
   run.over = true;
-  const again = el("button", { className: "plain", type: "button", onclick: () => { stopSound(); run = null; show("home"); } }, ...two("नया काम", "Another chore"));
-  const listen = el("button", { className: "plain", type: "button", onclick: () => { stopSound(); playUrl(audioUrl(e.summary.line), true); } }, ...two("सुनिए", "Hear the summary"));
-  const look = el("button", { className: "plain", type: "button", onclick: () => { document.body.dataset.screen = "calls"; $("done").hidden = true; $("calls").hidden = false; } }, ...two("बातचीत देखिए", "Read the calls"));
+  rest("");
+  const action = (css, hi, en, onclick) => put(el("button", { className: css, type: "button", onclick }), hi, en);
+  const again = action("quiet-button", "कोई और काम", "Another one", () => { stopSound(); run = null; show("home"); });
+  const listen = action("quiet-button", "सुनिए", "Hear it", () => { stopSound(); playUrl(toMe(e.summary), true); });
+  const look = action("quiet-button", "बातचीत पढ़िए", "Read the calls", () => show("calls"));
   show("done");
   if (!e.booked) {
-    $("done-title").textContent = "बात नहीं बनी";
-    $("done-title-en").textContent = "Nothing was booked";
-    $("done-body").replaceChildren(el("p", { className: "none" }, ...(e.error ? two(...ERRORS[e.error === "budget" ? "budget" : "other"]) : two(e.summary.hi, e.summary.en))));
-    $("done-actions").replaceChildren(look, again);
-    return;
+    put($("done-title"), "बात नहीं बनी", "No deal");
+    $("done-body").replaceChildren(put(el("p", { className: "none" }), ...(e.error ? ERRORS[e.error === "budget" ? "budget" : "other"] : [e.summary.hi, e.summary.en])));
+    return $("done-actions").replaceChildren(look, again);
   }
-  const b = e.booked;
-  const saved = run.first[b.shop_id] - b.total;
-  $("pad").classList.add("torn");
-  $("done-title").textContent = "हो गया। आज ही।";
-  $("done-title-en").textContent = "Done. Today, not tomorrow.";
-  $("done-body").replaceChildren(el("div", { className: "ticket" },
-    el("p", { className: "total" }, `₹${dev(b.total)}`),
-    el("h3", {}, ...two(b.shop, `${b.shop_en}, ₹${b.total} in total`)),
-    el("p", {}, ...two(b.slot, b.slot_en)),
-    saved > 0 && el("p", { className: "saved" }, ...two(`पहले दाम से ₹${saved} कम`, `₹${saved} below this shop's first price`)),
-    el("p", { className: "saved" }, ...two(...tally(e)))),
-    el("p", { className: "simulated" }, ...two("यह demo booking है। दुकान असली नहीं है।", "This is a demo booking with a simulated shop.")));
-  const ics = !run.recorded && el("a", { className: "button green", href: `/api/jobs/${run.id}/booking.ics` }, ...two("कैलेंडर में डालो", "Add to calendar"));
-  $("done-actions").replaceChildren(...[ics, listen, look, again].filter(Boolean));
-  poster(e).then((file) => {
-    const src = URL.createObjectURL(file);
-    $("done-body").append(el("img", { className: "poster", src, alt: tally(e)[0], width: 300, height: 375 }));
-    $("done-actions").prepend(el("button", { className: "ink", type: "button", onclick: () => share(file) }, ...two("शेयर करो", "Share this card")));
-  });
-  $("status").textContent = `${e.summary.hi} ${e.summary.en}`;
-  playUrl(audioUrl(e.summary.line), true);
-}
-function tally(e) {
-  const [hi, en] = took(e.seconds);
-  return e.days_postponed ? [`${dev(e.days_postponed)} दिन टाला। ${hi} में हो गया।`, `Put off for ${e.days_postponed} days. Done in ${en}.`]
-    : [`${hi} में हो गया।`, `Done in ${en}.`];
+  const b = e.booked, first = run.first[b.shop_id], task = current.task;
+  put($("done-title"), "लीजिए, हो गया", "There. Done.");
+  const row = (hi, en, value) => el("div", {}, put(el("dt"), hi, en), el("dd", {}, value));
+  $("done-body").replaceChildren(el("div", { className: "bill" },
+    put(el("h3"), b.shop, b.shop_en),
+    put(el("p"), task.job, task.job_en),
+    el("dl", {},
+      row("कब", "When", t(b.slot, b.slot_en)),
+      first > b.total && row("पहला दाम", "They said", `₹${first}`),
+      first > b.total && row("कम करवाए", "I argued off", `₹${first - b.total}`)),
+    put(el("p"), "कुल, सब मिलाकर", "You pay, all in"),
+    el("p", { className: "total" }, `₹${b.total}`),
+    put(el("p", { className: "late" }), ...tally(e)),
+    put(el("p"), "नक़ली दुकान, नमूने का बिल", "Pretend shop, sample bill")));
+  const ics = !run.recorded && put(el("a", { className: "button", href: `/api/jobs/${run.id}/booking.ics` }), "कैलेंडर में डालो", "Put it in my calendar");
+  $("done-actions").replaceChildren(...[action("red", "यह दिखाओ सबको", "Show this off", () => poster(e).then(share)), ics, listen, look, again].filter(Boolean));
+  announce(e.summary.hi, e.summary.en);
+  playUrl(toMe(e.summary), true);
 }
 
-/* ---------- you be the shopkeeper ---------- */
+/* ---------- you run the shop ---------- */
 let game = null;
-const part = (name) => { for (const id of ["brief", "incoming", "talk", "reveal"]) $(id).hidden = id !== name; };
+function part(name) {
+  for (const id of ["brief", "incoming", "talk", "reveal"]) $(id).hidden = id !== name;
+  sit();
+}
 function shopTitle(hi, en) {
-  $("shop-title").textContent = hi;
-  $("shop-title-en").textContent = en;
-  $("status").textContent = `${hi}. ${en}`;
+  put($("shop-title"), hi, en);
+  announce(hi, en);
 }
 function openShop() {
   stopSound();
   run = game = null;
+  rest("");
   show("shop");
   part("brief");
-  shopTitle("दुकानदार आप बनिए", "You be the shopkeeper");
-}
-let bell = null;
-function ringBell() { // an Indian ringback: 0.4 on, 0.2 off, 0.4 on, 2 off
-  const ctx = new AudioContext(), volume = ctx.createGain();
-  volume.gain.value = 0;
-  volume.connect(ctx.destination);
-  for (const hz of [400, 450]) { const o = ctx.createOscillator(); o.frequency.value = hz; o.connect(volume); o.start(); }
-  for (let t = 0; t < 45; t += 3) for (const [at, v] of [[0, 0.12], [0.4, 0], [0.6, 0.12], [1, 0]]) volume.gain.setValueAtTime(v, ctx.currentTime + t + at);
-  bell = () => { bell = null; ctx.close(); };
+  shopTitle("दुकानदार आप बनिए", "You run the shop");
 }
 function ring() {
   part("incoming");
-  shopTitle("फ़ोन बज रहा है", "Your phone is ringing");
-  ringBell();
+  shopTitle("फ़ोन बज रहा है", "Your phone’s ringing");
+  ringBell(15);
+  rest("ring");
   $("pick-up").focus({ preventScroll: true });
 }
 async function pickUp() {
   bell?.();
+  rest("");
   let id;
   try { id = (await post("/api/game", {})).job_id; } catch (e) { return notice(e.message); }
   const me = (game = { id });
@@ -534,24 +559,22 @@ async function hear(me, e) {
   if (me !== game) return;
   if (e.type === "turn") return yourTurn(true);
   if (e.type !== "line") return;
-  $("talk-lines").append(el("div", { className: `line ${e.who}` }, el("b", {}, e.who === "kal" ? "कल" : "आप"), e.text, e.en && el("small", { lang: "en" }, e.en)));
+  $("talk-lines").append(bubble(e.who, e.who === "kal" ? t("कल", "Kal") : t("आप", "You"), e.text, e.en));
   $("talk-lines").scrollTop = $("talk-lines").scrollHeight;
   if (e.who !== "kal") return;
-  shopTitle("कल बोल रहा है", "Kal is talking");
+  shopTitle("कल बोल रहा है", "Kal’s talking");
   run = null;
   await playUrl(audioUrl(e.line), true);
 }
 function yourTurn(yes) {
   for (const id of ["talk-mic", "talk-text", "talk-send"]) $(id).disabled = !yes;
-  if (yes) { shopTitle("अब आप बोलिए", "Your turn: price and time"); $("talk-mic").focus({ preventScroll: true }); }
-  else shopTitle("कल सोच रहा है", "Kal is thinking");
+  rest(yes ? "" : "think");
+  if (yes) { shopTitle("आपकी बारी", "Your turn. Price and time?"); $("talk-mic").focus({ preventScroll: true }); }
+  else shopTitle("हम्म…", "Hmm, let me think");
 }
-async function answerKal({ audio, text }) {
-  const form = new FormData();
-  if (audio) form.append("audio", audio, "answer");
-  else form.append("text", text);
+async function answerKal(answer) {
   try {
-    await api(`/api/game/${game.id}/speak`, { method: "POST", body: form });
+    await api(`/api/game/${game.id}/speak`, words(answer));
     $("talk-text").value = "";
     $("notice").hidden = true;
   } catch (e) { return notice(e.message); }
@@ -559,35 +582,35 @@ async function answerKal({ audio, text }) {
   return true; // keep the mic locked until Kal has answered
 }
 const WINNERS = {
-  you: ["आप जीते!", "You won the haggle"], kal: ["कल जीत गया!", "Kal won the haggle"],
-  tie: ["बराबरी!", "A perfect tie"], nobody: ["सौदा नहीं हुआ", "No deal, so nobody won"],
+  you: ["आप जीते! मुझे चूना लगा दिया", "You win. You robbed me"], kal: ["मैं जीता!", "I win. Better luck next time"],
+  tie: ["बराबरी!", "Dead even"], nobody: ["सौदा नहीं हुआ", "No deal"],
 };
 async function reveal(me, fresh) {
   for (const e of fresh) await hear(me, e);
   if (me !== game) return;
+  rest("");
   const { events } = await api(`/api/game/${me.id}`);
   const end = events.at(-1);
-  if (end.error) { part("reveal"); $("reveal").replaceChildren(el("button", { className: "plain", type: "button", onclick: openShop }, ...two("फिर से", "Try again"))); return notice(end.error); }
+  const again = (hi, en) => put(el("button", { className: "red", type: "button", onclick: openShop }), hi, en);
+  if (end.error) { part("reveal"); $("reveal").replaceChildren(again("फिर से", "Try again")); return notice(end.error); }
   shopTitle(...WINNERS[end.winner]);
-  const row = (hi, en, amount, css) => el("div", {}, el("dt", {}, ...two(hi, en)), el("dd", { className: css || "" }, `₹${dev(amount)}`));
-  const room = end.budget - end.cost;
-  const pct = (n) => `${Math.max(0, Math.min(100, (n / room) * 100))}%`;
+  const row = (hi, en, amount, css) => el("div", {}, put(el("dt"), hi, en), el("dd", { className: css || "" }, `₹${amount}`));
+  const room = end.budget - end.cost, yours = end.total - end.cost, mine = end.budget - end.total;
   const scale = el("div", { className: "split" }, el("i"));
-  if (end.total) scale.firstChild.style.width = pct(end.total - end.cost);
-  const thoughts = events.filter((e) => e.type === "decision").map((e) => el("div", { className: "phone" }, el("div", { className: "mind" }, bars(e))));
+  if (end.total) scale.firstChild.style.width = `${Math.max(0, Math.min(100, (yours / room) * 100))}%`;
+  const thoughts = events.filter((e) => e.type === "decision").map((e) => el("div", { className: "phone" }, el("div", { className: "mind" }, bars(e, true))));
   $("reveal").replaceChildren(
     el("dl", { className: "facts tally" },
-      row("कल का राज़: बजट", "Kal's secret budget", end.budget, "secret"),
-      end.total && row("आपका सौदा", "Your deal", end.total),
-      row("आपका ख़र्चा", "Your cost", end.cost)),
-    end.total ? el("div", { className: "share" }, scale, el("p", {}, ...two(
-      end.total < end.cost ? `घाटे का सौदा! आपके ₹${end.cost - end.total} गए।` : `₹${room} में से ₹${end.total - end.cost} आपके, ₹${end.budget - end.total} कल के।`,
-      end.total < end.cost ? `You sold below cost and lost ₹${end.cost - end.total}.` : `Of the ₹${room} in play, you kept ₹${end.total - end.cost} and Kal saved ₹${end.budget - end.total}.`)))
-      : el("p", { className: "none" }, ...two("कल दूसरी दुकान पर चला गया।", "Kal went to another shop.")),
-    el("div", { className: "actions" },
-      el("button", { className: "red", type: "button", onclick: openShop }, ...two("एक बार और", "Play again")),
-      el("button", { className: "plain", type: "button", onclick: () => { game = null; stopSound(); show("home"); } }, ...two("मेरा काम करवाओ", "Get my own chore done"))),
-    thoughts.length && el("h3", { className: "inside" }, ...two("कल क्या सोच रहा था", "What Kal was thinking, turn by turn")),
+      row("मेरा राज़: बजट", "What I could have paid", end.budget, "secret"),
+      end.total && row("आपका सौदा", "What you got", end.total),
+      row("आपका ख़र्चा", "What it cost you", end.cost)),
+    end.total ? el("div", { className: "share" }, scale, yours < 0
+      ? put(el("p"), `घाटे का सौदा! आपके ₹${-yours} गए।`, `You sold it below cost and lost ₹${-yours}. Bold.`)
+      : put(el("p"), `₹${room} दाँव पर थे: ₹${yours} आपके, ₹${mine} मेरे।`, `₹${room} was up for grabs. You kept ₹${yours}, I saved ₹${mine}.`))
+      : put(el("p", { className: "none" }), "मैं दूसरी दुकान पर चला गया।", "I took my business elsewhere."),
+    el("div", { className: "actions" }, again("एक बार और", "Go again"),
+      put(el("button", { className: "quiet-button", type: "button", onclick: () => { game = null; stopSound(); show("home"); } }), "मेरा काम करवाओ", "Get my own thing fixed")),
+    thoughts.length && put(el("h3", { className: "inside" }), "मैं क्या सोच रहा था", "What I was thinking"),
     ...(thoughts.length ? [el("div", { className: "phones" }, thoughts)] : []));
   part("reveal");
   scrollTo(0, 0);
@@ -597,15 +620,18 @@ async function reveal(me, fresh) {
 /* ---------- reminders: the list and the clock live in this browser ---------- */
 const MINUTE = 60e3;
 let reminders = [];
-try { reminders = JSON.parse(localStorage.reminders || "[]").filter((r) => r.until > Date.now()); } catch { /* storage is blocked: they last until the page closes */ }
+try { reminders = JSON.parse(memory.get("reminders") || "[]").filter((r) => r.until > Date.now()); } catch { /* unreadable: start fresh */ }
 let due = null; // the reminder Kal is standing there with
+let visits = 0;
 function keepReminders() {
-  try { localStorage.reminders = JSON.stringify(reminders); } catch { /* same */ }
-  const clock = (t) => new Date(t).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
-  $("reminders").replaceChildren(...reminders.map((r) => el("li", {},
-    el("span", {}, ...two(`${r.label.hi}: ${r.when.hi}`, `${r.label.en}, ${r.when.en}. Next at ${clock(r.next)}`)),
-    el("button", { className: "plain", type: "button", onclick: () => comeWith(r) }, ...two("अभी सुनाओ", "Hear it now")),
-    el("button", { className: "plain", type: "button", onclick: () => forget(r) }, ...two("हटाओ", "Remove")))));
+  memory.set("reminders", JSON.stringify(reminders));
+  $("reminders").replaceChildren(...reminders.map((r) => {
+    const at = new Date(r.next).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
+    const act = (hi, en, onclick) => put(el("button", { className: "quiet-button", type: "button", onclick }), hi, en);
+    return el("li", {},
+      el("div", {}, put(el("b"), r.label.hi, r.label.en), t(`${r.when.hi}। अगली बार ${at}`, `${upper(r.when.en)}. Next up ${at}`)),
+      act("अभी सुनाओ", "Try it now", () => comeWith(r)), act("हटाओ", "Forget it", () => forget(r)));
+  }));
 }
 function forget(r) {
   reminders = reminders.filter((x) => x !== r);
@@ -615,49 +641,60 @@ function forget(r) {
 function openReminders() {
   stopSound();
   run = game = null;
-  show("remind");
   $("when").hidden = true;
+  show("remind");
   keepReminders();
 }
-async function remindMe({ audio, text }) {
-  const form = new FormData();
-  if (audio) form.append("audio", audio, "reminder");
-  else form.append("text", text);
+async function remindMe(asked) {
   mood("think");
   let r;
-  try { r = await api("/api/remind", { method: "POST", body: form }); } catch (e) { return notice(e.message); } finally { mood(); }
+  try { r = await api("/api/remind", words(asked)); } catch (e) { return notice(e.message); } finally { mood(); }
   $("notice").hidden = true;
   $("when").hidden = Boolean(r.when);
   $("remind-text").value = r.when ? "" : r.said;
   if (!r.when) {
-    $("when-chips").replaceChildren(...IDEAS.when.map(([hi, en]) => chip(hi, en, `${r.said}, ${hi}`)));
+    $("when-chips").replaceChildren(...IDEAS.when.map((idea) => chip(...idea, (when) => `${r.said}, ${when}`)));
     return $("when-chips").firstChild.focus();
   }
   const now = Date.now();
   reminders.push({ label: r.label, when: r.when, lines: r.lines, every: r.every, next: now + r.first_in * 1000, until: now + r.until_in * 1000, turn: 0 });
   keepReminders();
-  $("status").textContent = `${r.okay.hi} ${r.okay.en}`;
+  announce(r.okay.hi, r.okay.en);
   if (window.Notification?.permission === "default") Notification.requestPermission();
   run = null;
-  playUrl(audioUrl(r.okay.line), true);
+  playUrl(toMe(r.okay), true);
 }
-/** Kal turns up with a reminder. Until it is answered he comes again, and complains a little. */
-function comeWith(r, ignored) {
+/** Kal walks in, rings, and says it. Until it is answered he comes again, and complains a little. */
+async function comeWith(r, ignored) {
   stopSound();
+  bell?.();
+  run = null;
   due = r;
+  const mine = ++visits, still = () => mine === visits && due === r;
   const line = r.lines[ignored ? 2 : r.turn++ % 2];
-  $("visit-line").replaceChildren(...two(line.hi, line.en));
-  $("status").textContent = `${line.hi} ${line.en}`;
+  put($("visit-line"), line.hi, line.en);
+  announce(line.hi, line.en);
+  const arriving = $("visit").hidden || $("visit").classList.contains("quiet");
   visit(false);
   if (document.hidden && window.Notification?.permission === "granted") {
-    try { new Notification(line.hi, { body: line.en, icon: "/static/icon.svg", tag: "kal" }).onclick = () => window.focus(); } catch { /* Android has no page notifications */ }
+    try { new Notification(pick(line.hi, line.en), { icon: "/static/icon.svg", tag: "kal" }).onclick = () => window.focus(); } catch { /* Android has no page notifications */ }
   }
-  playUrl(`/api/audio/${line.line}`, true);
+  if (arriving) {
+    mood("walk");
+    await wait(1300);
+    if (!still()) return;
+  }
+  mood("ring");
+  ringBell(1);
+  await wait(1200);
+  bell?.();
+  if (still()) playUrl(toMe(line), true);
 }
 function goBack() {
   due = null;
   stopSound();
   leave();
+  mood();
 }
 function checkReminders() {
   const now = Date.now();
@@ -684,37 +721,40 @@ $("visit-later").onclick = () => {
   keepReminders();
 };
 const IDEAS = {
-  when: [["हर घंटे", "every hour"], ["30 मिनट बाद", "in 30 minutes"], ["शाम 6 बजे", "at 6 pm"]],
-  what: [["हर घंटे पानी पीना है", "Water, every hour"], ["10 मिनट बाद गैस बंद करनी है", "Gas off, in 10 minutes"], ["रात 9 बजे माँ को फ़ोन", "Call Mum at 9 pm"]],
+  when: [["हर घंटे", "Every hour"], ["30 मिनट बाद", "In 30 minutes"], ["शाम 6 बजे", "At 6 pm"]],
+  what: [["हर घंटे पानी पीना है", "Drink water every hour"], ["10 मिनट बाद गैस बंद करनी है", "Turn off the gas in 10 minutes"], ["रात 9 बजे माँ को फ़ोन", "Call mom at 9 pm"]],
 };
-const chip = (hi, en, text) => el("button", { className: "plain", type: "button", onclick: (e) => busy(e.currentTarget, () => remindMe({ text })) }, ...two(hi, en));
+const chip = (hi, en, ask = (text) => text) => put(el("button", { type: "button", onclick: (e) => busy(e.currentTarget, () => remindMe({ text: ask(pick(hi, en)) })) }), hi, en);
 
 /* ---------- share card: the real numbers of this run, drawn as a picture ---------- */
 async function poster(e) {
   await document.fonts.ready;
   const c = el("canvas", { width: 1080, height: 1350 });
   const g = c.getContext("2d");
-  const text = (t, x, y, size, color, weight = 800, align = "center", font = "Baloo 2") => {
-    g.textAlign = align; g.fillStyle = color;
-    do g.font = `${weight} ${size}px "${font}", Mukta, sans-serif`; while (g.measureText(t).width > 920 && (size -= 4) > 20);
-    g.fillText(t, x, y);
+  const text = (words_, x, y, size, color, width = 940, font = "Yatra") => {
+    g.fillStyle = color;
+    do g.font = `${size}px ${font}, Mukta, sans-serif`; while (g.measureText(words_).width > width && (size -= 4) > 20);
+    g.fillText(words_, x, y);
   };
-  g.fillStyle = "#F6F6F1"; g.fillRect(0, 0, 1080, 1350);
-  g.fillStyle = "#FFF"; g.fillRect(50, 50, 980, 1130);
-  g.fillStyle = "#0B7A3B"; g.fillRect(50, 50, 980, 130);
-  const day = (key) => document.querySelector(`[data-${key}=today]`).textContent;
-  text(day("month"), 90, 138, 64, "#FFF", 700, "left");
-  text(day("year"), 990, 138, 64, "#FFF", 700, "right");
-  text("आज", 540, 540, 330, "#0B7A3B");
-  const [hi] = took(e.seconds);
-  const days = e.days_postponed;
-  text(days ? `${dev(days)} दिन टाला।` : "आज नहीं टाला।", 540, 760, 104, "#1A1A1A");
-  text(`${hi} में हो गया।`, 540, 890, 104, "#D3231B");
-  text(`${current.task.job} · ₹${dev(e.booked.total)}`, 540, 1010, 60, "#1A1A1A", 700);
-  text(`${days ? `Put off ${days} days. ` : ""}Done in ${took(e.seconds)[1]}.`, 540, 1090, 38, "#5C5C56", 400, "center", "Mukta");
-  g.strokeStyle = "#1A1A1A"; g.lineWidth = 4; g.strokeRect(50, 50, 980, 1130);
-  text("कल करेंगे? कल कर देगा।", 540, 1262, 60, "#1A1A1A");
-  text("Kal, demo with simulated shops", 540, 1314, 32, "#5C5C56", 400, "center", "Mukta");
+  const box = (color, ...at) => { g.fillStyle = color; g.fillRect(...at); };
+  box("#FFC61A", 0, 0, 1080, 1350);
+  box("#123A86", 0, 1120, 1080, 230);
+  box("#D2231A", 0, 1104, 1080, 20);
+  const days = e.days_postponed, [hi, en] = took(e.seconds);
+  text(days ? pick(`${days} दिन टाला।`, `${days} ${days === 1 ? "day" : "days"} late.`) : pick("मुझसे फ़ोन नहीं होता।", "I hate phone calls."), 70, 220, 170, "#1C1410");
+  text(pick(`${hi} में हो गया।`, `Done in ${en}.`), 70, 390, 170, "#D2231A");
+  text(`${pick(current.task.job, current.task.job_en)}, ₹${e.booked.total}`, 70, 510, 72, "#1C1410");
+  const figure = kal.cloneNode(true);
+  figure.querySelectorAll(".rings,.smile").forEach((part_) => part_.remove());
+  for (const [k, v] of Object.entries({ xmlns: "http://www.w3.org/2000/svg", width: 520, height: 574 })) figure.setAttribute(k, v);
+  const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(figure)], { type: "image/svg+xml" }));
+  const picture = new Image();
+  picture.src = url;
+  await picture.decode();
+  g.drawImage(picture, 500, 538, 520, 574);
+  URL.revokeObjectURL(url);
+  text(pick("कल: फ़ोन मैं कर देता हूँ", "Kal makes the call"), 70, 1230, 76, "#FFC61A");
+  text(pick("नमूना, दुकानें असली नहीं हैं", "A demo. The shops aren’t real"), 70, 1296, 38, "#FFFFFF", 940, "Mukta");
   const blob = await new Promise((done) => c.toBlob(done, "image/png"));
   return new File([blob], "kal.png", { type: "image/png" });
 }
@@ -726,32 +766,35 @@ async function share(file) {
 }
 
 /* ---------- wiring ---------- */
-paintCalendar();
-setupMic(document.querySelector('[data-mic="note"]'), (audio) => understand({ audio }));
-setupMic(document.querySelector('[data-mic="reply"]'), (audio) => understand({ audio, reply: true }));
-setupMic(document.querySelector('[data-mic="plea"]'), (audio) => plead({ audio }));
-$("skip-court").onclick = $("after-court").onclick = () => { stopSound(); showCard(); };
-setupMic($("talk-mic"), (audio) => answerKal({ audio }));
-$("talk-form").onsubmit = (e) => { e.preventDefault(); answerKal({ text: $("talk-text").value }); };
-setupMic(document.querySelector('[data-mic="remind"]'), (audio) => remindMe({ audio }));
-$("remind-form").onsubmit = (e) => { e.preventDefault(); busy(e.submitter, () => remindMe({ text: $("remind-text").value })); };
-$("ideas").append(...IDEAS.what.map(([hi, en]) => chip(hi, en, hi)));
-$("open-remind").onclick = openReminders;
-$("leave-remind").onclick = () => { stopSound(); show("home"); };
-setInterval(checkReminders, 1000);
-$("be-shop").onclick = openShop;
-$("ready").onclick = ring;
-$("pick-up").onclick = (e) => busy(e.currentTarget, pickUp);
-$("decline").onclick = () => { bell?.(); show("home"); };
+for (const node of document.querySelectorAll("[data-hi]")) node.dataset.en = node.textContent.trim();
+speakLanguage(lang);
+$("lang").onclick = () => speakLanguage(lang === "hi" ? "en" : "hi");
 async function busy(button, work) {
   button.disabled = true;
   try { await work(); } finally { button.disabled = false; }
 }
-$("type-form").onsubmit = (e) => { e.preventDefault(); busy(e.submitter, () => understand({ text: $("type-text").value })); };
-$("plea-form").onsubmit = (e) => { e.preventDefault(); busy(e.submitter, () => plead({ text: $("plea-text").value })); };
-$("reply-form").onsubmit = (e) => { e.preventDefault(); busy(e.submitter, () => understand({ text: $("reply-text").value, reply: true })); };
-$("run-sample").onclick = (e) => busy(e.currentTarget, () => understand({ text: SAMPLE }));
+const onMic = { note: (audio) => understand({ audio }), reply: (audio) => understand({ audio, reply: true }), plea: (audio) => plead({ audio }),
+  talk: (audio) => answerKal({ audio }), remind: (audio) => remindMe({ audio }) };
+for (const button of document.querySelectorAll("[data-mic]")) setupMic(button, onMic[button.dataset.mic]);
+const onType = (form, input, work) => ($(form).onsubmit = (e) => { e.preventDefault(); busy(e.submitter, () => work($(input).value)); });
+onType("type-form", "type-text", (text) => understand({ text }));
+onType("plea-form", "plea-text", (text) => plead({ text }));
+onType("reply-form", "reply-text", (text) => understand({ text, reply: true }));
+onType("remind-form", "remind-text", (text) => remindMe({ text }));
+$("talk-form").onsubmit = (e) => { e.preventDefault(); answerKal({ text: $("talk-text").value }); };
+$("skip-court").onclick = $("after-court").onclick = () => { stopSound(); showCard(); };
+$("go-home").onclick = () => { stopSound(); bell?.(); recorder?.stop(); run = game = null; rest(""); show("home"); };
+$("be-shop").onclick = openShop;
+$("ready").onclick = ring;
+$("pick-up").onclick = (e) => busy(e.currentTarget, pickUp);
+$("decline").onclick = () => { bell?.(); rest(""); show("home"); };
+$("run-sample").onclick = (e) => busy(e.currentTarget, () => understand({ text: SAMPLE[lang] }));
 $("play-recorded").onclick = (e) => busy(e.currentTarget, replay);
+$("open-remind").onclick = openReminders;
+$("leave-remind").onclick = () => { stopSound(); show("home"); };
+$("ideas").append(...IDEAS.what.map((idea) => chip(...idea)));
+matchMedia("(min-width:860px)").onchange = sit;
+setInterval(checkReminders, 1000);
 $("budget").oninput = consent;
 $("go-form").onsubmit = (e) => {
   e.preventDefault();

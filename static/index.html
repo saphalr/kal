@@ -1,197 +1,186 @@
 <!doctype html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>कल (Kal): एक voice note, तीन दुकानें, एक booking</title>
-<meta name="description" content="Leave one Hindi voice note about a chore you keep putting off. Kal calls three shops, haggles and books one.">
-<meta name="theme-color" content="#D3231B">
+<title>Kal rings the shops for you</title>
+<meta name="description" content="Say the chore you keep putting off. Kal rings three shops, argues about the price and books one.">
+<meta name="theme-color" content="#123A86">
 <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
-<link rel="preload" href="/static/fonts/baloo-2-devanagari-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/static/fonts/yatra-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body data-screen="home">
+<!-- Text is English in the markup and Hindi in data-hi. app.js swaps them. -->
+<header class="board">
+  <button class="brand" id="go-home"><b data-hi="कल">Kal</b><span data-hi="फ़ोन मैं कर देता हूँ">makes the call</span></button>
+  <button class="lang" id="lang" aria-label="Switch language / भाषा बदलिए"><span lang="en">English</span><span lang="hi">हिन्दी</span></button>
+</header>
 <main>
-  <aside class="wall">
-    <div class="perch" id="perch">
-      <button class="bubble" id="open-remind">कुछ याद दिलाऊँ?<small>Set a reminder</small></button>
-      <svg class="bird" id="bird" viewBox="0 0 120 150" aria-hidden="true">
-        <g class="tail"><path d="M50 104l2 38 6 6 4-8 4 6 5-6-2-36z" fill="#0B7A3B"/><path d="M60 108v28" stroke="#1A1A1A" stroke-width="1.5"/></g>
-        <g class="body">
-          <path d="M31 72c-6 30 8 46 29 46s35-16 29-46z" fill="#3FA34D"/>
-          <path d="M42 84c-2 20 6 31 18 31s20-11 18-31z" fill="#D5EBA6" stroke="none"/>
-          <path class="wing left" d="M33 74c-14 8-18 26-10 36 9-3 16-14 16-28z" fill="#0B7A3B"/>
-          <path class="wing right" d="M87 74c14 8 18 26 10 36-9-3-16-14-16-28z" fill="#0B7A3B"/>
-          <g class="head">
-            <path d="M52 16c-8-4-10-10-8-14 6 1 10 5 12 10 0-6 3-10 7-12 3 4 3 9 1 14 4-3 8-4 12-2-1 5-5 8-11 9z" fill="#0B7A3B"/>
-            <path d="M60 13c26 0 37 16 37 35S82 80 60 80 23 67 23 48s11-35 37-35z" fill="#3FA34D"/>
-            <path d="M27 63c8 11 20 17 33 17s25-6 33-17c1 6-1 10-4 13-8 8-18 11-29 11s-21-3-29-11c-3-3-5-7-4-13z" fill="#D3231B"/>
-            <g class="eyes"><circle cx="42" cy="42" r="12" fill="#FFF"/><circle cx="78" cy="42" r="12" fill="#FFF"/>
-              <g class="pupils" stroke="none"><circle cx="44" cy="43" r="7" fill="#1A1A1A"/><circle cx="76" cy="43" r="7" fill="#1A1A1A"/><circle cx="46.500" cy="40" r="2.500" fill="#FFF"/><circle cx="78.500" cy="40" r="2.500" fill="#FFF"/></g></g>
-            <path class="mouth" d="M51 57h18c0 9-4 14-9 14s-9-5-9-14z" fill="#5A0F0B" stroke="none"/>
-            <path class="jaw" d="M52 60c2 7 5 9 8 9s6-2 8-9z" fill="#A81B14"/>
-            <path d="M60 44c9 0 13 6 12 13-3 1-6 2-8 4-1 3-2 5-4 7-2-2-3-4-4-7-2-2-5-3-8-4-1-7 3-13 12-13z" fill="#E8382F"/>
-            <path d="M56 51v1M64 51v1" stroke-width="3"/>
-          </g>
+  <p class="notice" id="notice" role="alert" hidden></p>
+
+  <section id="home">
+    <div class="wall">
+      <div class="pitch">
+        <h1 tabindex="-1" data-hi="AC वाले को अब तक फ़ोन नहीं किया?">Still haven’t called the AC guy?</h1>
+        <p data-hi="क्या बिगड़ा है, बस इतना बता दीजिए। तीन दुकानों को फ़ोन, मोलभाव और बुकिंग मेरे ज़िम्मे।">Tell me what’s broken. I’ll ring three shops, argue about the price and book one.</p>
+      </div>
+      <button class="mic" data-mic="note"><span class="seat"><svg id="kal" class="kal" viewBox="0 0 240 265" aria-hidden="true">
+        <defs><clipPath id="kal-body"><path d="M50 108c5-22 24-32 70-32s65 10 70 32l22 88c4 17-5 26-22 26H50c-17 0-26-9-22-26z"/></clipPath></defs>
+        <g class="leg left"><path d="M88 214v34" stroke="#1C1410" stroke-width="13" stroke-linecap="round"/><path d="M96 262H62c-3-13 8-20 20-20h14z" fill="#FFF"/><path d="M61 258h36v7H61z" fill="#1C1410"/></g>
+        <g class="leg right"><path d="M152 214v34" stroke="#1C1410" stroke-width="13" stroke-linecap="round"/><path d="M144 262h34c3-13-8-20-20-20h-14z" fill="#FFF"/><path d="M143 258h36v7h-36z" fill="#1C1410"/></g>
+        <g class="trunk">
+          <path class="cord" d="M36 66c-20 8-20 18-8 22s12 14-2 18-14 16 0 20 14 14 2 18-8 14 8 18" fill="none" stroke="#1C1410" stroke-width="6" stroke-linecap="round"/>
+          <path d="M82 56h20v28H82zM138 56h20v28h-20z" fill="#8E130D"/>
+          <g clip-path="url(#kal-body)"><path d="M20 70h200v160H20z" fill="#DD2A1B"/><path d="M168 70h60v160h-34z" fill="#B01A10"/><path d="M20 206h200v24H20z" fill="#8E130D"/><path d="M50 112c6-20 22-28 60-29" fill="none" stroke="#FF7A5C" stroke-width="7" stroke-linecap="round" transform="translate(9 9)"/></g>
+          <g class="dial"><circle cx="120" cy="164" r="43" fill="#FFF6E0"/><g class="ring" fill="#DD2A1B"><circle cx="120" cy="131" r="6.500"/><circle cx="139.400" cy="137.300" r="6.500"/><circle cx="151.400" cy="153.800" r="6.500"/><circle cx="151.400" cy="174.200" r="6.500"/><circle cx="139.400" cy="190.700" r="6.500"/><circle cx="120" cy="197" r="6.500"/><circle cx="100.600" cy="190.700" r="6.500"/><circle cx="88.600" cy="174.200" r="6.500"/><circle cx="88.600" cy="153.800" r="6.500"/><circle cx="100.600" cy="137.300" r="6.500"/></g></g>
+          <path class="smile" d="M107 161c5 9 21 9 26 0" fill="none" stroke="#1C1410" stroke-width="5" stroke-linecap="round"/>
+          <g class="mouth"><ellipse cx="120" cy="164" rx="18" ry="19" fill="#1C1410"/><path d="M107 173c5-7 21-7 26 0-4 13-22 13-26 0z" fill="#FF7A5C"/></g>
+          <g class="eyes"><circle cx="93" cy="105" r="19" fill="#FFF"/><circle cx="147" cy="105" r="19" fill="#FFF"/><g class="pupils"><circle cx="96" cy="107" r="10" fill="#1C1410"/><circle cx="144" cy="107" r="10" fill="#1C1410"/><circle cx="99.500" cy="103" r="3.500" fill="#FFF"/><circle cx="147.500" cy="103" r="3.500" fill="#FFF"/></g></g>
+          <g class="handset"><path d="M20 62c-4-20 6-34 26-34 14 0 18 8 30 8h88c12 0 16-8 30-8 20 0 30 14 26 34-1 7-5 9-11 9h-37c-7 0-10-4-10-10 0-5-3-7-8-7H86c-5 0-8 2-8 7 0 6-3 10-10 10H31c-6 0-10-2-11-9z" fill="#1C1410"/><path d="M36 44c4-6 14-7 22-3 8 5 14 5 24 5h52" fill="none" stroke="#6B5A50" stroke-width="5" stroke-linecap="round"/></g>
+          <g class="rings" fill="none" stroke="#1C1410" stroke-width="6" stroke-linecap="round"><path d="M10 34C8 24 12 14 20 8M230 34c2-10-2-20-10-26"/></g>
         </g>
-        <path class="feet" d="M46 117v6M51 118v6M69 118v6M74 117v6" stroke="#E08A1E" stroke-width="5"/>
-      </svg>
+      </svg></span><span class="plate"><i></i><span data-mic-label="note" data-hi="मुझे दबाइए और बोलिए">Tap me and talk</span></span></button>
     </div>
-    <div class="pad" id="pad" aria-hidden="true">
-      <div class="sheet today">
-        <div class="band"><span data-month="today"></span><span data-year="today"></span></div>
-        <div class="word">आज</div>
-        <div class="foot"><b data-date="today"></b><span data-day="today"></span></div>
-      </div>
-      <div class="sheet tomorrow" id="tomorrow">
-        <div class="band"><span data-month="tomorrow"></span><span data-year="tomorrow"></span></div>
-        <div class="word">कल</div>
-        <div class="foot"><b data-date="tomorrow"></b><span data-day="tomorrow"></span></div>
-      </div>
-    </div>
-  </aside>
-
-  <div class="stage">
-    <p class="notice" id="notice" role="alert" hidden></p>
-
-    <section id="home">
-      <h1 tabindex="-1">कल करेंगे?<br>कल कर देगा।</h1>
-      <p class="en">Say the chore you keep putting off. Kal phones three shops, haggles, and books one.</p>
-      <div class="speak">
-        <button class="mic" data-mic="note"><span class="mic-face"></span></button>
-        <p class="mic-label" data-mic-label="note">दबाइए और बोलिए, क्या टाल रहे हैं?<small>Tap and speak, up to 25 seconds</small></p>
-      </div>
-      <p class="example">“मेरा AC तीन हफ़्ते से ठंडा नहीं कर रहा, बजट 800 रुपये, कल सुबह किसी को बुला दो।”</p>
+    <div class="dado">
       <form class="type" id="type-form">
-        <label for="type-text">या लिख दीजिए <small>or type it</small></label>
-        <div><input id="type-text" maxlength="500" autocomplete="off" lang="hi"><button class="plain">भेजो</button></div>
+        <label for="type-text" data-hi="या लिख दीजिए">Or type it</label>
+        <div><input id="type-text" maxlength="500" autocomplete="off"><button data-hi="भेजो">Send</button></div>
       </form>
-      <div class="samples">
-        <button class="ink" id="play-recorded">उदाहरण देखिए<small>Recorded run</small></button>
-        <button class="plain" id="run-sample">यही लाइव चलाओ<small>Run the example live</small></button>
-      </div>
-      <button class="plain dare" id="be-shop">अब दुकानदार आप बनिए<small>You be the shopkeeper: Kal rings you, and you haggle</small></button>
-    </section>
+      <ul class="menu">
+        <li><button id="play-recorded"><b data-hi="एक पुराना किस्सा देखिए">Watch one I did earlier</b><span data-hi="28 सेकंड लगे, ₹150 कम करवाए">Took 28 seconds, got ₹150 knocked off</span></button></li>
+        <li><button id="run-sample"><b data-hi="वही काम अभी करवाइए">Make me do that one live</b><span data-hi="वही AC, नई बहस">Same AC, brand new argument</span></button></li>
+        <li><button id="be-shop"><b data-hi="दुकानदार आप बनिए">You run the shop</b><span data-hi="फ़ोन मैं करूँगा, दाम आप बताइए">I ring you, you try to overcharge me</span></button></li>
+        <li><button id="open-remind"><b data-hi="कुछ याद दिलवाना है?">Get me to nag you</b><span data-hi="पानी, गैस, माँ को फ़ोन। चलकर आऊँगा और घंटी बजाऊँगा">Water, the gas, your mom. I’ll walk over and ring</span></button></li>
+      </ul>
+    </div>
+  </section>
 
-    <section id="court" hidden>
-      <h2 tabindex="-1">बहाना कोर्ट<small>Excuse Court. Optional, and the chore gets done either way.</small></h2>
+  <section id="court" class="room" hidden>
+    <span class="seat"></span>
+    <div>
+      <h2 tabindex="-1" id="court-title"></h2>
       <div id="plea">
-        <p class="charge" id="charge"></p>
-        <div class="speak">
-          <button class="mic" data-mic="plea"><span class="mic-face"></span></button>
-          <p class="mic-label" data-mic-label="plea">वजह बताइए<small>Tap and plead your case</small></p>
-        </div>
+        <p class="lead" id="charge"></p>
+        <button class="mic" data-mic="plea"><span class="seat"></span><span class="plate"><i></i><span data-mic-label="plea" data-hi="सफ़ाई पेश कीजिए">Plead your case</span></span></button>
         <form class="type" id="plea-form">
-          <label for="plea-text">या लिख दीजिए <small>or type it</small></label>
-          <div><input id="plea-text" maxlength="300" autocomplete="off" lang="hi"><button class="plain">पेश करो</button></div>
+          <label for="plea-text" data-hi="या लिख दीजिए">Or type it</label>
+          <div><input id="plea-text" maxlength="300" autocomplete="off"><button data-hi="पेश करो">Send</button></div>
         </form>
-        <button class="plain skip" id="skip-court">छोड़ो, सीधे काम पर<small>Skip to the chore</small></button>
+        <button class="quiet-button" id="skip-court" data-hi="रहने दो, सीधे फ़ोन लगाओ">Skip this, just ring them</button>
       </div>
       <div id="verdict" hidden>
-        <figure class="dial" id="dial">
-          <svg viewBox="0 0 200 112" aria-hidden="true"><path class="arc" d="M14 100a86 86 0 0 1 172 0"/><path class="tick" d="M100 14v14M39.200 39.200l9.900 9.900M160.800 39.200l-9.900 9.900"/><g id="needle"><path d="M100 100V30"/></g><circle cx="100" cy="100" r="8"/></svg>
-          <figcaption><span>बहाना<small>excuse</small></span><b id="genuine"></b><span>सच्ची वजह<small>genuine</small></span></figcaption>
-        </figure>
         <p class="said" id="plea-said"></p>
+        <p class="led-row" id="dial"><output class="led" id="genuine"></output><span data-hi="प्रतिशत सच्ची वजह">percent genuine</span></p>
         <blockquote id="verdict-line"></blockquote>
-        <button class="red big" id="after-court">चलो, काम पर<small>On to the chore</small></button>
+        <button class="red" id="after-court"></button>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <section id="card" hidden>
-      <h2 tabindex="-1">ये समझा मैंने<small>Here's what I understood</small></h2>
+  <section id="card" class="room" hidden>
+    <span class="seat"></span>
+    <div>
+      <h2 tabindex="-1" data-hi="सही समझा?">Did I get that right?</h2>
       <p class="said" id="said"></p>
       <div id="question" class="question" hidden>
-        <p id="question-text"></p>
-        <div class="speak small">
-          <button class="mic" data-mic="reply"><span class="mic-face"></span></button>
-          <p class="mic-label" data-mic-label="reply">बोलकर बताइए<small>Answer by voice</small></p>
-        </div>
+        <p class="lead" id="question-text"></p>
+        <button class="mic" data-mic="reply"><span class="seat"></span><span class="plate"><i></i><span data-mic-label="reply" data-hi="बोलकर बताइए">Tell me</span></span></button>
         <form class="type" id="reply-form">
-          <label for="reply-text">या लिख दीजिए <small>or type it</small></label>
-          <div><input id="reply-text" maxlength="200" autocomplete="off" lang="hi"><button class="plain">भेजो</button></div>
+          <label for="reply-text" data-hi="या लिख दीजिए">Or type it</label>
+          <div><input id="reply-text" maxlength="200" autocomplete="off"><button data-hi="भेजो">Send</button></div>
         </form>
       </div>
       <form id="go-form">
         <dl class="facts" id="facts"></dl>
         <div class="fields">
-          <label>बजट, सब मिलाकर <small>Budget, all included</small>
+          <label><span data-hi="ज़्यादा से ज़्यादा, सब मिलाकर">The most you’ll pay, all in</span>
             <span class="rupee"><input id="budget" type="number" inputmode="numeric" min="50" max="100000" step="1"></span></label>
-          <label>किसके नाम पर? <small>Name for the booking, optional</small>
+          <label><span data-hi="किसके नाम पर? (ज़रूरी नहीं)">Book it under (optional)</span>
             <input id="name" maxlength="40" autocomplete="off"></label>
         </div>
-        <button class="red big">कॉल करो<small>Call three shops</small></button>
+        <button class="red" data-hi="फ़ोन लगाओ">Ring them</button>
         <p class="consent" id="consent"></p>
       </form>
-    </section>
+    </div>
+  </section>
 
-    <section id="calls" hidden>
-      <h2 tabindex="-1"><span id="calls-title"></span><small id="calls-title-en"></small></h2>
-      <p class="simulated">ये दुकानें असली नहीं हैं। दुकानदार Sarvam 105B बन रहा है।<small>Simulated shops, played by an AI. No real phone rings.</small></p>
-      <div class="phones" id="phones"></div>
-      <div id="back-calls"></div>
-    </section>
+  <section id="calls" hidden>
+    <div class="calls-head">
+      <span class="seat"></span>
+      <div><h2 tabindex="-1" id="calls-title"></h2>
+      <p data-hi="ये दुकानें असली नहीं हैं। दुकानदार एक AI है, इसलिए असल में कहीं फ़ोन नहीं बज रहा।">These shops aren’t real. An AI plays the shopkeepers, so no actual phone is ringing. They’re speaking Hindi. You’re reading a translation.</p></div>
+    </div>
+    <div class="phones" id="phones"></div>
+    <div id="back-calls"></div>
+  </section>
 
-    <section id="shop" hidden>
-      <h2 tabindex="-1"><span id="shop-title"></span><small id="shop-title-en"></small></h2>
+  <section id="shop" class="room" hidden>
+    <span class="seat"></span>
+    <div>
+      <h2 tabindex="-1" id="shop-title"></h2>
       <div id="brief">
         <ul class="rules">
-          <li>आपकी AC रिपेयर की दुकान है। इस काम में आपका अपना ख़र्चा ₹500 है।<small>You run an AC repair shop. This job costs you ₹500 to do.</small></li>
-          <li>कल का बजट राज़ है। जितना ज़्यादा दाम निकलवा सकें, निकलवाइए।<small>Kal's budget is secret. Get the best price you can.</small></li>
-          <li>दाम और समय बोलिए, जैसे “बारह सौ लगेंगे, कल ग्यारह बजे”।<small>Say a price and a time, for example "₹1200, tomorrow at 11".</small></li>
+          <li data-hi="आपकी AC रिपेयर की दुकान है। इस काम में आपके अपने ₹500 लगेंगे।">You fix ACs. This job costs you ₹500 to do.</li>
+          <li data-hi="मेरे पास एक बजट है, जो मैं नहीं बताऊँगा। जितना निकलवा सकें, निकलवाइए।">I have a budget and I’m not telling you what it is. Get as much out of me as you can.</li>
+          <li data-hi="दाम और समय बोलिए, जैसे “बारह सौ लगेंगे, कल ग्यारह बजे”।">Give me a price and a time, like “1200, tomorrow at 11”. I’ll talk in Hindi. You can answer in English.</li>
         </ul>
-        <button class="red big" id="ready">दुकान खोलो<small>Open the shop</small></button>
+        <button class="red" id="ready" data-hi="दुकान खोलो">Open the shop</button>
       </div>
       <div id="incoming" class="incoming" hidden>
-        <p class="caller">कल<small>AI assistant, calling your shop</small></p>
-        <button class="green big" id="pick-up">फ़ोन उठाओ<small>Pick up</small></button>
-        <button class="plain" id="decline">काट दो<small>Decline</small></button>
+        <span class="seat"></span>
+        <p class="lead" data-hi="कल, AI असिस्टेंट">Kal, an AI assistant</p>
+        <div><button class="green" id="pick-up" data-hi="फ़ोन उठाओ">Pick up</button>
+        <button class="quiet-button" id="decline" data-hi="काट दो">Let it ring out</button></div>
       </div>
       <div id="talk" hidden>
-        <div class="phone"><div class="lines" id="talk-lines" tabindex="0" role="group" aria-label="बातचीत"></div></div>
-        <div class="speak">
-          <button class="mic" data-mic="talk" id="talk-mic"><span class="mic-face"></span></button>
-          <p class="mic-label" data-mic-label="talk">दबाकर जवाब दीजिए<small>Tap, speak, tap again</small></p>
-        </div>
+        <div class="lines" id="talk-lines" tabindex="0" role="group" aria-label="Call"></div>
+        <button class="mic" data-mic="talk" id="talk-mic"><span class="seat"></span><span class="plate"><i></i><span data-mic-label="talk" data-hi="दबाइए और जवाब दीजिए">Tap and answer</span></span></button>
         <form class="type" id="talk-form">
-          <label for="talk-text">या लिख दीजिए <small>or type it</small></label>
-          <div><input id="talk-text" maxlength="300" autocomplete="off" lang="hi"><button class="plain" id="talk-send">बोलो</button></div>
+          <label for="talk-text" data-hi="या लिख दीजिए">Or type it</label>
+          <div><input id="talk-text" maxlength="300" autocomplete="off"><button id="talk-send" data-hi="बोलो">Say it</button></div>
         </form>
       </div>
       <div id="reveal" hidden></div>
-    </section>
+    </div>
+  </section>
 
-    <section id="remind" hidden>
-      <h2 tabindex="-1">क्या याद दिलाऊँ?<small>Tell me what and when. I'll turn up and say it out loud.</small></h2>
-      <div class="speak">
-        <button class="mic" data-mic="remind"><span class="mic-face"></span></button>
-        <p class="mic-label" data-mic-label="remind">बोलिए, क्या और कब<small>Tap and say what, and when</small></p>
-      </div>
+  <section id="remind" class="room" hidden>
+    <span class="seat"></span>
+    <div>
+      <h2 tabindex="-1" data-hi="क्या याद दिलाऊँ?">What should I nag you about?</h2>
+      <button class="mic" data-mic="remind"><span class="seat"></span><span class="plate"><i></i><span data-mic-label="remind" data-hi="क्या और कब?">What, and when?</span></span></button>
       <form class="type" id="remind-form">
-        <label for="remind-text">या लिख दीजिए <small>or type it</small></label>
-        <div><input id="remind-text" maxlength="200" autocomplete="off" lang="hi"><button class="plain">याद रखो</button></div>
+        <label for="remind-text" data-hi="या लिख दीजिए">Or type it</label>
+        <div><input id="remind-text" maxlength="200" autocomplete="off"><button data-hi="याद रखो">Remember it</button></div>
       </form>
       <div class="question" id="when" hidden>
-        <p>कब याद दिलाऊँ?<small>When should I remind you?</small></p>
+        <p class="lead" data-hi="कब याद दिलाऊँ?">When?</p>
         <div class="chips" id="when-chips"></div>
       </div>
-      <div class="samples" id="ideas"></div>
+      <div class="chips" id="ideas"></div>
       <ul class="reminders" id="reminders"></ul>
-      <p class="simulated">यह पेज खुला रखिए। बंद किया, तो मैं नहीं आ पाऊँगा।<small>Keep this page open, in any tab. Reminders last up to 24 hours and live only in this browser.</small></p>
-      <button class="plain skip" id="leave-remind">वापस<small>Back</small></button>
-    </section>
+      <p class="consent" data-hi="यह पेज खुला रखिए, बंद किया तो मैं आ नहीं पाऊँगा। 24 घंटे बाद मैं भूल जाता हूँ।">Keep this page open in some tab. Close it and I can’t get to you. After 24 hours I forget.</p>
+      <button class="quiet-button" id="leave-remind" data-hi="वापस">Back</button>
+    </div>
+  </section>
 
-    <section id="done" hidden>
-      <h2 tabindex="-1"><span id="done-title"></span><small id="done-title-en"></small></h2>
+  <section id="done" class="room" hidden>
+    <span class="seat"></span>
+    <div>
+      <h2 tabindex="-1" id="done-title"></h2>
       <div id="done-body"></div>
       <div class="actions" id="done-actions"></div>
-    </section>
-  </div>
+    </div>
+  </section>
 </main>
+<footer><p data-hi="कल मतलब आने वाला कल। बीता हुआ भी। दिक्कत यहीं से शुरू होती है।">Kal is Hindi for tomorrow. It’s also Hindi for yesterday. That’s how the AC stays broken.</p></footer>
+
 <div class="visit" id="visit" role="dialog" aria-labelledby="visit-line" hidden>
-  <div class="bubble" id="visit-bubble">
+  <span class="seat" id="visit-seat"></span>
+  <div class="says" id="visit-says">
     <p id="visit-line"></p>
-    <div><button class="green" id="visit-done">हो गया<small>Done</small></button><button class="plain" id="visit-later">10 मिनट बाद<small>Snooze</small></button></div>
+    <div><button class="green" id="visit-done" data-hi="हो गया">Done</button><button class="quiet-button" id="visit-later" data-hi="10 मिनट बाद">10 more minutes</button></div>
   </div>
 </div>
 <p class="sr" id="status" role="status"></p>

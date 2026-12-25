@@ -22,12 +22,13 @@ async def save(job_id):
     for old in OUT.glob("*.mp3"):
         old.unlink()
 
-    async def voice(n, holder):
-        line = store.get_line(holder["line"])
+    async def voice(n, holder, key="line"):
+        line = store.get_line(holder[key])
         (OUT / f"{n}.mp3").write_bytes(await sarvam.speak(line["text"], line["speaker"]))
-        holder["line"] = str(n)
-    await asyncio.gather(*(voice(n, holder) for n, holder in enumerate(
-        [e for e in events if e["type"] == "line"] + [events[-1]["summary"]])))
+        holder[key] = str(n)
+    spoken, summary = [e for e in events if e["type"] == "line"], events[-1]["summary"]
+    await asyncio.gather(*(voice(n, holder) for n, holder in enumerate(spoken)),
+                         voice(len(spoken), summary), voice(len(spoken) + 1, summary, "line_en"))
     (OUT / "run.json").write_text(json.dumps(
         {"recorded": datetime.fromtimestamp(events[0]["ts"], brain.IST).isoformat(timespec="minutes"), "text": job["text"],
          "task": main.public_task(job["task"]), "events": events}, ensure_ascii=False, indent=1))

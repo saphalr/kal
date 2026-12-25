@@ -6,7 +6,7 @@
   "job_en": "AC Repair",
   "problem": "तीन हफ़्ते से ठंडा नहीं कर रहा",
   "need_hi": "एक घर का AC तीन हफ़्ते से ठंडा नहीं कर रहा।",
-  "need_en": "A home AC is not cooling for three weeks.",
+  "need_en": "A home AC hasn’t been cooling for three weeks.",
   "area": null,
   "budget_inr": 800,
   "window_start": "2026-12-25T08:00",
@@ -681,8 +681,9 @@
    "days_postponed": 21,
    "summary": {
     "hi": "हो गया! चौहान रिपेयरिंग वाले कल सुबह साढ़े 11 बजे आएँगे। कुल ₹690 लगेंगे।",
-    "en": "Done! Chauhan Repairing, tomorrow at 11:30 AM, ₹690 in total.",
-    "line": "23"
+    "en": "Booked. Chauhan Repairing is coming tomorrow at 11:30 AM. ₹690, all in.",
+    "line": "23",
+    "line_en": "24"
    }
   }
  ]
