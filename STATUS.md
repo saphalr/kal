@@ -180,15 +180,16 @@ The request body matches the published OpenAPI file. The webhook body follows th
 
 ### Reminders that ring your phone
 - You said keeping the site open is not feasible. A reminder can now take a phone number, and the server rings it. Setup: `docs/phone-reminders.md`.
-- Twilio rather than Sarvam Voice Agents, because its trial can ring your own verified number without identity papers for an Indian number.
-  With `PUBLIC_URL` set, the call plays Kal's Bulbul voice. Without it, Twilio's own Hindi/English voice reads the line.
-- Off by default. Only numbers in `PHONE_ALLOWLIST`, at most 10 calls a day in total, each cut at 60 seconds. The 10:00 to 19:00 rule for shops does
+- It went through Twilio first. You asked why not Sarvam, so it now goes through Sarvam Voice Agents and the Twilio code is gone.
+- Off by default. Only numbers in `PHONE_ALLOWLIST`, at most 10 calls a day in total, and none over the daily spending cap. The one-minute limit is a setting in Sarvam's dashboard. The 10:00 to 19:00 rule for shops does
   not apply here, because the person picks the time for their own phone.
 - A call is never dialled twice, and is skipped if the server wakes up more than 15 minutes late.
 - To open this to strangers, their number needs a check first (a code by SMS). That is not built.
 - Reminder times now follow the visitor's own time zone. Before, "7 am" always meant India time.
-- Tested against a fake Twilio only, in `tests/test_ring.py` and in Chromium. **No real call was made.** Twilio's site is blocked from here, so its
-  trial rules come from search results.
+- You can answer back now. I tried Kal's instructions as text on `sarvam-105b`: 10 short pretend calls (5 situations, twice each). He teased, waited, dropped it
+  for a fever, said he is an AI, and stopped after two excuses. Sarvam's phone agent uses its own model, so this is a hint, not proof.
+- Tested against a fake Sarvam server only, in `tests/test_ring.py` and in Chromium. **No real call was made.** `pytest`: `247 passed` offline.
+- Needs from you: Sarvam's identity check, a rented number (₹59 for 30 days) and the agent. All in `docs/phone-reminders.md`.
 
 ### The cake order that went wrong
 You asked for a cake delivered at 10 am for ₹700. Kal dropped ₹600 at 9:30 without asking and booked ₹700 at 10. Replaying it showed five faults, all fixed:
@@ -220,7 +221,7 @@ saving, none over budget, none at a wrong time. 20 jobs is too few to say the ch
 
 ## Live API calls made and estimated spend
 
-- Estimated total: **₹107** over all sessions, from the meter in the code. The cap is ₹150 in any 24 hours. 4,490 chat, 1,629 Prism, 31 transcription and 200 speech calls.
+- Estimated total: **₹108** over all sessions, from the meter in the code. The cap is ₹150 in any 24 hours. 4,520 chat, 1,629 Prism, 31 transcription and 201 speech calls.
 - The meter showed ₹12 more for a while: re-recording the tests also ran the fake phone test against the real meter, three times. No call was made. The rows are removed and the test now uses its own meter.
 - The total is an estimate from list prices. Transcriptions are charged as a full 30 seconds each, so it leans high.
 - Real phone calls placed: **0**.
