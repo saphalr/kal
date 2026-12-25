@@ -1,4 +1,4 @@
-"""Real phone calls through Sarvam Voice Agents. Off by default: place_call() is the only code that can dial, and it checks every lock."""
+"""Real phone calls through Sarvam Voice Agents. Off by default: only outbound() can dial. place_call() rings shops, ring.py the customer, and both check every lock first."""
 import hmac
 import os
 import re
@@ -10,8 +10,8 @@ from .hindi import parse_iso, says_price, slot_hi, window_hi
 
 BASE = "https://apps.sarvam.ai/api/outbounds"
 OPEN_HOUR, CLOSE_HOUR = 10, 19
-SETTINGS = ("SARVAM_AGENTS_API_KEY", "SARVAM_ORG_ID", "SARVAM_WORKSPACE_ID", "SARVAM_APP_ID", "SARVAM_APP_VERSION",
-            "SARVAM_CONNECTION_ID", "SARVAM_AGENT_PHONE", "PUBLIC_URL", "WEBHOOK_SECRET", "TOOL_TOKEN")
+ACCOUNT = ("SARVAM_AGENTS_API_KEY", "SARVAM_ORG_ID", "SARVAM_WORKSPACE_ID", "SARVAM_CONNECTION_ID", "SARVAM_AGENT_PHONE")
+SETTINGS = (*ACCOUNT, "SARVAM_APP_ID", "SARVAM_APP_VERSION", "PUBLIC_URL", "WEBHOOK_SECRET", "TOOL_TOKEN")
 RUPEES_PER_MINUTE = 4  # agent plus telephony, rounded up
 
 
@@ -35,6 +35,26 @@ def missing_locks(number, admin_token, now):
     ) if not ok]
 
 
+async def outbound(app_id, version, number, variables, overrides, webhook=None):
+    """Ask Sarvam to dial one number. The caller has checked the locks. Returns the attempt id."""
+    env = os.environ
+    body = {
+        "app_config": {
+            "app_id": app_id, "app_version": int(version),
+            "connection_config": {"connection_id": env["SARVAM_CONNECTION_ID"], "agent_phone_number": env["SARVAM_AGENT_PHONE"]},
+            "agent_variables": variables, "app_overrides": overrides},
+        "user_config": {"user_phone_number": number}}
+    if webhook:
+        body["webhook_config"] = webhook
+    url = f"{BASE}/v1/orgs/{env['SARVAM_ORG_ID']}/workspaces/{env['SARVAM_WORKSPACE_ID']}/outbounds"
+    # No retry: a timeout may still have dialled, and nobody should be rung twice.
+    async with httpx.AsyncClient(timeout=30) as client:
+        res = await client.post(url, json=body, headers={"X-API-Key": env["SARVAM_AGENTS_API_KEY"]})
+    if res.status_code >= 300:
+        raise sarvam.SarvamError(f"outbound call: {res.status_code} {res.text[:300].replace(number, 'the number')}")
+    return res.json()["attempt_id"]
+
+
 async def place_call(job_id, number, admin_token):
     """Dial one number. Returns the attempt id."""
     now = brain.india_now()
@@ -45,25 +65,13 @@ async def place_call(job_id, number, admin_token):
     if store.spent() >= sarvam.cap():
         raise sarvam.BudgetReached("cap")
     env, task = os.environ, store.get_job(job_id)["task"]
-    body = {
-        "app_config": {
-            "app_id": env["SARVAM_APP_ID"], "app_version": int(env["SARVAM_APP_VERSION"]),
-            "connection_config": {"connection_id": env["SARVAM_CONNECTION_ID"], "agent_phone_number": env["SARVAM_AGENT_PHONE"]},
-            # The budget is left out on purpose: the agent cannot leak what it does not know.
-            "agent_variables": {"user_name": task.get("name") or "एक ग्राहक", "job": task["job"],
-                                "problem": task["need_hi"], "job_id": job_id,
-                                "wanted_time": window_hi(parse_iso(task["window_start"]), parse_iso(task["window_end"]), now)},
-            "app_overrides": {"initial_language_name": "Hindi"}},
-        "user_config": {"user_phone_number": number},
-        "webhook_config": {"url": f"{env['PUBLIC_URL'].rstrip('/')}/hooks/call/{env['WEBHOOK_SECRET']}", "metadata": {"job_id": job_id}},
-    }
-    url = f"{BASE}/v1/orgs/{env['SARVAM_ORG_ID']}/workspaces/{env['SARVAM_WORKSPACE_ID']}/outbounds"
-    # No retry: a timeout may still have dialled, and nobody should be rung twice.
-    async with httpx.AsyncClient(timeout=30) as client:
-        res = await client.post(url, json=body, headers={"X-API-Key": env["SARVAM_AGENTS_API_KEY"]})
-    if res.status_code >= 300:
-        raise sarvam.SarvamError(f"outbound call: {res.status_code}")
-    attempt = res.json()["attempt_id"]
+    attempt = await outbound(
+        env["SARVAM_APP_ID"], env["SARVAM_APP_VERSION"], number,
+        # The budget is left out on purpose: the agent cannot leak what it does not know.
+        {"user_name": task.get("name") or "एक ग्राहक", "job": task["job"], "problem": task["need_hi"], "job_id": job_id,
+         "wanted_time": window_hi(parse_iso(task["window_start"]), parse_iso(task["window_end"]), now)},
+        {"initial_language_name": "Hindi"},
+        {"url": f"{env['PUBLIC_URL'].rstrip('/')}/hooks/call/{env['WEBHOOK_SECRET']}", "metadata": {"job_id": job_id}})
     store.add_event(job_id, "phone_call", attempt_id=attempt)
     return attempt
 

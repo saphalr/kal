@@ -1,5 +1,7 @@
 # Turning on real phone calls
 
+This is about calls to shops. For reminders on your own phone, see [phone-reminders.md](phone-reminders.md).
+
 Phone calls are off. Nothing in this repo has ever placed one. The code was tested only against a fake server.
 Do these steps by hand, and first call only phones that belong to your own team.
 
@@ -83,6 +85,4 @@ Kal refuses unless all four locks are open: `PHONE_ENABLED=true`, the right admi
   A phone `accept` is only a shortlisted quote, saved as a `phone_result` event on the job.
 - Sarvam's docs show no webhook signature for this endpoint, so the webhook is protected by the secret in its address and by accepting each
   known `attempt_id` once.
-- The `X-API-Key` header comes from the project plan. The published API description also mentions `Authorization: Bearer`.
-  If the first call returns 401, try that.
 - Get consent before calling anyone, and tell them it is an AI. Kal's first sentence does.
