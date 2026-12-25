@@ -23,7 +23,7 @@ The calls to the shops are always in Hindi, with English subtitles.
 - **Watch one I did earlier** replays one saved real run, free of charge.
 - Tap Kal and talk, type, or tap one of the examples. A haircut starts phone calls, an assignment starts nagging.
 - **You run the shop**: Kal rings *you*. It has a secret budget. You bake cakes, clean sofas or do mehndi, a new one each round. See who gets the better deal.
-- **Get me to nag you**: say what and when ("remind me to drink water every hour"). Kal walks in at that time, rings, and says it out loud.
+- **Get me to nag you**: say what and when ("remind me to drink water every hour"). Kal walks in at that time, rings, and says it out loud. Set up Twilio and he rings your phone instead.
 
 <img src="docs/screens/reminder-390.png" width="260" alt="Kal, a red telephone with legs, standing on a sign that says to drink the water, with Done and 10 more minutes buttons">
 
@@ -105,14 +105,17 @@ Twenty different simulated jobs, ten repairs and ten others such as a haircut, a
 - Kal's jokes come from a language model. Some land, some are odd.
 - Simulated shops are more cooperative than real ones, so expect real savings to differ.
 - Speech was tested with synthetic voices, not with real people, noisy rooms or real phones.
-- Reminders need the page open in some tab, and last up to 24 hours. A phone that locks its screen may pause them.
+- Reminders on the page need it open in some tab. A phone that locks its screen may pause them.
+- Reminders by phone call are off until the owner sets them up, and ring only numbers on the owner's list. They were tested against a fake
+  Twilio only, not a real phone. The server has to be running at that time. One ring, no second try if nobody picks up.
 - One live run at a time; others wait in a queue. Three live runs per visitor per hour, and a daily spending cap (`SARVAM_DAILY_BUDGET_INR`, default ₹150).
-- Jobs are deleted after 24 hours. Voice recordings are sent to Sarvam for transcription and never saved by this app.
+- Jobs are deleted after 24 hours, reminders when they are over. Voice recordings are sent to Sarvam for transcription and never saved by this app.
 
 ## Deploy
 
 The `Dockerfile` runs one worker, on purpose: the queue and the limits live in memory. Set `SARVAM_API_KEY`, and set `FORWARDED_ALLOW_IPS` to your
 proxy's address so limits apply per visitor. Mount a volume at `/srv/store` to keep the spending record across restarts.
-Real calls: [`docs/phone-setup.md`](docs/phone-setup.md).
+Reminders that ring your phone: [`docs/phone-reminders.md`](docs/phone-reminders.md).
+Real calls to shops: [`docs/phone-setup.md`](docs/phone-setup.md).
 
 Fonts: Yatra One, Mukta and DSEG7, SIL Open Font License, copies and licences in `static/fonts`.

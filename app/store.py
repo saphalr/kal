@@ -25,6 +25,7 @@ def _q(sql, args=()):
                 CREATE TABLE IF NOT EXISTS events(seq INTEGER PRIMARY KEY, job_id TEXT, ts REAL, type TEXT, data TEXT);
                 CREATE INDEX IF NOT EXISTS events_job ON events(job_id, seq);
                 CREATE TABLE IF NOT EXISTS lines(id TEXT PRIMARY KEY, job_id TEXT, text TEXT, speaker TEXT);
+                CREATE TABLE IF NOT EXISTS reminders(job_id TEXT PRIMARY KEY, due REAL, every INTEGER, until REAL, number TEXT, lang TEXT);
                 CREATE TABLE IF NOT EXISTS spend(ts REAL, api TEXT, inr REAL);
             """)
         cur = _db.execute(sql, args)
@@ -80,13 +81,44 @@ def audio_path(line_id):
 
 
 def purge(now=None):
-    """Delete jobs older than 24 hours, with their events and audio."""
-    cutoff = (now or time.time()) - KEEP_SECONDS
-    for (job_id,) in _q("SELECT id FROM jobs WHERE created<?", (cutoff,)):
+    """Delete jobs older than 24 hours, with their events and audio. A reminder keeps its job until it is over."""
+    now = now or time.time()
+    _q("DELETE FROM reminders WHERE until<?", (now,))
+    for (job_id,) in _q("SELECT id FROM jobs WHERE created<? AND id NOT IN (SELECT job_id FROM reminders)", (now - KEEP_SECONDS,)):
         for (line_id,) in _q("SELECT id FROM lines WHERE job_id=?", (job_id,)):
             audio_path(line_id).unlink(missing_ok=True)
         for table, col in (("events", "job_id"), ("lines", "job_id"), ("jobs", "id")):
             _q(f"DELETE FROM {table} WHERE {col}=?", (job_id,))
+
+
+def add_reminder(job_id, due, every, until):
+    _q("INSERT INTO reminders(job_id, due, every, until) VALUES(?,?,?,?)", (job_id, due, every, until))
+
+
+def set_number(job_id, number, lang):
+    """False if the reminder is over or was forgotten."""
+    return bool(_q("UPDATE reminders SET number=?, lang=? WHERE job_id=? RETURNING 1", (number, lang, job_id)))
+
+
+def get_number(job_id):
+    rows = _q("SELECT number FROM reminders WHERE job_id=?", (job_id,))
+    return rows[0][0] if rows else None
+
+
+def due_calls(now):
+    return _q("SELECT job_id, number, lang, due, every, until FROM reminders WHERE number IS NOT NULL AND due<=?", (now,))
+
+
+def set_due(job_id, due):
+    _q("UPDATE reminders SET due=? WHERE job_id=?", (due, job_id))
+
+
+def drop_reminder(job_id):
+    _q("DELETE FROM reminders WHERE job_id=?", (job_id,))
+
+
+def count_spend(api, seconds=24 * 3600):
+    return _q("SELECT COUNT(*) FROM spend WHERE api=? AND ts>?", (api, time.time() - seconds))[0][0]
 
 
 def add_spend(api, inr):
