@@ -1,0 +1,13 @@
+{
+ "request": {
+  "model": "saaras:v4",
+  "mode": "transcribe",
+  "language_code": "hi-IN",
+  "sha": "5039f426894551b253599762d859c08809fbd096ae4d93605217d9c2c8ebf447"
+ },
+ "response": {
+  "request_id": "20261224_64088734-c726-4f45-9b3f-50682b3044be",
+  "transcript": "मेरा एसी 3 हफ़्ते से ठंडा नहीं कर रहा। बजट 800 रुपये। कल सुबह किसी को बुला दो।",
+  "language_code": "hi-IN"
+ }
+}
