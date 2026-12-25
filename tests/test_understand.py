@@ -4,7 +4,7 @@ from datetime import datetime
 import pytest
 
 from app.brain import extract_task
-from app.hindi import amounts, numbers, says_hour, slot_hi, window_hi
+from app.hindi import amounts, numbers, said_span, says_hour, slot_hi, window_hi
 
 NOW = datetime(2026, 12, 25, 10, 0)  # a Friday
 
@@ -50,6 +50,11 @@ REQUESTS = [
     ("कल और परसों में कभी भी इलेक्ट्रीशियन बुला दो, switchboard दो हफ़्ते से जल रहा है, 600 रुपये।", 600, "2026-12-26", "2026-12-27", 14, "इलेक्ट्री|स्विच|switch|बिजली"),
     ("बजट ढाई सौ है, साइकिल का पंक्चर, परसों शाम पाँच बजे के बाद।", 250, "2026-12-27T17:00", "2026-12-27T20:00", None, "पंक्चर|पंचर|साइकिल"),
     ("कल एक आदमी आया था पर चिमनी साफ़ नहीं की, अब कल सुबह किसी और को भेजो, 900 में।", 900, "2026-12-26T08:00", "2026-12-26T12:00", None, "चिमनी"),
+    ("My AC hasn't been cooling for three weeks. Budget 800 rupees, send someone tomorrow morning.", 800, "2026-12-26T08:00", "2026-12-26T12:00", 21, "AC"),
+    ("Kitchen tap is leaking, can someone come this evening?", None, "2026-12-25T16:00", "2026-12-25T20:00", None, "नल|tap"),
+    ("Geyser repair tomorrow after 5 pm, budget 900", 900, "2026-12-26T17:00", "2026-12-26T20:00", None, "गीज़र|गीजर|Geyser|geyser"),
+    ("कल सुबह 10 बजे तक प्लंबर भेज दो, 500 में", 500, "2026-12-26T08:00", "2026-12-26T10:00", None, "प्लंबर|प्लम्बर|प्लंबिंग"),
+    ("Fix my geyser day after tomorrow, under fifteen hundred", 1500, "2026-12-27T08:00", "2026-12-27T20:00", None, "गीज़र|गीजर|Geyser|geyser"),
     ("नमस्ते, सुनो ना, कुछ काम करवाना था।", None, None, None, None, None),
 ]
 
@@ -104,3 +109,10 @@ def test_code_repairs_a_missing_or_wrong_date(monkeypatch, start, end):
     monkeypatch.setattr(sarvam, "chat", chat)
     task = asyncio.run(brain.extract_task("गीज़र ख़राब है, परसों शाम को किसी को बुला दो", datetime(2026, 12, 24, 22, 0)))
     assert (task["window_start"], task["window_end"]) == ("2026-12-26T16:00", "2026-12-26T20:00")
+
+
+@pytest.mark.parametrize("text,days", [
+    ("मेरा AC तीन हफ़्ते से ठंडा नहीं कर रहा", 21), ("hasn't been cooling for three weeks", 21), ("washing machine ek mahine se kharab hai", 30),
+    ("दस दिन से अटक रहा है", 10), ("broken for a month", 30), ("डेढ़ महीने से", 45), ("फ्रिज कल रात से बंद है", None), ("come any day", None)])
+def test_spans(text, days):
+    assert said_span(text) == days

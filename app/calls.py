@@ -436,10 +436,15 @@ def _public(error):
     return "budget" if isinstance(error, sarvam.BudgetReached) else "sarvam"
 
 
+def voiced(job_id, line, voice=KAL_VOICE):
+    """A line for the customer, who may be reading in either language. Speech is only made for the one they play."""
+    return {**line, "line": store.add_line(job_id, line["hi"], voice), "line_en": store.add_line(job_id, line["en"] or line["hi"], voice)}
+
+
 def summary(job, booked):
     if booked:
         line = {"hi": f"हो गया! {booked['shop']} वाले {booked['slot']} आएँगे। कुल ₹{booked['total']} लगेंगे।",
-                "en": f"Done! {booked['shop_en']}, {booked['slot_en']}, ₹{booked['total']} in total."}
+                "en": f"Booked. {booked['shop_en']} is coming {booked['slot_en']}. ₹{booked['total']}, all in."}
     else:
-        line = {"hi": "इस बार बात नहीं बनी। कोई booking नहीं हुई है।", "en": "It didn't work out this time. Nothing was booked."}
-    return {**line, "line": store.add_line(job.id, line["hi"], KAL_VOICE)}
+        line = {"hi": "इस बार बात नहीं बनी। कोई booking नहीं हुई है।", "en": "No luck this time. Nothing got booked."}
+    return voiced(job.id, line)
