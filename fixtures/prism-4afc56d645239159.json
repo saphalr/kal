@@ -1,0 +1,31 @@
+{
+ "request": {
+  "model": "sarvam-prism",
+  "state": {
+   "shop": "जी पक्का, 650 रुपये, कल सुबह 11 बजे।"
+  },
+  "questions": {
+   "confirmed": {
+    "type": "noul",
+    "instructions": "Did the shopkeeper clearly confirm price and time?",
+    "criteria": {
+     "true": "Clearly confirmed both",
+     "false": "Vague, refused or changed them"
+    }
+   }
+  }
+ },
+ "response": {
+  "model": "sarvam-prism",
+  "answers": {
+   "confirmed": {
+    "type": "noul",
+    "noul": 0.9691280722618103
+   }
+  },
+  "usage": {
+   "input_tokens": 55,
+   "output_tokens": 0
+  }
+ }
+}

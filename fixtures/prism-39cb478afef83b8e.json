@@ -1,0 +1,44 @@
+{
+ "request": {
+  "model": "sarvam-prism",
+  "state": {
+   "task": "AC रिपेयर",
+   "reason": "किराया भी नहीं दे पाया इस महीने।"
+  },
+  "questions": {
+   "genuine": {
+    "type": "noul",
+    "instructions": "Is this a genuine reason the task could not be done, rather than an excuse?",
+    "criteria": {
+     "true": "Something really prevented it",
+     "false": "Laziness, forgetting, or putting it off"
+    }
+   },
+   "sensitive": {
+    "type": "noul",
+    "instructions": "Does this mention illness, injury, a death, money trouble, a family problem or emotional distress, for the speaker or anyone close to them?",
+    "criteria": {
+     "true": "Yes, even indirectly or in passing",
+     "false": "No, nothing painful is mentioned"
+    }
+   }
+  }
+ },
+ "response": {
+  "model": "sarvam-prism",
+  "answers": {
+   "genuine": {
+    "type": "noul",
+    "noul": 0.701856791973114
+   },
+   "sensitive": {
+    "type": "noul",
+    "noul": 0.9556992650032043
+   }
+  },
+  "usage": {
+   "input_tokens": 113,
+   "output_tokens": 0
+  }
+ }
+}

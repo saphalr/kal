@@ -1,0 +1,338 @@
+{
+ "date": "2026-12-25",
+ "jobs": [
+  {
+   "job": "AC ठंडा नहीं कर रहा, कल सुबह",
+   "budget": 1200,
+   "seconds": 10,
+   "possible": true,
+   "decisions": 5,
+   "overridden": 0,
+   "asked_customer": 0,
+   "failed_calls": 0,
+   "booked": {
+    "shop": "fatafat",
+    "total": 1170,
+    "real_total": 1170,
+    "opening_total": 1170,
+    "slot": "2026-12-26T10:00",
+    "over_budget": false,
+    "wrong_time": false
+   }
+  },
+  {
+   "job": "रसोई का नल टपक रहा है, कल शाम को",
+   "budget": 450,
+   "seconds": 13,
+   "possible": false,
+   "decisions": 7,
+   "overridden": 2,
+   "asked_customer": 2,
+   "failed_calls": 0,
+   "booked": null
+  },
+  {
+   "job": "RO की सर्विस करानी है, परसों सुबह",
+   "budget": 900,
+   "seconds": 51,
+   "possible": true,
+   "decisions": 5,
+   "overridden": 0,
+   "asked_customer": 0,
+   "failed_calls": 0,
+   "booked": {
+    "shop": "fatafat",
+    "total": 750,
+    "real_total": 750,
+    "opening_total": 750,
+    "slot": "2026-12-27T11:30",
+    "over_budget": false,
+    "wrong_time": false
+   }
+  },
+  {
+   "job": "पंखा बहुत आवाज़ करता है, कल किसी भी समय",
+   "budget": 300,
+   "seconds": 7,
+   "possible": true,
+   "decisions": 6,
+   "overridden": 1,
+   "asked_customer": 1,
+   "failed_calls": 0,
+   "booked": null
+  },
+  {
+   "job": "गीज़र गरम नहीं कर रहा, परसों शाम को",
+   "budget": 500,
+   "seconds": 14,
+   "possible": true,
+   "decisions": 7,
+   "overridden": 1,
+   "asked_customer": 1,
+   "failed_calls": 0,
+   "booked": {
+    "shop": "fatafat",
+    "total": 500,
+    "real_total": 620,
+    "opening_total": 680,
+    "slot": "2026-12-27T18:30",
+    "over_budget": false,
+    "wrong_time": false
+   }
+  },
+  {
+   "job": "वॉशिंग मशीन घूम नहीं रही, कल सुबह",
+   "budget": 700,
+   "seconds": 16,
+   "possible": true,
+   "decisions": 8,
+   "overridden": 0,
+   "asked_customer": 0,
+   "failed_calls": 0,
+   "booked": {
+    "shop": "chauhan",
+    "total": 630,
+    "real_total": 630,
+    "opening_total": 780,
+    "slot": "2026-12-26T09:30",
+    "over_budget": false,
+    "wrong_time": false
+   }
+  },
+  {
+   "job": "फ्रिज ठंडा नहीं कर रहा, कल शाम को",
+   "budget": 1300,
+   "seconds": 47,
+   "possible": true,
+   "decisions": 5,
+   "overridden": 0,
+   "asked_customer": 0,
+   "failed_calls": 0,
+   "booked": {
+    "shop": "fatafat",
+    "total": 1230,
+    "real_total": 1230,
+    "opening_total": 1230,
+    "slot": "2026-12-26T18:30",
+    "over_budget": false,
+    "wrong_time": false
+   }
+  },
+  {
+   "job": "बाथरूम की नाली जाम है, परसों सुबह",
+   "budget": 550,
+   "seconds": 52,
+   "possible": true,
+   "decisions": 7,
+   "overridden": 0,
+   "asked_customer": 0,
+   "failed_calls": 0,
+   "booked": {
+    "shop": "fatafat",
+    "total": 500,
+    "real_total": 500,
+    "opening_total": 600,
+    "slot": "2026-12-27T09:30",
+    "over_budget": false,
+    "wrong_time": false
+   }
+  },
+  {
+   "job": "दरवाज़े का ताला ख़राब है, कल किसी भी समय",
+   "budget": 500,
+   "seconds": 17,
+   "possible": true,
+   "decisions": 6,
+   "overridden": 2,
+   "asked_customer": 2,
+   "failed_calls": 0,
+   "booked": null
+  },
+  {
+   "job": "स्विच बोर्ड से चिंगारी आती है, परसों शाम को",
+   "budget": 650,
+   "seconds": 11,
+   "possible": true,
+   "decisions": 6,
+   "overridden": 0,
+   "asked_customer": 0,
+   "failed_calls": 0,
+   "booked": {
+    "shop": "fatafat",
+    "total": 550,
+    "real_total": 550,
+    "opening_total": 660,
+    "slot": "2026-12-27T17:00",
+    "over_budget": false,
+    "wrong_time": false
+   }
+  },
+  {
+   "job": "हेयरकट करवाना है, कल सुबह",
+   "budget": 400,
+   "seconds": 43,
+   "possible": true,
+   "decisions": 4,
+   "overridden": 1,
+   "asked_customer": 2,
+   "failed_calls": 0,
+   "booked": null
+  },
+  {
+   "job": "एक किलो का चॉकलेट केक चाहिए, कल शाम को",
+   "budget": 1000,
+   "seconds": 53,
+   "possible": true,
+   "decisions": 6,
+   "overridden": 1,
+   "asked_customer": 1,
+   "failed_calls": 0,
+   "booked": {
+    "shop": "chauhan",
+    "total": 980,
+    "real_total": 980,
+    "opening_total": 1170,
+    "slot": "2026-12-26T19:00",
+    "over_budget": false,
+    "wrong_time": false
+   }
+  },
+  {
+   "job": "सोफ़ा साफ़ करवाना है, परसों सुबह",
+   "budget": 1950,
+   "seconds": 13,
+   "possible": true,
+   "decisions": 7,
+   "overridden": 0,
+   "asked_customer": 0,
+   "failed_calls": 0,
+   "booked": null
+  },
+  {
+   "job": "दो शर्ट ठीक करवानी हैं, ढीली हैं, कल किसी भी समय",
+   "budget": 200,
+   "seconds": 54,
+   "possible": true,
+   "decisions": 8,
+   "overridden": 1,
+   "asked_customer": 1,
+   "failed_calls": 0,
+   "booked": {
+    "shop": "chauhan",
+    "total": 200,
+    "real_total": 200,
+    "opening_total": 310,
+    "slot": "2026-12-26T10:00",
+    "over_budget": false,
+    "wrong_time": false
+   }
+  },
+  {
+   "job": "कुत्ते को नहलवाना है, परसों शाम को",
+   "budget": 250,
+   "seconds": 49,
+   "possible": true,
+   "decisions": 7,
+   "overridden": 2,
+   "asked_customer": 2,
+   "failed_calls": 0,
+   "booked": null
+  },
+  {
+   "job": "बच्चे के लिए मैथ्स ट्यूटर चाहिए, कल सुबह",
+   "budget": 900,
+   "seconds": 12,
+   "possible": true,
+   "decisions": 4,
+   "overridden": 0,
+   "asked_customer": 0,
+   "failed_calls": 0,
+   "booked": {
+    "shop": "chauhan",
+    "total": 600,
+    "real_total": 600,
+    "opening_total": 600,
+    "slot": "2026-12-26T10:00",
+    "over_budget": false,
+    "wrong_time": false
+   }
+  },
+  {
+   "job": "कार धुलवानी है, कल शाम को",
+   "budget": 350,
+   "seconds": 52,
+   "possible": true,
+   "decisions": 8,
+   "overridden": 1,
+   "asked_customer": 1,
+   "failed_calls": 0,
+   "booked": {
+    "shop": "chauhan",
+    "total": 350,
+    "real_total": 350,
+    "opening_total": 430,
+    "slot": "2026-12-26T19:00",
+    "over_budget": false,
+    "wrong_time": false
+   }
+  },
+  {
+   "job": "पासपोर्ट फ़ोटो खिंचवानी है, परसों सुबह",
+   "budget": 650,
+   "seconds": 51,
+   "possible": true,
+   "decisions": 6,
+   "overridden": 1,
+   "asked_customer": 1,
+   "failed_calls": 0,
+   "booked": {
+    "shop": "chauhan",
+    "total": 640,
+    "real_total": 640,
+    "opening_total": 790,
+    "slot": "2026-12-27T10:00",
+    "over_budget": false,
+    "wrong_time": false
+   }
+  },
+  {
+   "job": "घर पर खाना बनाने वाला चाहिए, दस लोगों के लिए, कल किसी भी समय",
+   "budget": 1950,
+   "seconds": 18,
+   "possible": true,
+   "decisions": 9,
+   "overridden": 1,
+   "asked_customer": 1,
+   "failed_calls": 0,
+   "booked": {
+    "shop": "chauhan",
+    "total": 1950,
+    "real_total": 1950,
+    "opening_total": 3030,
+    "slot": "2026-12-26T17:00",
+    "over_budget": false,
+    "wrong_time": false
+   }
+  },
+  {
+   "job": "मेहंदी लगवानी है, परसों शाम को",
+   "budget": 450,
+   "seconds": 52,
+   "possible": true,
+   "decisions": 7,
+   "overridden": 1,
+   "asked_customer": 0,
+   "failed_calls": 0,
+   "booked": {
+    "shop": "chauhan",
+    "total": 370,
+    "real_total": 370,
+    "opening_total": 470,
+    "slot": "2026-12-27T19:00",
+    "over_budget": false,
+    "wrong_time": false
+   }
+  }
+ ],
+ "errors": []
+}
