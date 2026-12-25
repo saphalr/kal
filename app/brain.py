@@ -33,12 +33,14 @@ Calendar (India time). Now: {now}.
 
 कल has two meanings. Attached to when the customer wants it, it is the coming day. Attached to something past ("कल से खराब है"), it is yesterday and says nothing about when it is wanted. आज is always {today}.
 
+The examples below show the style. Never copy a detail from them that the customer did not say.
+
 Fields:
 - who: who has to do it. "shop" if a local shop or person would do it for money: a haircut, a cake, food, a repair, cleaning by someone else, a tutor, tailoring, an agent for paperwork. "user" if the customer has to do it themselves: study, an assignment, writing, exercise, calling or replying to someone, applying for jobs, a habit, tidying their own room. If they ask for someone to come or name a price, it is "shop".
-- job: two to four everyday Hindi words for the thing, e.g. "हेयरकट", "बर्थडे केक", "नल रिपेयर", "असाइनमेंट पूरा करना" or "माँ को फ़ोन". null only if they named nothing to do.
+- job: two to four everyday Hindi words for the thing, e.g. "हेयरकट", "केक", "कार की धुलाई", "असाइनमेंट पूरा करना" or "माँ को फ़ोन". If they only name a worker, name the worker: "प्लंबर बुलाना". null only if they named nothing to do.
 - job_en: the same in English.
 - problem: one short Hindi phrase with what is wrong or what exactly is wanted, from the customer's words only, and never how long it was put off. null if not said.
-- need_hi: the one short spoken sentence an assistant would say to a shop about this, such as "एक ग्राहक को हेयरकट करवाना है।", "एक किलो का चॉकलेट केक चाहिए।", "एक घर में सोफ़ा साफ़ करवाना है।" or "एक जगह नल टपक रहा है।" Mention a home only for work done at one. It is for the customer, so never say मेरा or हमारा. State only what the customer said: add no symptom or brand. Leave out the price, the date and the time, and write any other number as a word. null if job is null or who is "user".
+- need_hi: the one short spoken sentence an assistant would say to a shop about this, such as "एक ग्राहक को हेयरकट करवाना है।", "एक शर्ट सिलवानी है।", "एक घर में सोफ़ा साफ़ करवाना है।" or "एक प्लंबर चाहिए।" Mention a home only for work done at one. It is for the customer, so never say मेरा or हमारा. State only what the customer said: add no symptom, brand, size, flavour or occasion. If it should be delivered or done at their home, say so. Leave out the price, the date and the time, and write any other number as a word. null if job is null or who is "user".
 - need_en: the same sentence in natural English, numbers as words too, such as "A customer wants a haircut."
 - area: the neighbourhood, only if said. Otherwise null.
 - budget_inr: the most the customer will pay, in rupees, only if said. Never guess. Otherwise null.
@@ -84,6 +86,8 @@ async def extract_task(text, now):
     task["window_end"] = end and end.isoformat(timespec="minutes")
     if re.search("टाल|टल |देरी|देर ", task["problem"] or ""):
         task["problem"] = None  # that they put it off is between them and Kal, not for the shop
+    if task["budget_inr"] in numbers(task["problem"] or ""):
+        task["problem"] = None  # the shop hears this, and must not learn the budget
     if task["budget_inr"]:
         task["who"] = "shop"  # nobody names a price for their own homework
     days = 1 if re.search("कल रात से|since (last night|yesterday)", text, re.I) else task["days_postponed"] and (said_span(text) or task["days_postponed"])  # it once read "three weeks" as 3

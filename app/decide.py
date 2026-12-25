@@ -1,4 +1,6 @@
 """Prism proposes, plain rules decide. Shopkeeper speech is untrusted: nothing said on a call can change these."""
+from datetime import timedelta
+
 from . import sarvam
 from .hindi import numbers
 
@@ -10,15 +12,25 @@ MOVES = {
 }
 SURE = 0.6
 CONFIRMED = 0.8
+NEAR = timedelta(hours=2)
 
 
-def next_move(price, slot_ok, budget, probs, haggles_used):
+def near_miss(slot, start, end):
+    """Not the time the customer asked for, but close enough that they may want it."""
+    return bool(slot and start and end) and not start <= slot <= end and start - NEAR <= slot <= end + NEAR
+
+
+def next_move(price, slot_ok, budget, probs, haggles_used, near=False):
     """Prism proposes, these rules decide. Returns (move, reason)."""
     if price is None or slot_ok is None:
         return "clarify", "price or time not known yet"
     top = max(probs, key=probs.get)
     can_haggle = haggles_used < 2
     can_accept = budget is not None and price <= budget and slot_ok
+    if near and budget is not None:  # Prism walks away from any other time, even half an hour off and cheaper
+        if price <= budget:
+            return "ask_user", "within budget, but not the time asked for"
+        return ("haggle" if can_haggle else "next_shop"), "over budget, and not quite the time asked for"
     if probs[top] < SURE:
         return "ask_user", "Prism is unsure"
     if top == "accept" and not can_accept:

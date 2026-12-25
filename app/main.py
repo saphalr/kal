@@ -5,19 +5,20 @@ from collections import defaultdict, deque
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from typing import Literal
 
 from fastapi import Body, FastAPI, File, Form, Header, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 
-from . import brain, calls, phone, sarvam, store
+from . import brain, calls, phone, ring, sarvam, store
 from .hindi import parse_iso, reminder_time, window_en, window_hi
 
 STATIC = Path(__file__).parent.parent / "static"
 MAX_UPLOAD = 1_000_000
 AUDIO_TYPES = {"audio/webm": "webm", "audio/ogg": "ogg", "audio/mp4": "mp4", "audio/mpeg": "mp3", "audio/wav": "wav"}
-LIMITS = {"run": 3, "understand": 20, "game": 6, "speak": 60}  # per visitor per hour
+LIMITS = {"run": 3, "understand": 20, "game": 6, "speak": 60, "phone": 10}  # per visitor per hour
 
 _visits = defaultdict(deque)
 _tasks = set()
@@ -33,9 +34,15 @@ async def lifespan(_):
         while True:
             store.purge()
             await asyncio.sleep(3600)
-    task = asyncio.create_task(purge_hourly())
+
+    async def ring_phones():
+        while True:
+            await ring.ring_due()
+            await asyncio.sleep(5)
+    tasks = [asyncio.create_task(purge_hourly()), asyncio.create_task(ring_phones())]
     yield
-    task.cancel()
+    for task in tasks:
+        task.cancel()
 
 
 app = FastAPI(title="Kal", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
@@ -144,24 +151,56 @@ async def court(request: Request, job_id: str = Form(), audio: UploadFile | None
 
 
 @app.post("/api/remind")
-async def remind(request: Request, audio: UploadFile | None = File(None), text: str | None = Form(None)):
-    """Kal's words for a reminder. The browser keeps the list and the clock, so nothing here has to stay running."""
+async def remind(request: Request, audio: UploadFile | None = File(None), text: str | None = Form(None),
+                 utc_offset: int = Form(330, ge=-720, le=840)):
+    """Kal's words for a reminder. The browser keeps the list and the clock, unless a phone number is added below."""
     limit(request, "understand")
     said = await heard(audio, text)
-    now = brain.india_now()
+    now = brain.india_now() + timedelta(minutes=utc_offset - 330)  # "7 am" is 7 am where the customer is
     when = reminder_time(said, now)
     if not when:
         return {"said": said, "when": None}
     first, every, until, hi, en = when
-    end = now + timedelta(days=1)  # everything, voice included, is deleted after 24 hours
-    if first > end:
+    if first > now + timedelta(days=7):
         raise HTTPException(422, "far")
     label, *lines = await brain.write_reminder(said)
-    job_id = store.new_job({"text": said})  # this id stays here: there is no chore to run
+    until = min(until or first + timedelta(days=1), first + timedelta(days=1))
+    job_id = store.new_job({"text": said, "started": True, "task": {}, "lines": lines})  # "started": there is no chore to run
+    due = time.time() + (first - now).total_seconds()
+    store.add_reminder(job_id, due, every, due + (until - first).total_seconds())
     okay = {"hi": f"ठीक है, {hi} याद दिलाऊँगा।", "en": f"Got it. I'll ring you {en}."}
     return {"said": said, "when": {"hi": hi, "en": en}, "label": label, "every": every,
-            "first_in": (first - now).total_seconds(), "until_in": (min(until or end, end) - now).total_seconds(),
+            "first_in": (first - now).total_seconds(), "until_in": (until - now).total_seconds(),
+            "id": job_id, "can_phone": ring.ready(),
             "okay": calls.voiced(job_id, okay), "lines": [calls.voiced(job_id, line) for line in lines]}
+
+
+class MyPhone(BaseModel):
+    number: str = Field("", max_length=30)  # empty: the one already saved for this reminder
+    lang: Literal["hi", "en"] = "en"
+    now: bool = False
+
+
+@app.post("/api/remind/{job_id}/phone")
+async def remind_by_phone(job_id: str, body: MyPhone, request: Request):
+    """The customer's own number, for this reminder only. With now, ring once straight away as a test."""
+    limit(request, "phone")
+    number = ring.clean(body.number) or store.get_number(job_id) or ""
+    try:
+        ring.check(number)
+        if not store.set_number(job_id, number, body.lang):
+            raise HTTPException(404, "not found")
+        if body.now:
+            await ring.dial(job_id, number, body.lang)
+    except ring.Refused as e:
+        raise HTTPException(403, str(e))
+    return {"number": f"••••{number[-4:]}"}
+
+
+@app.delete("/api/remind/{job_id}")
+async def forget_reminder(job_id: str):
+    store.drop_reminder(job_id)
+    return {"ok": True}
 
 
 class Start(BaseModel):

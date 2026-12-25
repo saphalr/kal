@@ -121,6 +121,8 @@ def slot_en(when, now):
 def window_en(start, end, now):
     if not start:
         return "soon"
+    if end and end - start <= timedelta(hours=1):
+        return slot_en(start, now)
     part = "" if end and (end - start).total_seconds() > 5 * 3600 else (
         " morning" if start.hour < 12 else " afternoon" if start.hour < 15 else " evening")
     return slot_en(start, now).split(" at ")[0] + part
@@ -129,6 +131,8 @@ def window_en(start, end, now):
 def window_hi(start, end, now):
     if not start:
         return "जल्दी से जल्दी"
+    if end and end - start <= timedelta(hours=1):  # an exact time: the shop has to hear it
+        return slot_hi(start, now)
     day = day_hi(start, now)
     if end and end.date() != start.date():
         return f"{day} से {day_hi(end, now)} के बीच"
