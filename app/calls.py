@@ -83,8 +83,13 @@ def fill(move, line, values):
     return {"hi": put(line["hi"], 0), "en": put(line["en"], 1)}
 
 
+SAID_WHEN = (re.compile(r"(?:(?:आज|कल|परसों)\s+)?(?:(?:सुबह|दोपहर|शाम|रात)\s+)?(?:साढ़े\s+|सवा\s+|पौने\s+)?\S+\s+बजे\s*(?:तक\s+)?"),
+             re.compile(r"(?:\s+(?:today|tonight|tomorrow))?(?:\s+(?:at|by|around|before|after))?\s+\d[\d:]*\s*[ap]\.?m\b", re.I))
+
+
 def _need(task):
-    hi, en = task["need_hi"], task["need_en"]
+    """The request in one sentence. The question after it names the time, so a time in here is taken out."""
+    hi, en = (rx.sub("", task[key] or "") for rx, key in zip(SAID_WHEN, ("need_hi", "need_en")))
     if not hi or not en or any(n >= 13 for n in numbers(hi)) or re.search(r"[\d{}]|मेर[ाीे]|हमार[ाीे]", hi + en):
         return {"hi": f"{task['job']} का काम है।", "en": f"It's about {task['job_en']}."}
     return {"hi": hi, "en": en}
@@ -264,7 +269,8 @@ async def run_call(job, shop, keeper, variant=0):
                 "latest_quote": {k: quote[k] for k in ("total", "slot", "slot_ok")},
                 "other_quotes": [{"total": q["total"], "slot_ok": q["slot_ok"]} for s, q in job.quotes.items() if s != call],
                 "haggles_used": haggles, "last_lines": [f"{who}: {text}" for who, text in transcript[-4:]]})
-            move, reason = decide.next_move(total, slot_ok, budget, probs, 2 if last else haggles)
+            move, reason = decide.next_move(total, slot_ok, budget, probs, 2 if last else haggles,
+                                            decide.near_miss(slot, job.start, job.end))
         job.emit("decision", call=call, heard=heard, quote=quote, probs=probs, move=move, reason=reason,
                  overridden=bool(probs) and move != max(probs, key=probs.get))
 

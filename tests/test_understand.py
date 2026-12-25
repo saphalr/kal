@@ -1,8 +1,10 @@
 import asyncio
+import re
 from datetime import datetime
 
 import pytest
 
+from app import sarvam
 from app.brain import extract_task
 from app.hindi import amounts, numbers, said_span, says_hour, slot_hi, window_hi
 
@@ -34,6 +36,7 @@ def test_dates_in_hindi():
     assert slot_hi(datetime(2026, 12, 26, 10, 30), NOW) == "कल सुबह साढ़े 10 बजे"
     assert slot_hi(datetime(2026, 12, 30, 13, 30), NOW) == "बुधवार, 30 दिसंबर दोपहर डेढ़ बजे"
     assert window_hi(datetime(2026, 12, 26, 8), datetime(2026, 12, 26, 12), NOW) == "कल सुबह"
+    assert window_hi(datetime(2026, 12, 26, 10), datetime(2026, 12, 26, 11), NOW) == "कल सुबह 10 बजे"
 
 
 # text, budget, window start, window end, days postponed, word expected in the job
@@ -130,3 +133,19 @@ def test_who_has_to_do_it(text, who):
     task = asyncio.run(extract_task(text, NOW))
     assert task["who"] == who and task["job"]
     assert bool(task["missing_question_hi"]) == (who == "shop" and not (task["budget_inr"] and task["window_start"]))
+
+
+@pytest.mark.parametrize("text,invented", [
+    ("Get a plumber tomorrow morning, 500", "tap|leak|नल"), ("Order a cake for tomorrow evening, 700", "chocolate|birthday|kilo|चॉकलेट|किलो"),
+    ("Get flowers delivered tomorrow at 6 pm, 500", "500|पाँच सौ")])
+def test_shops_hear_nothing_invented_and_no_budget(text, invented):
+    task = asyncio.run(extract_task(text, NOW))
+    assert task["job"] and not re.search(invented, " ".join(filter(None, (task[k] for k in ("job", "job_en", "problem", "need_hi", "need_en")))), re.I)
+
+
+def test_budget_never_hides_in_the_details(monkeypatch):
+    async def chat(*args, **kwargs):
+        return {"who": "shop", "job": "फूल", "job_en": "flowers", "problem": "500 रुपये में फूल", "need_hi": "फूल चाहिए।", "need_en": "Flowers.",
+                "area": None, "budget_inr": 500, "window_start": None, "window_end": None, "days_postponed": None, "typical_price_inr": 500}
+    monkeypatch.setattr(sarvam, "chat", chat)
+    assert asyncio.run(extract_task("flowers for 500", NOW))["problem"] is None

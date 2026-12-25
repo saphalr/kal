@@ -54,7 +54,7 @@ TASK = {"job": "AC रिपेयर", "job_en": "AC repair", "problem": None, 
         "need_hi": "एक घर का AC ठंडा नहीं कर रहा।", "need_en": "An AC is not cooling."}
 
 
-def play(monkeypatch, scripts, prism, budget=800, ask_seconds=0.01, answer=None):
+def play(monkeypatch, scripts, prism, budget=800, ask_seconds=0.01, answer=None, **window):
     """Run a whole job offline. scripts: {shop id: [shop lines]}, the last one answers the call back."""
     def spoken(text):
         return {"hi": text, "en": "x"}
@@ -83,7 +83,7 @@ def play(monkeypatch, scripts, prism, budget=800, ask_seconds=0.01, answer=None)
         return prism(state, questions)
     monkeypatch.setattr(brain, "kal_turn", kal_turn)
     monkeypatch.setattr(sarvam, "prism", fake_prism)
-    task = {**TASK, "budget_inr": budget}
+    task = {**TASK, "budget_inr": budget, **window}
     job = Job(store.new_job({"task": task}), task, ask_seconds)
 
     async def go():
@@ -150,6 +150,30 @@ def test_customer_can_approve_when_asked(monkeypatch):
     scripts = {"chauhan": ["900 रुपये, 11 बजे, अलग नहीं", "जी पक्का"]}
     assert play(monkeypatch, scripts, prism("ask_user"))[0] is None  # no answer in time
     assert play(monkeypatch, scripts, prism("ask_user"), ask_seconds=2, answer="accept")[0]["total"] == 900
+
+
+def test_a_cheaper_offer_just_off_the_time_is_put_to_the_customer(monkeypatch):
+    """₹600 at 9 when 10 was asked for used to be dropped without a word, and ₹700 at 10 booked."""
+    year = brain.india_now().year + 1
+    scripts = {"fatafat": ["600 रुपये, 9 बजे, अलग नहीं", "जी पक्का"], "saheli": ["700 रुपये, 10 बजे, अलग नहीं", "जी पक्का"],
+               "chauhan": ["500 रुपये, 4 बजे, अलग नहीं"]}
+    ten = {"window_start": f"{year}-01-02T10:00", "window_end": f"{year}-01-02T11:00"}
+
+    def no_other_time(state, questions):
+        return prism("accept" if state.get("latest_quote", {}).get("slot_ok") else "next_shop")(state, questions)
+    booked, events = play(monkeypatch, scripts, no_other_time, budget=700, ask_seconds=2, answer="accept", **ten)
+    assert booked["total"] == 600 and [e["call"] for e in events if e["type"] == "ask"] == ["fatafat"]  # 4 am is not worth asking about
+    assert "10 बजे" in next(e["text"] for e in events if e["type"] == "line")
+    booked, _ = play(monkeypatch, scripts, no_other_time, budget=700, **ten)
+    assert booked["total"] == 700  # no answer: he keeps to the time that was asked for
+
+
+@pytest.mark.parametrize("hi,en,want", [
+    ("एक ग्राहक को अपने पते पर कल सुबह दस बजे एक केक डिलीवरी करवाना है।", "A customer wants a cake delivered to their address tomorrow at 10 am.",
+     {"hi": "एक ग्राहक को अपने पते पर एक केक डिलीवरी करवाना है।", "en": "A customer wants a cake delivered to their address."}),
+    ("मेरा AC ख़राब है।", "My AC is broken.", {"hi": "AC रिपेयर का काम है।", "en": "It's about AC repair."})])
+def test_the_request_keeps_its_details_without_the_time(hi, en, want):
+    assert calls._need({**TASK, "need_hi": hi, "need_en": en}) == want
 
 
 def test_failure_is_reported_not_hidden(monkeypatch):

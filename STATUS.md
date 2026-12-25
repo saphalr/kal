@@ -55,7 +55,7 @@
 - "After 5 pm" often came back with no end time and then quietly became "any time that day". Code now ends it at 8 pm.
 - The mouth reads a copy of the clip. The sound never passes through the animation, so a drawing bug cannot silence Kal.
 - Reminder times are read by plain code, never by the model. If no time was said, Kal asks.
-- Reminders are kept in the visitor's browser, for up to 24 hours. Server copies are deleted after 24 hours like everything else.
+- Reminders are kept in the visitor's browser, and on the server until they are over, up to 8 days.
 - Medicine and doctor reminders use fixed wording. In testing the model said insulin "will show its effect soon" and pushed a dose that might
   already have been taken.
 - An unanswered reminder comes back: hourly ones at the next hour, one-off ones after 10 minutes.
@@ -178,9 +178,35 @@ The request body matches the published OpenAPI file. The webhook body follows th
 - The 20-job evaluation was not run again after this change. One full shop job was, and it booked.
 - The third trade in the shop game is mehndi instead of AC repair. The footer now says plainly that it is a demo.
 
+### Reminders that ring your phone
+- You said keeping the site open is not feasible. A reminder can now take a phone number, and the server rings it. Setup: `docs/phone-reminders.md`.
+- Twilio rather than Sarvam Voice Agents, because its trial can ring your own verified number without identity papers for an Indian number.
+  With `PUBLIC_URL` set, the call plays Kal's Bulbul voice. Without it, Twilio's own Hindi/English voice reads the line.
+- Off by default. Only numbers in `PHONE_ALLOWLIST`, at most 10 calls a day in total, each cut at 60 seconds. The 10:00 to 19:00 rule for shops does
+  not apply here, because the person picks the time for their own phone.
+- A call is never dialled twice, and is skipped if the server wakes up more than 15 minutes late.
+- To open this to strangers, their number needs a check first (a code by SMS). That is not built.
+- Reminder times now follow the visitor's own time zone. Before, "7 am" always meant India time.
+- Tested against a fake Twilio only, in `tests/test_ring.py` and in Chromium. **No real call was made.** Twilio's site is blocked from here, so its
+  trial rules come from search results.
+
+### The cake order that went wrong
+You asked for a cake delivered at 10 am for ₹700. Kal dropped ₹600 at 9:30 without asking and booked ₹700 at 10. Replaying it showed five faults, all fixed:
+- "At 10 am" was stored as 10 to 11, and any other time counted as wrong. Prism voted 78 to 85% to walk away. Now an offer within two hours
+  of the wanted time is put to you if it fits the budget, and haggled first if it does not. If you don't answer in 60 seconds he moves on.
+  This adds one rule to section 6 of the plan.
+- He asked the shops about "tomorrow morning". An exact time is now said out loud: "tomorrow at 10 AM".
+- He dropped "delivered to my address" when the sentence also held a time. Now only the time is taken out.
+- The model copied details from the prompt's own examples: "a one kilo chocolate cake", "a tap is leaking". The examples are neutral now, and it is told not to copy.
+- The details line once read "flowers for ₹500", and that line reaches the shop. Code now drops it if it holds the budget.
+
+Checks: `pytest` `234 passed` offline. Two live runs of the same order in Chromium: he asked about 9:30 both times. In the second, the ₹600 shop added
+₹180 for delivery after a yes, and he left. Sixth run of the 20-job evaluation, on this code: 16 booked of 19 possible (8 repairs, 8 others), 20% average
+saving, none over budget, none at a wrong time. 20 jobs is too few to say the change caused the rise from 14.
+
 ## Live API calls made and estimated spend
 
-- Estimated total: **₹78** over all sessions, from the meter in the code. The cap is ₹150 in any 24 hours. 3,156 chat, 1,104 Prism, 31 transcription and 141 speech calls.
+- Estimated total: **₹87** over all sessions, from the meter in the code. The cap is ₹150 in any 24 hours. 3,763 chat, 1,336 Prism, 31 transcription and 143 speech calls.
 - The meter showed ₹12 more for a while: re-recording the tests also ran the fake phone test against the real meter, three times. No call was made. The rows are removed and the test now uses its own meter.
 - The total is an estimate from list prices. Transcriptions are charged as a full 30 seconds each, so it leans high.
 - Real phone calls placed: **0**.
