@@ -37,8 +37,47 @@ small,.en{font:400 .875rem/1.45 var(--body);color:var(--soft)}
 .today .band{background:var(--green)}.today .foot b{color:var(--green)}
 body:not([data-screen="home"],[data-screen="done"]) .pad{--u:104px;width:104px}
 body:not([data-screen="home"],[data-screen="done"]) .wall{float:right;margin:0 0 14px 16px}
+body:not([data-screen="home"],[data-screen="done"]) .perch{--b:78px;width:auto;padding:0}
 .torn .tomorrow{animation:tear 1.5s cubic-bezier(.5,0,.8,.5) .5s both;transform-origin:0 0;pointer-events:none;z-index:5}
 @keyframes tear{0%{transform:none}18%{transform:rotate(3deg)}32%{transform:rotate(1.5deg) translateY(4px)}100%{transform:translate(38vw,115vh) rotate(38deg);visibility:hidden}}
+
+/* the parrot: --open is how wide the beak is, 0 to 1, set from the loudness of the voice */
+.wall{flex-direction:column;align-items:center}
+.perch{--b:130px;position:relative;z-index:6;width:280px;height:var(--b);padding-right:40px;display:flex;justify-content:flex-end;align-items:flex-start;gap:4px;margin-bottom:calc(var(--b)*-.2);pointer-events:none}
+.bird{flex:none;width:calc(var(--b)*.8);height:var(--b);overflow:visible;--open:0;stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.bird *{transform-box:fill-box}
+.bird .jaw{transform:translateY(calc(var(--open)*9px))}
+.bird .mouth{transform:scaleY(calc(.2 + var(--open)));transform-origin:50% 0}
+.bird .head{transform:translateY(calc(var(--open)*-3px)) rotate(calc(var(--open)*-4deg));transform-origin:50% 90%}
+.bird .eyes{animation:blink 4.6s infinite;transform-origin:50% 50%}
+.bird .tail{animation:sway 3.2s ease-in-out infinite alternate;transform-origin:50% 0}
+.bird .wing{transform-origin:70% 0}
+.bird .wing.right{transform-origin:30% 0}
+.bird .pupils{transition:transform .25s}
+.bird[data-mood=talk] .left{animation:flap .5s ease-in-out infinite alternate}
+.bird[data-mood=talk] .right{animation:flap .5s ease-in-out infinite alternate;--way:-1}
+.bird[data-mood=listen] .head{transform:rotate(11deg);transition:transform .25s}
+.bird[data-mood=think] .pupils{transform:translate(3px,-5px)}
+@keyframes blink{0%,94%,100%{transform:none}97%{transform:scaleY(.08)}}
+@keyframes sway{from{transform:rotate(-4deg)}to{transform:rotate(5deg)}}
+@keyframes flap{to{transform:rotate(calc(var(--way,1)*22deg))}}
+.bubble{position:relative;background:var(--sheet);border:1.5px solid var(--ink);padding:8px 14px 6px;text-align:left;pointer-events:auto}
+.bubble::after{content:"";position:absolute;right:-8px;top:22px;width:13px;height:13px;background:inherit;border:solid var(--ink);border-width:1.5px 1.5px 0 0;transform:rotate(45deg)}
+.perch .bubble{margin-top:22px;white-space:nowrap}
+body:not([data-screen="home"]) .perch .bubble{display:none}
+.visit{--b:155px;position:fixed;z-index:20;right:12px;bottom:max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:flex-end;pointer-events:none;animation:arrive .55s cubic-bezier(.3,1.5,.5,1)}
+.visit .bird{margin:0 18px calc(var(--b)*-.2);z-index:1}
+.visit .bubble{width:min(400px,calc(100vw - 24px));padding:34px 16px 16px;border-width:2px;font:700 1.375rem/1.35 var(--head)}
+.visit .bubble::after{display:none}
+.visit .bubble div{display:flex;gap:8px;margin-top:12px}
+.visit button{flex:1}
+.visit.quiet{--b:110px;bottom:0}
+@keyframes arrive{from{transform:translateY(110%)}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.reminders{list-style:none;padding:0;margin:26px 0 18px}
+.reminders li{border:1.5px solid var(--ink);background:var(--sheet);padding:12px 14px;margin-bottom:10px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.reminders li>span{flex:1 1 190px;font:700 1.25rem/1.35 var(--head)}
+.reminders button{font-size:1rem;padding:6px 14px 4px}
 
 /* controls */
 button,.button{font:700 1.125rem/1.25 var(--head);color:inherit;min-height:48px;padding:9px 20px 7px;border:1.5px solid var(--ink);background:var(--sheet);cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
@@ -163,9 +202,11 @@ blockquote small{margin-top:6px}
   main{padding-top:44px}
   body[data-screen="home"] main,body[data-screen="done"] main{display:grid;grid-template-columns:400px 1fr;gap:72px;align-items:start}
   body[data-screen="home"] .pad,body[data-screen="done"] .pad{--u:400px;width:400px}
-  body:is([data-screen="card"],[data-screen="court"],[data-screen="shop"]) main{display:grid;grid-template-columns:240px minmax(0,600px);gap:56px;align-items:start}
-  body:is([data-screen="card"],[data-screen="court"],[data-screen="shop"]) .pad{--u:240px;width:240px}
-  body:is([data-screen="card"],[data-screen="court"],[data-screen="shop"]) .wall{float:none;margin:0}
+  body:is([data-screen="card"],[data-screen="court"],[data-screen="shop"],[data-screen="remind"]) main{display:grid;grid-template-columns:240px minmax(0,600px);gap:56px;align-items:start}
+  body:is([data-screen="card"],[data-screen="court"],[data-screen="shop"],[data-screen="remind"]) .pad{--u:240px;width:240px}
+  body:is([data-screen="card"],[data-screen="court"],[data-screen="shop"],[data-screen="remind"]) .wall{float:none;margin:0}
+  body:is([data-screen="home"],[data-screen="done"]) .perch{--b:155px;width:400px;padding-right:95px}
+  body:is([data-screen="card"],[data-screen="court"],[data-screen="shop"],[data-screen="remind"]) .perch{--b:140px}
   body[data-screen="calls"] main{display:block;padding-top:28px}
   body[data-screen="calls"] .pad{--u:132px;width:132px}
   .phones{grid-template-columns:repeat(3,minmax(0,1fr));clear:both}

@@ -12,7 +12,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 
 from . import brain, calls, phone, sarvam, store
-from .hindi import parse_iso, window_en, window_hi
+from .hindi import parse_iso, reminder_time, window_en, window_hi
 
 STATIC = Path(__file__).parent.parent / "static"
 MAX_UPLOAD = 1_000_000
@@ -141,6 +141,28 @@ async def court(request: Request, job_id: str = Form(), audio: UploadFile | None
     verdict = await brain.judge_excuse(reason, job["task"]["job"])
     voice = JUDGE_VOICE if verdict["kind"] == "joke" else calls.KAL_VOICE
     return {**verdict, "said": reason, "line_id": store.add_line(job_id, verdict["line"]["hi"], voice)}
+
+
+@app.post("/api/remind")
+async def remind(request: Request, audio: UploadFile | None = File(None), text: str | None = Form(None)):
+    """Kal's words for a reminder. The browser keeps the list and the clock, so nothing here has to stay running."""
+    limit(request, "understand")
+    said = await heard(audio, text)
+    now = brain.india_now()
+    when = reminder_time(said, now)
+    if not when:
+        return {"said": said, "when": None}
+    first, every, until, hi, en = when
+    end = now + timedelta(days=1)  # everything, voice included, is deleted after 24 hours
+    if first > end:
+        raise HTTPException(422, "far")
+    label, *lines = await brain.write_reminder(said)
+    job_id = store.new_job({"text": said})  # this id stays here: there is no chore to run
+    okay = {"hi": f"ठीक है, {hi} याद दिलाऊँगा।", "en": f"All right, I'll remind you {en}."}
+    return {"said": said, "when": {"hi": hi, "en": en}, "label": label, "every": every,
+            "first_in": (first - now).total_seconds(), "until_in": (min(until or end, end) - now).total_seconds(),
+            "okay": {**okay, "line": store.add_line(job_id, okay["hi"], calls.KAL_VOICE)},
+            "lines": [{**line, "line": store.add_line(job_id, line["hi"], calls.KAL_VOICE)} for line in lines]}
 
 
 class Start(BaseModel):

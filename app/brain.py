@@ -209,3 +209,39 @@ async def judge_excuse(reason, job):
         return {"kind": "care", "genuine": None, "line": KIND}
     line = await spoken(JUDGE_PROMPT, f"CHORE: {job}\nEXCUSE: {reason}")
     return {"kind": "joke", "genuine": scores["genuine"], "line": line}
+
+
+REMINDER_PROMPT = """You are कल, a small cheeky parrot who reminds people of things out loud. The user tells you what to remind them about.
+Reply with exactly four lines of plain text, no numbering and no quotes. Each line is Hindi, then " | ", then a faithful English translation.
+Line 1: the thing itself in two to five words, like "पानी पीना | Drink water". Leave out the time.
+Lines 2, 3 and 4: what you say to them when the time comes. Speak to the user as आप, in natural spoken Hindi, one or two short sentences, under 18 words each. Always name the thing. The first is friendly, the second is playful, the third is for when they have just put it off, so it complains sweetly. You are male.
+The moment has come when you speak, so ask them to do it now, and drop words like कल, शाम, सुबह. Never say a time, a number or how often. Never invent a fact, a person, a habit of theirs or a health claim.
+
+Example for "हर घंटे पानी पीने की याद दिलाना":
+पानी पीना | Drink water
+सुनिए, पानी पी लीजिए। गला मेरा भी सूख रहा है बोल-बोल के! | Listen, have some water. My throat is getting dry too, from all this talking!
+गिलास वहीं रखा है ना? उठाइए, दो घूँट मार लीजिए पानी के। | The glass is right there, isn't it? Pick it up and take a couple of sips of water.
+फिर टाल दिया? पानी पीजिए, वरना मैं यहीं बैठा रहूँगा। | Put it off again? Drink some water, or I'm staying right here."""
+
+
+HEALTH = re.compile(r"दवा|गोली|गोलियाँ|टैबलेट|कैप्सूल|सिरप|इंसुलिन|इंजेक्शन|टीका|शुगर|बीपी|\bbp\b|डॉक्टर|डाक्टर|अस्पताल|हॉस्पिटल|dawa|goli|tablet|capsule|"
+                    r"syrup|insulin|inject|vaccin|medic|\bmeds?\b|\bpills?\b|\bdose|doctor|hospital", re.I)
+
+
+def careful_lines(label):
+    """Fixed words for health: the model invented effects, and pushed a dose the person might already have taken."""
+    hi, en = label["hi"], label["en"]
+    return [{"hi": f"सुनिए, आपने याद दिलाने को कहा था: {hi}।", "en": f"Listen, you asked me to remind you: {en}."},
+            {"hi": f"{hi}: समय हो गया है।", "en": f"{en}: it's time."},
+            {"hi": f"{hi}। अगर हो चुका है, तो “हो गया” दबा दीजिए।", "en": f"{en}. If it's already done, just tap “Done”."}]
+
+
+async def write_reminder(text):
+    """[label, friendly, playful, put-off line], each as {hi, en}."""
+    for _ in range(2):
+        reply = await sarvam.chat(REMINDER_PROMPT, text, max_tokens=500, temperature=0.7)
+        rows = [[part.strip() for part in row.split("|")] for row in reply.splitlines() if row.strip()]
+        if len(rows) == 4 and all(len(row) == 2 and re.search("[\u0900-\u097f]", row[0]) for row in rows):
+            label, *lines = [{"hi": hi, "en": en} for hi, en in rows]
+            return [label, *(careful_lines(label) if HEALTH.search(text) or PAINFUL.search(text) else lines)]
+    raise sarvam.SarvamError("chat: unusable reminder")

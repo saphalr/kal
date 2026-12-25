@@ -11,6 +11,7 @@
 | M6 You be the shopkeeper | done |
 | M7 Phone adapter, off | done (tested only against a fake server) |
 | M8 Proof and polish | done |
+| Parrot and reminders (asked for after M8) | done |
 
 ## Decisions I made
 
@@ -47,6 +48,13 @@
 - If a shop asks whether Kal is a person, code adds "जी, मैं इंसान नहीं, AI असिस्टेंट हूँ।" In one test the model dodged the question.
 - आज, कल and परसों are checked in code. The model picked the wrong date in 2 of 10 tries for one sentence, and in 10 of 10 for
   "पंखा परसों से ख़राब है, कल सुबह…". After the fixes, 40 of 40 tries were right.
+- Kal's face is a parrot (तोता): it talks, it haggles, and its green and red were already the page's colours. It is one inline SVG, no library.
+- The beak reads a copy of the clip. The sound never passes through the animation, so a drawing bug cannot silence Kal.
+- Reminder times are read by plain code, never by the model. If no time was said, Kal asks.
+- Reminders are kept in the visitor's browser, for up to 24 hours. Server copies are deleted after 24 hours like everything else.
+- Medicine and doctor reminders use fixed wording. In testing the model said insulin "will show its effect soon" and pushed a dose that might
+  already have been taken.
+- An unanswered reminder comes back: hourly ones at the next hour, one-off ones after 10 minutes.
 
 ## Needs a human
 
@@ -126,9 +134,19 @@ The request body matches the published OpenAPI file. The webhook body follows th
 - `pytest` in a fresh clone with the internet cut off: `144 passed`.
 - Review: no secrets in tracked files; the page never uses `innerHTML`; `place_call()` is the only code that can dial, and it checks all four locks itself.
 
+### Parrot and reminders
+- `pytest`: `175 passed`, including 25 spoken times in Hindi, Hinglish and English.
+- Real run in Chromium: a spoken "एक मिनट बाद पानी पीने की याद दिलाना" (synthetic voice) was set 2.5 s after the recording ended. The parrot came
+  60 s later, spoke, and raised a notification.
+- Clock moved forward in the browser: due, ignored, snoozed, done, page reloaded, last hour. Correct, also when every audio clip fails to load.
+- In the recorded run the beak moves on Kal's lines and stays shut on the shop's.
+- 320, 390, 768 and 1280 px: nothing overflows. With reduced motion on, only the beak moves.
+- Not tested: a real phone, Safari, a locked screen, or a real notification pop-up (the notification was checked with a stand-in).
+- Fixed on the way: switching from one call's audio to another left the first button stuck on "रोकिए".
+
 ## Live API calls made and estimated spend
 
-- Estimated total: **₹51** of the ₹150 cap, from the meter in the code. 2,248 chat, 895 Prism, 13 transcription and 71 speech calls
+- Estimated total: **₹53** over both sessions, from the meter in the code. The cap is ₹150 in any 24 hours. 2,288 chat, 895 Prism, 14 transcription and 82 speech calls.
 - That is an estimate from list prices. Transcriptions are charged as a full 30 seconds each, so it leans high.
 - Real phone calls placed: **0**.
 
