@@ -1,0 +1,66 @@
+{
+ "request": {
+  "model": "sarvam-prism",
+  "state": {
+   "request": "My AC hasn't been cooling for three weeks. Budget 800 rupees, send someone tomorrow morning."
+  },
+  "questions": {
+   "trade": {
+    "type": "choice",
+    "instructions": "Which kind of shop does what this customer wants?",
+    "criteria": {
+     "bakery": "Cakes and sweets",
+     "meals": "Cooked food, pizza, a cook, catering",
+     "flowers_gifts": "Flowers and gifts",
+     "salon_beauty": "Haircut, make-up, mehndi, massage",
+     "plumbing": "Taps, pipes, water tanks",
+     "electrical": "Wiring, fans, lights",
+     "appliance_repair": "AC, fridge, washing machine, RO, phone or laptop repair",
+     "cleaning": "Cleaning rooms or sofas, pest control",
+     "home_improvement": "Carpenter, painter, locks, moving house",
+     "clothes": "Tailoring, laundry, ironing",
+     "tuition": "Any teacher or tutor",
+     "vehicle": "Car or bike repair and washing",
+     "pets": "Pet care",
+     "photos_events": "Photos, music, parties",
+     "paperwork": "Forms, agreements, passport, taxes",
+     "health": "Doctor or dentist",
+     "other": "None of the others"
+    }
+   }
+  }
+ },
+ "response": {
+  "model": "sarvam-prism",
+  "answers": {
+   "trade": {
+    "type": "choice",
+    "choice": "appliance_repair",
+    "confidence": 0.949459608644247,
+    "probabilities": {
+     "bakery": 0.00271574012003839,
+     "meals": 0.0026879943907260895,
+     "flowers_gifts": 0.002638941863551736,
+     "salon_beauty": 0.0026046177372336388,
+     "plumbing": 0.002711020177230239,
+     "electrical": 0.004629579372704029,
+     "appliance_repair": 0.9524325728416443,
+     "cleaning": 0.0030696922913193703,
+     "home_improvement": 0.0030070138163864613,
+     "clothes": 0.003127658274024725,
+     "tuition": 0.0027151599060744047,
+     "vehicle": 0.003260150086134672,
+     "pets": 0.0025922474451363087,
+     "photos_events": 0.0025494503788650036,
+     "paperwork": 0.0029705301858484745,
+     "health": 0.0025091590359807014,
+     "other": 0.0037783796433359385
+    }
+   }
+  },
+  "usage": {
+   "input_tokens": 316,
+   "output_tokens": 0
+  }
+ }
+}

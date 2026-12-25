@@ -1,11 +1,15 @@
 """Prompts and JSON schemas. Numbers from the model are only believed if the speaker said them."""
+import asyncio
+import json
 import re
 from datetime import datetime, timedelta
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from . import sarvam
 from .hindi import DAYS, numbers, parse_iso, said_day, said_deadline, said_hours, said_span, says_hour
 
+SHOP_DATA = json.loads((Path(__file__).parent.parent / "data" / "shops.json").read_text(encoding="utf-8"))
 IST = ZoneInfo("Asia/Kolkata")
 
 
@@ -40,7 +44,7 @@ Fields:
 - job: two to four everyday Hindi words for the thing, e.g. "हेयरकट", "केक", "कार की धुलाई", "असाइनमेंट पूरा करना" or "माँ को फ़ोन". If they only name a worker, name the worker: "प्लंबर बुलाना". null only if they named nothing to do.
 - job_en: the same in English.
 - problem: one short Hindi phrase with what is wrong or what exactly is wanted, from the customer's words only, and never how long it was put off. null if not said.
-- need_hi: the one short spoken sentence an assistant would say to a shop about this, such as "एक ग्राहक को हेयरकट करवाना है।", "एक शर्ट सिलवानी है।", "एक घर में सोफ़ा साफ़ करवाना है।" or "एक प्लंबर चाहिए।" Mention a home only for work done at one. It is for the customer, so never say मेरा or हमारा. State only what the customer said: add no symptom, brand, size, flavour or occasion. If it should be delivered or done at their home, say so. Leave out the price, the date and the time, and write any other number as a word. null if job is null or who is "user".
+- need_hi: the one short spoken sentence an assistant would say to a shop about this, such as "एक ग्राहक को हेयरकट करवाना है।", "एक शर्ट सिलवानी है।", "एक घर में सोफ़ा साफ़ करवाना है।" or "एक प्लंबर चाहिए।" Mention a home only for work done at one. It is for the customer, so never say मेरा or हमारा. State only what the customer said: add no symptom, brand, size, flavour or occasion. If they asked for delivery or for someone to come home, say so. Never add "at home" to a haircut or anything else they did not ask to have at home. Leave out the price, the date and the time, and write any other number as a word. null if job is null or who is "user".
 - need_en: the same sentence in natural English, numbers as words too, such as "A customer wants a haircut."
 - area: the neighbourhood, only if said. Otherwise null.
 - budget_inr: the most the customer will pay, in rupees, only if said. Never guess. Otherwise null.
@@ -58,7 +62,31 @@ def calendar(now):
     return "\n".join(rows)
 
 
+TRADES = {
+    "bakery": "Cakes and sweets", "meals": "Cooked food, pizza, a cook, catering", "flowers_gifts": "Flowers and gifts",
+    "salon_beauty": "Haircut, make-up, mehndi, massage", "plumbing": "Taps, pipes, water tanks", "electrical": "Wiring, fans, lights",
+    "appliance_repair": "AC, fridge, washing machine, RO, phone or laptop repair", "cleaning": "Cleaning rooms or sofas, pest control",
+    "home_improvement": "Carpenter, painter, locks, moving house", "clothes": "Tailoring, laundry, ironing", "tuition": "Any teacher or tutor",
+    "vehicle": "Car or bike repair and washing", "pets": "Pet care", "photos_events": "Photos, music, parties",
+    "paperwork": "Forms, agreements, passport, taxes", "health": "Doctor or dentist", "other": "None of the others"}
+
+
+async def which_trade(text):
+    """Asked on its own: inside the form, the list of trades made the model invent leaking taps."""
+    try:
+        probs = (await sarvam.prism({"request": text}, {"trade": {
+            "type": "choice", "instructions": "Which kind of shop does what this customer wants?", "criteria": TRADES}}))["trade"]
+    except sarvam.SarvamError:
+        return "other"  # only the names on the shop signs depend on this
+    return max(probs, key=probs.get)
+
+
 async def extract_task(text, now):
+    trade, task = await asyncio.gather(which_trade(text), read_form(text, now))
+    return {**task, "trade": trade}
+
+
+async def read_form(text, now):
     task = await sarvam.chat(TASK_PROMPT.format(now=f"{now:%Y-%m-%d %H:%M}", today=f"{now:%Y-%m-%d}",
                                                     calendar=calendar(now)),
                              text, TASK_SCHEMA, max_tokens=500, temperature=0)
@@ -78,6 +106,8 @@ async def extract_task(text, now):
     if start and end and day is not None and start.date() == end.date():
         shift = now.date() + timedelta(days=day) - start.date()  # the model sometimes picks the wrong date
         start, end = start + shift, end + shift
+        if said_hours(text) != (8, 20) and not says_hour(text, start) and not says_hour(text, end):
+            start, end = (start.replace(hour=h, minute=0) for h in said_hours(text))  # "evening" is ours to define, not the model's
     elif day is not None and not (start and end) and "बजे" not in text:  # or gives no usable window
         start, end = (datetime(now.year, now.month, now.day) + timedelta(days=day, hours=h) for h in said_hours(text))
     if not start or not end or end <= now:

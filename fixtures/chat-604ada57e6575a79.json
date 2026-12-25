@@ -17,14 +17,14 @@
   "frequency_penalty": 0.2
  },
  "response": {
-  "id": "20261225_e04e749c-c7bc-4e7e-881e-e95c491f0a6f",
+  "id": "20261225_77a0acf8-6b8f-4264-b7ff-063f0e5bbdb8",
   "choices": [
    {
     "finish_reason": "stop",
     "index": 0,
     "logprobs": null,
     "message": {
-     "content": "क्रिकेट की पिच सूखी है, पर तुम्हारा बहाना अभी भी पिच पर अटका है! अदालत का हुक्म है, काम आज ही हो।\nCricket's pitch is dry, but your excuse is still stuck in the crease! Court orders the work done today.",
+     "content": "क्रिकेट की बैट से ज़्यादा आपका ये बहाना घिस गया है! अदालत का हुक्म है, काम आज ही पूरा हो। \nCricket is over and your excuse is still stuck on replay! Court orders the work done today.",
      "refusal": null,
      "reasoning_content": null,
      "role": "assistant",
@@ -32,15 +32,15 @@
     }
    }
   ],
-  "created": 1798186759,
+  "created": 1798188014,
   "model": "sarvam-105b",
   "object": "chat.completion",
   "service_tier": null,
   "system_fingerprint": null,
   "usage": {
-   "completion_tokens": 58,
+   "completion_tokens": 51,
    "prompt_tokens": 383,
-   "total_tokens": 441,
+   "total_tokens": 434,
    "completion_tokens_details": {
     "accepted_prediction_tokens": null,
     "audio_tokens": null,

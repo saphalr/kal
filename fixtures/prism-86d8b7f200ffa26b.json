@@ -1,0 +1,66 @@
+{
+ "request": {
+  "model": "sarvam-prism",
+  "state": {
+   "request": "कल और परसों में कभी भी इलेक्ट्रीशियन बुला दो, switchboard दो हफ़्ते से जल रहा है, 600 रुपये।"
+  },
+  "questions": {
+   "trade": {
+    "type": "choice",
+    "instructions": "Which kind of shop does what this customer wants?",
+    "criteria": {
+     "bakery": "Cakes and sweets",
+     "meals": "Cooked food, pizza, a cook, catering",
+     "flowers_gifts": "Flowers and gifts",
+     "salon_beauty": "Haircut, make-up, mehndi, massage",
+     "plumbing": "Taps, pipes, water tanks",
+     "electrical": "Wiring, fans, lights",
+     "appliance_repair": "AC, fridge, washing machine, RO, phone or laptop repair",
+     "cleaning": "Cleaning rooms or sofas, pest control",
+     "home_improvement": "Carpenter, painter, locks, moving house",
+     "clothes": "Tailoring, laundry, ironing",
+     "tuition": "Any teacher or tutor",
+     "vehicle": "Car or bike repair and washing",
+     "pets": "Pet care",
+     "photos_events": "Photos, music, parties",
+     "paperwork": "Forms, agreements, passport, taxes",
+     "health": "Doctor or dentist",
+     "other": "None of the others"
+    }
+   }
+  }
+ },
+ "response": {
+  "model": "sarvam-prism",
+  "answers": {
+   "trade": {
+    "type": "choice",
+    "choice": "electrical",
+    "confidence": 0.6265238672494888,
+    "probabilities": {
+     "bakery": 0.0019334786338731647,
+     "meals": 0.00252724951133132,
+     "flowers_gifts": 0.002098146826028824,
+     "salon_beauty": 0.0024820202961564064,
+     "plumbing": 0.004233025014400482,
+     "electrical": 0.6484930515289307,
+     "appliance_repair": 0.2929662764072418,
+     "cleaning": 0.004013086669147015,
+     "home_improvement": 0.018145285546779633,
+     "clothes": 0.002710670931264758,
+     "tuition": 0.002495768014341593,
+     "vehicle": 0.004022558219730854,
+     "pets": 0.00195867451839149,
+     "photos_events": 0.0021878450643271208,
+     "paperwork": 0.00281143537722528,
+     "health": 0.0029838657937943935,
+     "other": 0.0039375838823616505
+    }
+   }
+  },
+  "usage": {
+   "input_tokens": 325,
+   "output_tokens": 0
+  }
+ }
+}
