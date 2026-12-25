@@ -4,6 +4,7 @@ import base64
 import hashlib
 import json
 import os
+import re
 import time
 from collections import defaultdict, deque
 from pathlib import Path
@@ -126,7 +127,8 @@ async def prism(state, questions):
 
 
 async def speak(text, speaker, pace=1.0):
-    body = {"model": "bulbul:v4-flash", "text": text[:2500], "language_code": "hi-IN", "speaker": speaker,
+    language = "hi-IN" if re.search("[\u0900-\u097f]", text) else "en-IN"  # the same voices speak both
+    body = {"model": "bulbul:v4-flash", "text": text[:2500], "language_code": language, "speaker": speaker,
             "pace": pace, "output_audio_codec": "mp3", "enable_preprocessing": True}
     data = await _post("tts", "/text-to-speech", body, lambda _: len(body["text"]) * 2 / 1000, json=body)
     return base64.b64decode(data["audios"][0])

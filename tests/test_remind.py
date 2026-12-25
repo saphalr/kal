@@ -30,6 +30,14 @@ NOW = datetime(2026, 12, 25, 14, 20)  # a Friday afternoon
     ("सुबह 10 बजे बिल भरना है", "26T10:00", None),
     ("रात 12 बजे बर्थडे विश करना है", "26T00:00", None),
     ("आज रात 1 बजे मैच है", "26T01:00", None),
+    ("call mom at 9 tonight", "25T21:00", None),
+    ("remind me to pay the bill tomorrow at 10 am", "26T10:00", None),
+    ("turn off the gas in half an hour", "25T14:50", None),
+    ("stretch every half hour", "25T14:50", 30),
+    ("check the oven in an hour", "25T15:20", None),
+    ("water the plants in the evening", "25T18:00", None),
+    ("gym at 6", "25T18:00", None),
+    ("take the bins out at 7:30 in the evening", "25T19:30", None),
     ("शाम को पौधों में पानी डालना है", "25T18:00", None),
     ("शाम 6 बजे 30 मिनट टहलना है", "25T18:00", None),
 ])
@@ -39,10 +47,11 @@ def test_reads_the_time(text, first, every):
 
 
 def test_reads_the_end():
-    assert reminder_time("हर घंटे पानी, रात 9 बजे तक", NOW)[2] == datetime(2026, 12, 25, 21)
+    for text in ("हर घंटे पानी, रात 9 बजे तक", "water every hour until 9 pm", "water every hour till 9"):
+        assert reminder_time(text, NOW)[1:3] == (60, datetime(2026, 12, 25, 21))
 
 
-@pytest.mark.parametrize("text", ["पानी पीने की याद दिलाना", "थोड़ी देर बाद याद दिलाना", "आज सुबह 9 बजे दवाई", "30 मिनट टहलना है"])
+@pytest.mark.parametrize("text", ["पानी पीने की याद दिलाना", "थोड़ी देर बाद याद दिलाना", "आज सुबह 9 बजे दवाई", "30 मिनट टहलना है", "drink water", "walk for 30 minutes"])
 def test_unclear_time_is_asked_about(text):
     assert reminder_time(text, NOW) is None
 

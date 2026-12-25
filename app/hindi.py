@@ -141,7 +141,7 @@ def window_hi(start, end, now):
     return f"{day} सुबह" if not end or end.hour <= 13 else f"{day} दिन में"
 
 
-DAY_WORDS = {"आज": 0, "aaj": 0, "कल": 1, "kal": 1, "परसों": 2, "परसो": 2, "parso": 2, "parson": 2}
+DAY_WORDS = {"today": 0, "tonight": 0, "tomorrow": 1, "आज": 0, "aaj": 0, "कल": 1, "kal": 1, "परसों": 2, "परसो": 2, "parso": 2, "parson": 2}
 _PAST = re.compile(r"(?<!\w)(था|थी|थे|गया|गयी|गई|गए|हुआ|हुई|tha|thi|gaya|gayi)(?!\w)")
 
 
@@ -149,7 +149,7 @@ def said_day(text):
     """0, 1 or 2 if the speaker named exactly one coming day (आज, कल, परसों). None if unsure.
     "परसों से ख़राब है" and "कल टूट गया" are about the past, so they don't count."""
     found = set()
-    for clause in re.split(r"[,।.?!\n]|\sऔर\s|\sपर\s", text.lower()):
+    for clause in re.split(r"[,।.?!\n]|\sऔर\s|\sपर\s", text.lower().replace("day after tomorrow", "परसों")):
         if _PAST.search(clause):
             continue
         words = clause.split()
@@ -157,23 +157,47 @@ def said_day(text):
     return found.pop() if len(found) == 1 else None
 
 
+_DEADLINE = re.compile(r"(\S+\s+\S+)\s*(?:बजे|baje)\s*(?:तक|से पहले|tak|se pehle)|\b(?:by|before)\s+([\d:]+)")
+
+
+def said_deadline(text, when):
+    """True if this hour was said as the latest time: "10 बजे तक", "by 10 am"."""
+    return any(says_hour(" ".join(found), when) for found in _DEADLINE.findall(text.lower()))
+
+
+_SPANS = ((7, re.compile(r"हफ़?्त|सप्ताह|haft|weeks?$")), (30, re.compile(r"मही?न|mahin|months?$")), (365, re.compile(r"साल|saal|years?$")), (1, re.compile(r"दिन|din$|days?$")))
+
+
+def said_span(text):
+    """How many days "तीन हफ़्ते" or "three weeks" is. None unless exactly one length of time was said with a number."""
+    words, found = re.findall(r"[\w\u0900-\u0963]+", text.lower()), []
+    for i, word in enumerate(words):
+        days = next((n for n, unit in _SPANS if unit.match(word)), None)
+        amount = days and (_amount(words[max(0, i - 2):i]) or (words[i - 1:i] in (["a"], ["एक"], ["ek"]) and 1))
+        if amount:
+            found.append(round(amount * days))
+    return found[0] if len(found) == 1 else None
+
+
 def said_hours(text):
     """(start, end) hours for सुबह, दोपहर or शाम, or the whole working day."""
-    parts = {(8, 12): r"सुबह|subah", (12, 16): r"दोपहर|dopahar|dopahr", (16, 20): r"शाम|shaam|sham\b"}
+    parts = {(8, 12): r"सुबह|subah|morning", (12, 16): r"दोपहर|dopahar|dopahr|afternoon", (16, 20): r"शाम|shaam|sham\b|evening"}
     found = [hours for hours, words in parts.items() if re.search(words, text.lower())]
     return found[0] if len(found) == 1 else (8, 20)
 
 
 _HOUR = re.compile(r"घंट|घण्ट|gh[ae]?nt|hour|hrs?$")
 _MINUTE = re.compile(r"मिनट|मिनिट|min(ute|at|it)?s?$")
-_CLOCK = re.compile(r"बजे|बजकर|ba?je|[ap]m$")
+_CLOCK = re.compile(r"बजे|बजकर|ba?je|[ap]m$|clock$")
+_AT = {"at", "by", "until", "till"}
 _FRACTIONS = {"आधे": 0.5, "आधा": 0.5, "aadhe": 0.5, "adhe": 0.5, "half": 0.5, "पौन": 0.75, "पौने": 0.75, "सवा": 1.25}
 _PARTS = {"सुबह": "am", "subah": "am", "am": "am", "दोपहर": "noon", "dopahar": "noon", "dopehar": "noon", "शाम": "pm", "shaam": "pm",
-          "sham": "pm", "pm": "pm", "रात": "night", "raat": "night"}
+          "sham": "pm", "pm": "pm", "रात": "night", "raat": "night", "morning": "am", "afternoon": "noon", "evening": "pm", "night": "night", "tonight": "night"}
 _USUAL = {"am": 8, "noon": 13, "pm": 18, "night": 21}  # "शाम को", with no clock time
 
 
 def _amount(words):
+    words = [w for w in words if w not in ("a", "an")]
     if words and words[-1] in _FRACTIONS:
         return _FRACTIONS[words[-1]]
     found = numbers(" ".join(words))
@@ -209,11 +233,11 @@ def reminder_time(text, now):
             elif follows or {"in", "after"} & set(before[-3:]):
                 amount = _amount(before[-3:]) or (1 if unit == 60 else None)
                 after = amount and round(amount * unit)
-        elif _CLOCK.match(word):
-            hour = _amount(words[max(0, i - 2):i])
-            part = _PARTS.get(word) or next((_PARTS[w] for w in reversed(words[max(0, i - 4):i]) if w in _PARTS), None)
+        elif _CLOCK.match(word) or word in _AT and numbers(" ".join(words[i + 1:i + 2])) and not _CLOCK.match(" ".join(words[i + 2:i + 3])):
+            hour = _amount(words[i + 1:i + 2] if word in _AT else words[max(0, i - 2):i])
+            part = _PARTS.get(word) or next((_PARTS[w] for w in words[max(0, i - 4):i][::-1] + words[i + 1:i + 5] if w in _PARTS), None)
             when = _next_time(hour, part, day, now) if hour and hour <= 24 else None
-            if words[i + 1:i + 2] in (["तक"], ["tak"]):
+            if words[i + 1:i + 2] in (["तक"], ["tak"]) or {"until", "till"} & set(words[max(0, i - 2):i + 1]):
                 until = when
             else:
                 first = first or when
@@ -227,7 +251,7 @@ def reminder_time(text, now):
         hours = after % 60 == 0
         n = after // 60 if hours else after
         return first, None, None, f"{n} {'घंटे' if hours else 'मिनट'} बाद", f"in {n} {'hour' if hours else 'minute'}{'s' if n > 1 else ''}"
-    if not first and not any(_CLOCK.match(w) for w in words):
+    if not first and not any(_CLOCK.match(w) for w in words) and not re.search(r"\bat \d", text.lower()):
         part = next((_PARTS[w] for w in words if w in _PARTS), None)
         first = part and _next_time(_USUAL[part], None, day, now)
     first = first or until

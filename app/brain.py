@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from . import sarvam
-from .hindi import DAYS, numbers, parse_iso, said_day, said_hours
+from .hindi import DAYS, numbers, parse_iso, said_day, said_deadline, said_hours, said_span
 
 IST = ZoneInfo("Asia/Kolkata")
 
@@ -26,7 +26,7 @@ TASK_SCHEMA = _object(
     window_start=MAYBE_TEXT, window_end=MAYBE_TEXT, days_postponed=MAYBE_INT,
     typical_price_inr={"type": "integer"})
 
-TASK_PROMPT = """You read a customer's spoken Hindi or Hinglish request for a home or repair service and fill in a form.
+TASK_PROMPT = """You read a customer's spoken Hindi, Hinglish or English request for a home or repair service and fill in a form.
 
 Calendar (India time). Now: {now}.
 {calendar}
@@ -41,7 +41,7 @@ Fields:
 - need_en: the same sentence in English.
 - area: the neighbourhood, only if said. Otherwise null.
 - budget_inr: the most the customer will pay, in rupees, only if said. Never guess. Otherwise null.
-- window_start, window_end: when someone should come, as YYYY-MM-DDTHH:MM. सुबह is 08:00 to 12:00, दोपहर 12:00 to 16:00, शाम 16:00 to 20:00, a whole day 08:00 to 20:00. Use exactly these hours unless the customer names a clock time: "सुबह 10 बजे के बाद" is 10:00 to 12:00. A range of days starts on the first day and ends on the last. Both null if the customer did not say when.
+- window_start, window_end: when someone should come, as YYYY-MM-DDTHH:MM. सुबह is 08:00 to 12:00, दोपहर 12:00 to 16:00, शाम 16:00 to 20:00, a whole day 08:00 to 20:00. Use exactly these hours unless the customer names a clock time: "सुबह 10 बजे के बाद" is 10:00 to 12:00, "after 5 pm" is 17:00 to 20:00, "सुबह 10 बजे तक" and "by 10 am" are 08:00 to 10:00. Give both ends or neither. A range of days starts on the first day and ends on the last. Both null if the customer did not say when.
 - days_postponed: how many days the problem has existed or the task has been put off. A week is 7, a month is 30. null if not said.
 - typical_price_inr: a fair market price in a big Indian city for this job. Always fill it."""
 
@@ -62,6 +62,10 @@ async def extract_task(text, now):
     if task["budget_inr"] not in numbers(text):
         task["budget_inr"] = None  # not something the customer said
     start, end = parse_iso(task["window_start"]), parse_iso(task["window_end"])
+    if start and start.hour > 8 and said_deadline(text, start):  # "by 10" sometimes comes back as "from 10"
+        start, end = start.replace(hour=8, minute=0), start
+    if start and not end:  # "after 5" sometimes comes back with no end
+        end = max(start.replace(hour=20, minute=0), start + timedelta(hours=1))
     if start and end and end <= start:
         start = end = None
     day = said_day(text)
@@ -74,21 +78,29 @@ async def extract_task(text, now):
         start = end = None
     task["window_start"] = start and start.isoformat(timespec="minutes")
     task["window_end"] = end and end.isoformat(timespec="minutes")
-    days = task["days_postponed"]
+    days = task["days_postponed"] and (said_span(text) or task["days_postponed"])  # it once read "three weeks" as 3
     task["days_postponed"] = days if days and days > 0 else None
     task["typical_price_inr"] = min(max(task["typical_price_inr"], 200), 20000)
     task["missing_question_hi"] = missing_question(task)
+    task["missing_question_en"] = QUESTIONS_EN.get(task["missing_question_hi"])
     return task
 
 
-async def spoken(system, user):
+async def spoken(system, user, english="a faithful English translation"):
     """One spoken line as {hi, en}. Plain text, because short strict-JSON replies broke off about half the time."""
-    text = await sarvam.chat(system + "\n\nReply with exactly two lines of plain text: the Hindi, then a faithful "
-                             "English translation. No labels, no quotes.", user, max_tokens=250, temperature=0.8)
+    text = await sarvam.chat(f"{system}\n\nReply with exactly two lines of plain text: the Hindi, then {english}. "
+                             "No labels, no quotes.", user, max_tokens=250, temperature=0.8)
     rows = [row.strip() for row in text.splitlines() if row.strip()]
     if not rows or not re.search("[\u0900-\u097f]", rows[0]):
         raise sarvam.SarvamError("chat: no Hindi line")
     return {"hi": rows[0], "en": rows[1] if len(rows) > 1 else ""}
+
+
+QUESTIONS_EN = {
+    "कौन सा काम करवाना है?": "What needs doing?",
+    "किसी को कब बुलाऊँ?": "When should they come?",
+    "ज़्यादा से ज़्यादा कितने रुपये तक ठीक है?": "What's the most you'd pay?",
+    "किसी को कब बुलाऊँ, और ज़्यादा से ज़्यादा कितने रुपये तक?": "When should they come, and what's the most you'd pay?"}
 
 
 def missing_question(task):
@@ -199,7 +211,7 @@ PAINFUL = re.compile("बीमार|तबी|अस्पताल|हॉस�
                      "गुज़र|गुजर ग|देहांत|मौत|मृत्यु|नहीं रह[ीे]|चल बस|पैसे नहीं|पैसा नहीं|तंगी|कर्ज़|कर्ज|नौकरी चली|नौकरी छूट|salary|तलाक|divorce|"
                      "डिप्रेशन|depress|अकेल|मन नहीं लग|रोन|bimar|beemar|tabiyat|died|death|sick|paise nahi|naukri", re.I)
 KIND = {"hi": "ये सुनकर बुरा लगा। आप अपना ध्यान रखिए, ये काम मैं संभाल लेता हूँ।",
-        "en": "I'm sorry to hear that. Take care of yourself, I'll handle this chore."}
+        "en": "Sorry, that sounds rough. Look after yourself. I'll take care of this one."}
 
 
 async def judge_excuse(reason, job):
@@ -207,21 +219,28 @@ async def judge_excuse(reason, job):
     scores = await sarvam.prism({"task": job, "reason": reason}, COURT_QUESTIONS)
     if scores["sensitive"] >= 0.25 or PAINFUL.search(reason):
         return {"kind": "care", "genuine": None, "line": KIND}
-    line = await spoken(JUDGE_PROMPT, f"CHORE: {job}\nEXCUSE: {reason}")
+    line = await spoken(JUDGE_PROMPT, f"CHORE: {job}\nEXCUSE: {reason}", "the same verdict as an English-speaking judge would "
+                        "put it: under 22 words, idiomatic, dry, still funny in English even if you must change the wording")
     return {"kind": "joke", "genuine": scores["genuine"], "line": line}
 
 
-REMINDER_PROMPT = """You are कल, a small cheeky parrot who reminds people of things out loud. The user tells you what to remind them about.
-Reply with exactly four lines of plain text, no numbering and no quotes. Each line is Hindi, then " | ", then a faithful English translation.
+REMINDER_PROMPT = """You are Kal (कल), a small red telephone on legs. You walk up to people and remind them of things out loud. You are cheeky, like a friend who won't let it go. The user tells you what to remind them about.
+Reply with exactly four lines of plain text, no numbering and no quotes. Each line is Hindi, then " | ", then English. The English says the same thing the way a funny English-speaking friend would: casual, with contractions, never word for word.
 Line 1: the thing itself in two to five words, like "पानी पीना | Drink water". Leave out the time.
-Lines 2, 3 and 4: what you say to them when the time comes. Speak to the user as आप, in natural spoken Hindi, one or two short sentences, under 18 words each. Always name the thing. The first is friendly, the second is playful, the third is for when they have just put it off, so it complains sweetly. You are male.
-The moment has come when you speak, so ask them to do it now, and drop words like कल, शाम, सुबह. Never say a time, a number or how often. Never invent a fact, a person, a habit of theirs or a health claim.
+Lines 2, 3 and 4: what you say to them when the time comes. Speak to the user as आप, in natural spoken Hindi, one or two short sentences, under 18 words each. Name the thing every time. Don't start every line with सुनिए or "Listen". The first is friendly, the second is playful, the third is for when they have just put it off, so it complains sweetly. You are male.
+The moment has come when you speak, so ask them to do it now, and drop words like कल, शाम, सुबह. Never say a time, a number or how often. You can't see anything, so never say what state things are in. Never invent a fact, a person, a habit of theirs or a health claim.
 
 Example for "हर घंटे पानी पीने की याद दिलाना":
 पानी पीना | Drink water
-सुनिए, पानी पी लीजिए। गला मेरा भी सूख रहा है बोल-बोल के! | Listen, have some water. My throat is getting dry too, from all this talking!
-गिलास वहीं रखा है ना? उठाइए, दो घूँट मार लीजिए पानी के। | The glass is right there, isn't it? Pick it up and take a couple of sips of water.
-फिर टाल दिया? पानी पीजिए, वरना मैं यहीं बैठा रहूँगा। | Put it off again? Drink some water, or I'm staying right here."""
+पानी पी लीजिए। चाय पानी में नहीं गिनी जाती, मैंने पूछ लिया है। | Water time. Tea doesn't count, I checked.
+गिलास वहीं रखा है ना? उठाइए, दो घूँट पानी मार लीजिए। | That glass isn't for decoration. Couple of sips of water, go on.
+फिर टाल दिया? पानी पीजिए, मैं यहीं खड़ा हूँ। | Dodged me again, huh? Drink the water. I've got all day.
+
+Example for "10 मिनट बाद गैस बंद करनी है":
+गैस बंद करना | Turn off the gas
+गैस! बंद कर दीजिए, अभी। | Gas! Go turn it off. Now, please.
+जो भी कर रहे हैं, छोड़िए। पहले गैस बंद कीजिए। | Whatever you're doing, drop it. Gas first.
+टालने वाली चीज़ नहीं है ये। गैस बंद कीजिए, मैं रुका हूँ। | This isn't one to put off. Go turn off the gas, I'll wait."""
 
 
 HEALTH = re.compile(r"दवा|गोली|गोलियाँ|टैबलेट|कैप्सूल|सिरप|इंसुलिन|इंजेक्शन|टीका|शुगर|बीपी|\bbp\b|डॉक्टर|डाक्टर|अस्पताल|हॉस्पिटल|dawa|goli|tablet|capsule|"
@@ -231,9 +250,9 @@ HEALTH = re.compile(r"दवा|गोली|गोलियाँ|टैबल�
 def careful_lines(label):
     """Fixed words for health: the model invented effects, and pushed a dose the person might already have taken."""
     hi, en = label["hi"], label["en"]
-    return [{"hi": f"सुनिए, आपने याद दिलाने को कहा था: {hi}।", "en": f"Listen, you asked me to remind you: {en}."},
+    return [{"hi": f"सुनिए, आपने याद दिलाने को कहा था: {hi}।", "en": f"You asked me to remind you: {en}."},
             {"hi": f"{hi}: समय हो गया है।", "en": f"{en}: it's time."},
-            {"hi": f"{hi}। अगर हो चुका है, तो “हो गया” दबा दीजिए।", "en": f"{en}. If it's already done, just tap “Done”."}]
+            {"hi": f"{hi}। अगर हो चुका है, तो “हो गया” दबा दीजिए।", "en": f"{en}. If you already have, just tap Done."}]
 
 
 async def write_reminder(text):
@@ -241,6 +260,7 @@ async def write_reminder(text):
     for _ in range(2):
         reply = await sarvam.chat(REMINDER_PROMPT, text, max_tokens=500, temperature=0.7)
         rows = [[part.strip() for part in row.split("|")] for row in reply.splitlines() if row.strip()]
+        rows = rows[:4]  # it sometimes writes the four lines twice
         if len(rows) == 4 and all(len(row) == 2 and re.search("[\u0900-\u097f]", row[0]) for row in rows):
             label, *lines = [{"hi": hi, "en": en} for hi, en in rows]
             return [label, *(careful_lines(label) if HEALTH.search(text) or PAINFUL.search(text) else lines)]
