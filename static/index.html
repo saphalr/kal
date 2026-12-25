@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kal rings the shops for you</title>
-<meta name="description" content="Say the chore you keep putting off. Kal rings three shops, argues about the price and books one.">
+<meta name="description" content="Say what you keep putting off. Kal phones around, gets the price down and books it.">
 <meta name="theme-color" content="#123A86">
 <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
 <link rel="preload" href="/static/fonts/yatra-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -22,8 +22,8 @@
   <section id="home">
     <div class="wall">
       <div class="pitch">
-        <h1 tabindex="-1" data-hi="AC वाले को अब तक फ़ोन नहीं किया?">Still haven’t called the AC guy?</h1>
-        <p data-hi="क्या बिगड़ा है, बस इतना बता दीजिए। तीन दुकानों को फ़ोन, मोलभाव और बुकिंग मेरे ज़िम्मे।">Tell me what’s broken. I’ll ring three shops, argue about the price and book one.</p>
+        <h1 tabindex="-1" data-hi="पिछले हफ़्ते भी “कल” कहा था।">You said “tomorrow” last week.</h1>
+        <p data-hi="हेयरकट, टपकता नल, बर्थडे केक। एक बार बता दीजिए, बुक मैं करवा दूँगा।">Haircut, leaking tap, birthday cake. Tell me once and I’ll get it booked.</p>
       </div>
       <button class="mic" data-mic="note"><span class="seat"><svg id="kal" class="kal" viewBox="0 0 240 265" aria-hidden="true">
         <defs><clipPath id="kal-body"><path d="M50 108c5-22 24-32 70-32s65 10 70 32l22 88c4 17-5 26-22 26H50c-17 0-26-9-22-26z"/></clipPath></defs>
@@ -46,10 +46,10 @@
       <form class="type" id="type-form">
         <label for="type-text" data-hi="या लिख दीजिए">Or type it</label>
         <div><input id="type-text" maxlength="500" autocomplete="off"><button data-hi="भेजो">Send</button></div>
+        <div class="chips" id="chores"></div>
       </form>
       <ul class="menu">
-        <li><button id="play-recorded"><b data-hi="एक पुराना किस्सा देखिए">Watch one I did earlier</b><span data-hi="28 सेकंड लगे, ₹150 कम करवाए">Took 28 seconds, got ₹150 knocked off</span></button></li>
-        <li><button id="run-sample"><b data-hi="वही काम अभी करवाइए">Make me do that one live</b><span data-hi="वही AC, नई बहस">Same AC, brand new argument</span></button></li>
+        <li><button id="play-recorded"><b data-hi="एक पुराना किस्सा देखिए">Watch one I did earlier</b><span data-hi="महीने भर से टला हेयरकट, 9 सेकंड में बुक">A haircut, a month late, booked in 9 seconds</span></button></li>
         <li><button id="be-shop"><b data-hi="दुकानदार आप बनिए">You run the shop</b><span data-hi="फ़ोन मैं करूँगा, दाम आप बताइए">I ring you, you try to overcharge me</span></button></li>
         <li><button id="open-remind"><b data-hi="कुछ याद दिलवाना है?">Get me to nag you</b><span data-hi="पानी, गैस, माँ को फ़ोन। चलकर आऊँगा और घंटी बजाऊँगा">Water, the gas, your mom. I’ll walk over and ring</span></button></li>
       </ul>
@@ -121,7 +121,7 @@
       <h2 tabindex="-1" id="shop-title"></h2>
       <div id="brief">
         <ul class="rules">
-          <li data-hi="आपकी AC रिपेयर की दुकान है। इस काम में आपके अपने ₹500 लगेंगे।">You fix ACs. This job costs you ₹500 to do.</li>
+          <li id="shop-job"></li>
           <li data-hi="मेरे पास एक बजट है, जो मैं नहीं बताऊँगा। जितना निकलवा सकें, निकलवाइए।">I have a budget and I’m not telling you what it is. Get as much out of me as you can.</li>
           <li data-hi="दाम और समय बोलिए, जैसे “बारह सौ लगेंगे, कल ग्यारह बजे”।">Give me a price and a time, like “1200, tomorrow at 11”. I’ll talk in Hindi. You can answer in English.</li>
         </ul>
@@ -174,7 +174,7 @@
     </div>
   </section>
 </main>
-<footer><p data-hi="कल मतलब आने वाला कल। बीता हुआ भी। दिक्कत यहीं से शुरू होती है।">Kal is Hindi for tomorrow. It’s also Hindi for yesterday. That’s how the AC stays broken.</p></footer>
+<footer><p data-hi="कल मतलब आने वाला कल। बीता हुआ भी। अब समझे?">Kal is Hindi for tomorrow. It’s also Hindi for yesterday. Explains a lot.</p></footer>
 
 <div class="visit" id="visit" role="dialog" aria-labelledby="visit-line" hidden>
   <span class="seat" id="visit-seat"></span>

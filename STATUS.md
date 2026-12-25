@@ -159,11 +159,19 @@ The request body matches the published OpenAPI file. The webhook body follows th
 - Clock moved forward in the browser: due, ignored, snoozed, done, page reloaded, last hour. Correct, also when every audio clip fails to load.
 - 320, 390, 768 and 1280 px, both languages: nothing overflows, no console errors. With reduced motion on, only the mouth moves.
 - Not tested: a real phone, Safari, a real voice, a locked screen, a real notification pop-up.
-- The 20-job evaluation was not run again.
+
+### Not only repairs
+- You asked why it was only about ACs. It already took other jobs, but the prompts, the shop names, Kal's questions and every example assumed a repair. All of that is general now.
+- Live reading of 11 other requests (haircut, cake, tutor, sofa, dentist, tailor, movers, passport, pizza, dog bath, tap): all 11 understood after the change. Before it, the passport worked and the pizza did not.
+- Exact times: "tomorrow at 6 pm" used to turn into the whole day. Now 18:00 to 19:00, 12 of 12 live tries, and 24 of 24 tries for four other requests had the right time and budget.
+- Fifth run of the 20-job evaluation, ten repairs and ten other chores: 14 booked of 19 possible (7 repairs, 7 others), 16% average saving, none over budget, none at a wrong time. It ran before the exact-time fix; its requests name no exact time.
+- `pytest`: `202 passed` offline.
+- In Chromium with live calls: the cake example booked at ₹920 after an "ask me" card, and the cake shop game played by voice. The free example is a new real run, a haircut.
+- 320, 390, 768 and 1280 px: nothing overflows, no console errors.
 
 ## Live API calls made and estimated spend
 
-- Estimated total: **₹62** over all sessions, from the meter in the code. The cap is ₹150 in any 24 hours. 2,500 chat, 911 Prism, 28 transcription and 100 speech calls.
+- Estimated total: **₹76** over all sessions, from the meter in the code. The cap is ₹150 in any 24 hours. 3,060 chat, 1,097 Prism, 31 transcription and 135 speech calls.
 - The meter showed ₹12 more for a while: re-recording the tests also ran the fake phone test against the real meter, three times. No call was made. The rows are removed and the test now uses its own meter.
 - The total is an estimate from list prices. Transcriptions are charged as a full 30 seconds each, so it leans high.
 - Real phone calls placed: **0**.

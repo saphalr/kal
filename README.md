@@ -16,8 +16,8 @@ The page is in English. The switch at the top right turns all of it to Hindi, at
 The calls to the shops are always in Hindi, with English subtitles.
 
 - **Watch one I did earlier** replays one saved real run, free of charge.
-- **Make me do that one live**, or the microphone, starts a live run.
-- **You run the shop**: Kal rings *you*. It has a secret budget, you fix ACs. See who gets the better deal.
+- Tap Kal and talk, type, or tap one of the examples (haircut, cake, leaking tap) for a live run. Anything a local shop does for money works.
+- **You run the shop**: Kal rings *you*. It has a secret budget. You bake cakes, clean sofas or fix ACs, a new one each round. See who gets the better deal.
 - **Get me to nag you**: say what and when ("remind me to drink water every hour"). Kal walks in at that time, rings, and says it out loud.
 
 <img src="docs/screens/reminder-390.png" width="260" alt="Kal, a red telephone with legs, standing on a sign that says to drink the water, with Done and 10 more minutes buttons">
@@ -73,25 +73,25 @@ What keeps it honest:
 |---|---|
 | Jobs run | 20 of 20 |
 | Jobs where some shop could meet the budget and time | 19 |
-| Booked | 13 (13 of the 19 possible ones) |
-| Average saving against that shop's opening total | 17% |
+| Booked | 14 (14 of the 19 possible ones) |
+| Average saving against that shop's opening total | 16% |
 | Bookings where the total the shop confirmed was over budget | 0 |
 | Bookings at a wrong time | 0 |
 | Bookings where the simulated shop agreed to less than its script allows (waived its visit charge) | 1 |
 | Bookings where Kal's total was higher than the shop's | 0 |
-| Decisions where a rule overrode Prism | 18 of 136 (13%) |
+| Decisions where a rule overrode Prism | 15 of 128 (12%) |
 | Questions put to the customer (nobody answered in this test) | 15 |
 | Calls that failed on an API error | 0 |
 | Estimated cost per job, text only | ₹0.26 |
 
-Twenty different simulated jobs, text only, run live on 24 December 2026 with `python scripts/evaluate.py`. Every job is in
+Twenty different simulated jobs, ten repairs and ten others such as a haircut, a cake and a tutor, text only, run live on 25 December 2026 with `python scripts/evaluate.py`. Every job is in
 [`docs/evaluation.json`](docs/evaluation.json). How to read it:
 
-- It ran before the page and the request reader learned English. The haggling and booking code has not changed since.
+- The requests were in Hindi. After this run only the reading of exact times ("at 6 pm") and of delays changed, not the haggling or booking.
 - It is a small test against simulated shops. The savings depend on how willing I made them to bargain, so they say nothing about real shops.
-- Kal is cautious. It left 6 of the 19 possible jobs unbooked. When it is unsure it asks the customer, and nobody was there to answer.
-- Two earlier runs each booked one job at a wrong time, because the model gave no usable date. That was fixed before this run.
-  All four runs are listed in [`STATUS.md`](STATUS.md).
+- Kal is cautious. It left 5 of the 19 possible jobs unbooked. When it is unsure it asks the customer, and nobody was there to answer.
+- Two older runs each booked one job at a wrong time, because the model gave no usable date. That was fixed before this run.
+  All five runs are listed in [`STATUS.md`](STATUS.md).
 
 ## Limits
 

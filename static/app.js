@@ -30,7 +30,7 @@ function speakLanguage(to) {
   memory.set("lang", to);
   document.documentElement.lang = to;
   for (const node of document.querySelectorAll("[data-hi]")) node.textContent = node.dataset[to];
-  $("type-text").placeholder = pick("AC ठंडा नहीं कर रहा, 800 तक, कल सुबह", "AC not cooling, ₹800 max, tomorrow morning");
+  $("type-text").placeholder = pick("क्या टल रहा है?", "What have you been putting off?");
   $("remind-text").placeholder = pick("हर घंटे पानी", "Water, every hour");
   document.title = pick("कल: फ़ोन मैं कर देता हूँ", "Kal rings the shops for you");
 }
@@ -200,10 +200,6 @@ function setupMic(button, onAudio) {
 }
 
 /* ---------- understanding the task ---------- */
-const SAMPLE = {
-  hi: "मेरा AC तीन हफ़्ते से ठंडा नहीं कर रहा, बजट 800 रुपये, कल सुबह किसी को बुला दो।",
-  en: "My AC hasn’t been cooling for three weeks. Budget 800 rupees, send someone tomorrow morning.",
-};
 let current = null; // {job_id, task, said}
 async function understand({ audio, text, reply }) {
   mood("think");
@@ -260,7 +256,7 @@ function showCard() {
   const days = task.days_postponed;
   $("facts").replaceChildren(...[
     fact("काम", "Job", task.job && t(task.job, task.job_en)),
-    fact("दिक्कत", "Problem", task.need_hi && t(task.need_hi, task.need_en)),
+    fact("क्या", "Details", task.need_hi && t(task.need_hi.replace(/^एक ग्राहक को /, ""), upper(task.need_en.replace(/^A customer (wants|needs) (to )?/, "")))),
     fact("कहाँ", "Where", task.area),
     fact("कब", "When", task.window_hi && t(task.window_hi, upper(task.window_en))),
     fact("कब से", "Overdue", days && t(`${days} दिन`, `${days} ${days === 1 ? "day" : "days"}`)),
@@ -509,7 +505,12 @@ function finish(e) {
 }
 
 /* ---------- you run the shop ---------- */
-let game = null;
+const SHOP_JOBS = [ // in the order of GAME_JOBS in app/calls.py
+  ["आपकी केक की दुकान है। यह केक आपको ₹500 का पड़ेगा।", "You bake cakes. This one costs you ₹500 to make."],
+  ["आप सोफ़े साफ़ करते हैं। इस काम में आपके अपने ₹500 लगेंगे।", "You clean sofas. This job costs you ₹500 to do."],
+  ["आप AC ठीक करते हैं। इस काम में आपके अपने ₹500 लगेंगे।", "You fix ACs. This job costs you ₹500 to do."],
+];
+let game = null, shopJob = -1;
 function part(name) {
   for (const id of ["brief", "incoming", "talk", "reveal"]) $(id).hidden = id !== name;
   sit();
@@ -524,6 +525,8 @@ function openShop() {
   rest("");
   show("shop");
   part("brief");
+  shopJob = (shopJob + 1) % SHOP_JOBS.length;
+  put($("shop-job"), ...SHOP_JOBS[shopJob]);
   shopTitle("दुकानदार आप बनिए", "You run the shop");
 }
 function ring() {
@@ -537,7 +540,7 @@ async function pickUp() {
   bell?.();
   rest("");
   let id;
-  try { id = (await post("/api/game", {})).job_id; } catch (e) { return notice(e.message); }
+  try { id = (await post("/api/game", { kind: shopJob })).job_id; } catch (e) { return notice(e.message); }
   const me = (game = { id });
   part("talk");
   $("talk-lines").replaceChildren();
@@ -653,7 +656,7 @@ async function remindMe(asked) {
   $("when").hidden = Boolean(r.when);
   $("remind-text").value = r.when ? "" : r.said;
   if (!r.when) {
-    $("when-chips").replaceChildren(...IDEAS.when.map((idea) => chip(...idea, (when) => `${r.said}, ${when}`)));
+    $("when-chips").replaceChildren(...IDEAS.when.map((idea) => chip(...idea, (when) => remindMe({ text: `${r.said}, ${when}` }))));
     return $("when-chips").firstChild.focus();
   }
   const now = Date.now();
@@ -721,10 +724,12 @@ $("visit-later").onclick = () => {
   keepReminders();
 };
 const IDEAS = {
+  chores: [["हेयरकट, कल शाम 6 बजे, 400 तक", "Haircut, tomorrow at 6 pm, under ₹400"], ["एक किलो का चॉकलेट केक, कल शाम, 900 तक", "1 kg chocolate cake, tomorrow evening, ₹900"],
+    ["नल टपक रहा है, कल सुबह, 500 तक", "Leaking tap, tomorrow morning, ₹500"]],
   when: [["हर घंटे", "Every hour"], ["30 मिनट बाद", "In 30 minutes"], ["शाम 6 बजे", "At 6 pm"]],
   what: [["हर घंटे पानी पीना है", "Drink water every hour"], ["10 मिनट बाद गैस बंद करनी है", "Turn off the gas in 10 minutes"], ["रात 9 बजे माँ को फ़ोन", "Call mom at 9 pm"]],
 };
-const chip = (hi, en, ask = (text) => text) => put(el("button", { type: "button", onclick: (e) => busy(e.currentTarget, () => remindMe({ text: ask(pick(hi, en)) })) }), hi, en);
+const chip = (hi, en, go) => put(el("button", { type: "button", onclick: (e) => busy(e.currentTarget, () => go(pick(hi, en))) }), hi, en);
 
 /* ---------- share card: the real numbers of this run, drawn as a picture ---------- */
 async function poster(e) {
@@ -788,11 +793,11 @@ $("be-shop").onclick = openShop;
 $("ready").onclick = ring;
 $("pick-up").onclick = (e) => busy(e.currentTarget, pickUp);
 $("decline").onclick = () => { bell?.(); rest(""); show("home"); };
-$("run-sample").onclick = (e) => busy(e.currentTarget, () => understand({ text: SAMPLE[lang] }));
 $("play-recorded").onclick = (e) => busy(e.currentTarget, replay);
 $("open-remind").onclick = openReminders;
 $("leave-remind").onclick = () => { stopSound(); show("home"); };
-$("ideas").append(...IDEAS.what.map((idea) => chip(...idea)));
+$("chores").append(...IDEAS.chores.map((idea) => chip(...idea, (text) => understand({ text }))));
+$("ideas").append(...IDEAS.what.map((idea) => chip(...idea, (text) => remindMe({ text }))));
 matchMedia("(min-width:860px)").onchange = sit;
 setInterval(checkReminders, 1000);
 $("budget").oninput = consent;

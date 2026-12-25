@@ -6,7 +6,7 @@ from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from fastapi import FastAPI, File, Form, Header, HTTPException, Request, UploadFile
+from fastapi import Body, FastAPI, File, Form, Header, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
@@ -238,7 +238,7 @@ async def audio(line_id: str):
 
 
 @app.post("/api/game")
-async def game(request: Request):
+async def game(request: Request, kind: int = Body(0, embed=True, ge=0, lt=len(calls.GAME_JOBS))):
     """You be the shopkeeper: the visitor has just picked up Kal's call."""
     if sum(isinstance(j, calls.Game) for j in calls.Job.running.values()) >= MAX_GAMES:
         raise HTTPException(429, "busy")
@@ -246,7 +246,7 @@ async def game(request: Request):
     if store.spent() >= sarvam.cap():
         raise sarvam.BudgetReached("cap")
     job_id = store.new_job({"text": "", "game": True, "started": True, "task": {}})
-    run = calls.Game(job_id, calls.game_budget())
+    run = calls.Game(job_id, calls.game_budget(), kind=kind)
 
     async def go():
         try:
