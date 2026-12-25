@@ -17,14 +17,14 @@
   "frequency_penalty": 0.2
  },
  "response": {
-  "id": "20261225_74cc065b-b4ac-42d9-8941-cda69e825241",
+  "id": "20261225_6a3d470b-a054-4ed8-986f-fac3b8e6dd7c",
   "choices": [
    {
     "finish_reason": "stop",
     "index": 0,
     "logprobs": null,
     "message": {
-     "content": "ये 'सर्दी' तो अभी तक अदालत में पेशी पर नहीं आई, बस बहाना हवा में उड़ रहा है! अदालत का हुक्म है, काम आज ही होगा।\nThe winter excuse is still out batting, so the court orders the repair done today.",
+     "content": "ये ‘सर्दी’ आज तक किसी एसी को बंद नहीं रख पाई, अदालत का हुक्म है काम आज ही हो!\nThis ‘winter’ never cooled an AC before, so court orders the work done today.",
      "refusal": null,
      "reasoning_content": null,
      "role": "assistant",
@@ -32,15 +32,15 @@
     }
    }
   ],
-  "created": 1798183088,
+  "created": 1798184490,
   "model": "sarvam-105b",
   "object": "chat.completion",
   "service_tier": null,
   "system_fingerprint": null,
   "usage": {
-   "completion_tokens": 56,
+   "completion_tokens": 46,
    "prompt_tokens": 388,
-   "total_tokens": 444,
+   "total_tokens": 434,
    "completion_tokens_details": {
     "accepted_prediction_tokens": null,
     "audio_tokens": null,

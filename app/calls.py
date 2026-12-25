@@ -371,7 +371,7 @@ GAME_COST = 500  # what the brief says the job costs the visitor
 GAME_JOBS = [  # in the order of SHOP_JOBS in static/app.js
     {"job": "बर्थडे केक", "job_en": "Birthday cake", "problem": "एक किलो का चॉकलेट केक", "need_hi": "एक किलो का चॉकलेट केक चाहिए।", "need_en": "A customer needs a one-kilo chocolate cake."},
     {"job": "सोफ़ा सफ़ाई", "job_en": "Sofa cleaning", "problem": "सोफ़ा बहुत गंदा है", "need_hi": "एक घर में सोफ़ा साफ़ करवाना है।", "need_en": "A sofa needs cleaning."},
-    {"job": "AC रिपेयर", "job_en": "AC repair", "problem": "AC ठंडा नहीं कर रहा", "need_hi": "एक घर का AC ठंडा नहीं कर रहा।", "need_en": "An AC at a home isn't cooling."},
+    {"job": "मेहंदी", "job_en": "Mehndi", "problem": "दोनों हाथों पर मेहंदी", "need_hi": "एक ग्राहक को दोनों हाथों पर मेहंदी लगवानी है।", "need_en": "A customer wants mehndi on both hands."},
 ]
 SPEAK_SECONDS = 90
 
