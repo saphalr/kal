@@ -171,9 +171,24 @@ def test_a_cheaper_offer_just_off_the_time_is_put_to_the_customer(monkeypatch):
 @pytest.mark.parametrize("hi,en,want", [
     ("एक ग्राहक को अपने पते पर कल सुबह दस बजे एक केक डिलीवरी करवाना है।", "A customer wants a cake delivered to their address tomorrow at 10 am.",
      {"hi": "एक ग्राहक को अपने पते पर एक केक डिलीवरी करवाना है।", "en": "A customer wants a cake delivered to their address."}),
+    ("एक ग्राहक को कल शाम को केक चाहिए।", "A customer wants a cake for tomorrow evening.", {"hi": "एक ग्राहक को केक चाहिए।", "en": "A customer wants a cake."}),
+    ("एक ग्राहक को हेयरकट करवाना है। कल शाम, घर पर।", "A customer wants a haircut. Tomorrow evening, at home.",
+     {"hi": "एक ग्राहक को हेयरकट करवाना है।", "en": "A customer wants a haircut."}),
     ("मेरा AC ख़राब है।", "My AC is broken.", {"hi": "AC रिपेयर का काम है।", "en": "It's about AC repair."})])
 def test_the_request_keeps_its_details_without_the_time(hi, en, want):
     assert calls._need({**TASK, "need_hi": hi, "need_en": en}) == want
+
+
+def test_each_trade_has_its_own_three_shops():
+    trades = brain.SHOP_DATA["trades"]
+    names = [name for shops in trades.values() for _, name, _ in shops]
+    assert all(len(shops) == 3 for shops in trades.values()) and len(set(names)) == len(names)
+    assert {*trades, "other"} == set(brain.TRADES)
+    cake, tap = ({s["name_en"] for s in calls.shops_for({"trade": trade})} for trade in ("bakery", "plumbing"))
+    assert "Maida Mahal" in cake and not cake & tap
+    assert {s["name_en"] for s in calls.shops_for({"trade": "other"})} == {s["name_en"] for s in SHOPS}
+    for shop in calls.shops_for({"trade": "bakery"}):
+        assert shop["floor_x"] < shop["opening_x"] and len(shop["times"]) == 3
 
 
 def test_failure_is_reported_not_hidden(monkeypatch):

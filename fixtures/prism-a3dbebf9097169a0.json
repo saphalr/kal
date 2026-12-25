@@ -1,0 +1,66 @@
+{
+ "request": {
+  "model": "sarvam-prism",
+  "state": {
+   "request": "केक चाहिए कल शाम, 900 तक"
+  },
+  "questions": {
+   "trade": {
+    "type": "choice",
+    "instructions": "Which kind of shop does what this customer wants?",
+    "criteria": {
+     "bakery": "Cakes and sweets",
+     "meals": "Cooked food, pizza, a cook, catering",
+     "flowers_gifts": "Flowers and gifts",
+     "salon_beauty": "Haircut, make-up, mehndi, massage",
+     "plumbing": "Taps, pipes, water tanks",
+     "electrical": "Wiring, fans, lights",
+     "appliance_repair": "AC, fridge, washing machine, RO, phone or laptop repair",
+     "cleaning": "Cleaning rooms or sofas, pest control",
+     "home_improvement": "Carpenter, painter, locks, moving house",
+     "clothes": "Tailoring, laundry, ironing",
+     "tuition": "Any teacher or tutor",
+     "vehicle": "Car or bike repair and washing",
+     "pets": "Pet care",
+     "photos_events": "Photos, music, parties",
+     "paperwork": "Forms, agreements, passport, taxes",
+     "health": "Doctor or dentist",
+     "other": "None of the others"
+    }
+   }
+  }
+ },
+ "response": {
+  "model": "sarvam-prism",
+  "answers": {
+   "trade": {
+    "type": "choice",
+    "choice": "bakery",
+    "confidence": 0.9070742130279541,
+    "probabilities": {
+     "bakery": 0.9125404357910156,
+     "meals": 0.03709326311945915,
+     "flowers_gifts": 0.015104234218597412,
+     "salon_beauty": 0.0025997997727245092,
+     "plumbing": 0.001922963303513825,
+     "electrical": 0.002168703591451049,
+     "appliance_repair": 0.0026442587841302156,
+     "cleaning": 0.002275037346407771,
+     "home_improvement": 0.0023529385216534138,
+     "clothes": 0.0023976806551218033,
+     "tuition": 0.002352489624172449,
+     "vehicle": 0.0021370609756559134,
+     "pets": 0.001899096299894154,
+     "photos_events": 0.0032112430781126022,
+     "paperwork": 0.0022203531116247177,
+     "health": 0.001937165972776711,
+     "other": 0.005143212620168924
+    }
+   }
+  },
+  "usage": {
+   "input_tokens": 303,
+   "output_tokens": 0
+  }
+ }
+}

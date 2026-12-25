@@ -1,0 +1,66 @@
+{
+ "request": {
+  "model": "sarvam-prism",
+  "state": {
+   "request": "नल टपक रहा है"
+  },
+  "questions": {
+   "trade": {
+    "type": "choice",
+    "instructions": "Which kind of shop does what this customer wants?",
+    "criteria": {
+     "bakery": "Cakes and sweets",
+     "meals": "Cooked food, pizza, a cook, catering",
+     "flowers_gifts": "Flowers and gifts",
+     "salon_beauty": "Haircut, make-up, mehndi, massage",
+     "plumbing": "Taps, pipes, water tanks",
+     "electrical": "Wiring, fans, lights",
+     "appliance_repair": "AC, fridge, washing machine, RO, phone or laptop repair",
+     "cleaning": "Cleaning rooms or sofas, pest control",
+     "home_improvement": "Carpenter, painter, locks, moving house",
+     "clothes": "Tailoring, laundry, ironing",
+     "tuition": "Any teacher or tutor",
+     "vehicle": "Car or bike repair and washing",
+     "pets": "Pet care",
+     "photos_events": "Photos, music, parties",
+     "paperwork": "Forms, agreements, passport, taxes",
+     "health": "Doctor or dentist",
+     "other": "None of the others"
+    }
+   }
+  }
+ },
+ "response": {
+  "model": "sarvam-prism",
+  "answers": {
+   "trade": {
+    "type": "choice",
+    "choice": "plumbing",
+    "confidence": 0.8569589555263519,
+    "probabilities": {
+     "bakery": 0.0027507650665938854,
+     "meals": 0.0030455163214355707,
+     "flowers_gifts": 0.002764693461358547,
+     "salon_beauty": 0.0031023158226162195,
+     "plumbing": 0.8653731346130371,
+     "electrical": 0.007978633046150208,
+     "appliance_repair": 0.05304405465722084,
+     "cleaning": 0.0040868245996534824,
+     "home_improvement": 0.030138397589325905,
+     "clothes": 0.003163672285154462,
+     "tuition": 0.0029488669242709875,
+     "vehicle": 0.004644956439733505,
+     "pets": 0.0026998664252460003,
+     "photos_events": 0.0028253369964659214,
+     "paperwork": 0.003063273150473833,
+     "health": 0.003597431816160679,
+     "other": 0.004772153217345476
+    }
+   }
+  },
+  "usage": {
+   "input_tokens": 298,
+   "output_tokens": 0
+  }
+ }
+}

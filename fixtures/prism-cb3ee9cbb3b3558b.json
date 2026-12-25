@@ -1,0 +1,66 @@
+{
+ "request": {
+  "model": "sarvam-prism",
+  "state": {
+   "request": "I keep putting off going to the gym"
+  },
+  "questions": {
+   "trade": {
+    "type": "choice",
+    "instructions": "Which kind of shop does what this customer wants?",
+    "criteria": {
+     "bakery": "Cakes and sweets",
+     "meals": "Cooked food, pizza, a cook, catering",
+     "flowers_gifts": "Flowers and gifts",
+     "salon_beauty": "Haircut, make-up, mehndi, massage",
+     "plumbing": "Taps, pipes, water tanks",
+     "electrical": "Wiring, fans, lights",
+     "appliance_repair": "AC, fridge, washing machine, RO, phone or laptop repair",
+     "cleaning": "Cleaning rooms or sofas, pest control",
+     "home_improvement": "Carpenter, painter, locks, moving house",
+     "clothes": "Tailoring, laundry, ironing",
+     "tuition": "Any teacher or tutor",
+     "vehicle": "Car or bike repair and washing",
+     "pets": "Pet care",
+     "photos_events": "Photos, music, parties",
+     "paperwork": "Forms, agreements, passport, taxes",
+     "health": "Doctor or dentist",
+     "other": "None of the others"
+    }
+   }
+  }
+ },
+ "response": {
+  "model": "sarvam-prism",
+  "answers": {
+   "trade": {
+    "type": "choice",
+    "choice": "other",
+    "confidence": 0.5515535734593868,
+    "probabilities": {
+     "bakery": 0.004354247823357582,
+     "meals": 0.01652277074754238,
+     "flowers_gifts": 0.061707913875579834,
+     "salon_beauty": 0.026294758543372154,
+     "plumbing": 0.0046537816524505615,
+     "electrical": 0.005167011637240648,
+     "appliance_repair": 0.007012320216745138,
+     "cleaning": 0.004645339213311672,
+     "home_improvement": 0.008144494146108627,
+     "clothes": 0.012777944095432758,
+     "tuition": 0.01246519386768341,
+     "vehicle": 0.006160463206470013,
+     "pets": 0.0034431798849254847,
+     "photos_events": 0.012288615107536316,
+     "paperwork": 0.008137413300573826,
+     "health": 0.22829177975654602,
+     "other": 0.5779327750205994
+    }
+   }
+  },
+  "usage": {
+   "input_tokens": 301,
+   "output_tokens": 0
+  }
+ }
+}

@@ -70,7 +70,7 @@ What keeps it honest:
 |---|---|
 | Saaras v4 | Turns the voice note, the excuse and the human shopkeeper's speech into text |
 | Sarvam 105B | Reads the task, understands quotes, writes Kal's lines, plays the simulated shops, writes the reminders |
-| Sarvam Prism | Decides accept / haggle / next / ask, picks the shop, scores the excuse, checks that the shop really said yes |
+| Sarvam Prism | Decides accept / haggle / next / ask, picks the shop, tells which kind of shop a job needs, scores the excuse, checks that the shop really said yes |
 | Bulbul v4 Flash | Voices Kal, the judge and the simulated shops, only when someone listens |
 | Voice Agents | Real phone calls: adapter written, switched off, not yet used |
 
@@ -81,15 +81,15 @@ What keeps it honest:
 | Jobs run | 20 of 20 |
 | Jobs where some shop could meet the budget and time | 19 |
 | Booked | 16 (16 of the 19 possible ones) |
-| Average saving against that shop's opening total | 20% |
+| Average saving against that shop's opening total | 17% |
 | Bookings where the total the shop confirmed was over budget | 0 |
 | Bookings at a wrong time | 0 |
-| Bookings where the simulated shop agreed to less than its script allows (waived its visit charge) | 3 |
+| Bookings where the simulated shop agreed to less than its script allows (waived its visit charge) | 1 |
 | Bookings where Kal's total was higher than the shop's | 0 |
-| Decisions where a rule overrode Prism | 13 of 128 (10%) |
-| Questions put to the customer (nobody answered in this test) | 12 |
+| Decisions where a rule overrode Prism | 15 of 128 (12%) |
+| Questions put to the customer (nobody answered in this test) | 14 |
 | Calls that failed on an API error | 0 |
-| Estimated cost per job, text only | ₹0.28 |
+| Estimated cost per job, text only (from the run before, because audio for another task was on the meter during this one) | ₹0.28 |
 
 Twenty different simulated jobs, ten repairs and ten others such as a haircut, a cake and a tutor, text only, run live on 25 December 2026 with `python scripts/evaluate.py`. Every job is in
 [`docs/evaluation.json`](docs/evaluation.json). How to read it:
@@ -98,13 +98,15 @@ Twenty different simulated jobs, ten repairs and ten others such as a haircut, a
 - It is a small test against simulated shops. The savings depend on how willing I made them to bargain, so they say nothing about real shops.
 - Kal is cautious. It left 3 of the 19 possible jobs unbooked. When it is unsure it asks the customer, and nobody was there to answer.
 - Two older runs each booked one job at a wrong time, because the model gave no usable date. That was fixed before this run.
-  All six runs are listed in [`STATUS.md`](STATUS.md).
+  All seven runs are listed in [`STATUS.md`](STATUS.md).
 
 ## Limits
 
 - The Hindi has not been reviewed by a native speaker yet. The judge's jokes are hit and miss.
 - Kal's jokes come from a language model. Some land, some are odd.
 - Kal does not take a delivery address yet. The pretend shops do not need one, a real one would.
+- The shops are pretend. Each of 16 kinds of job has its own three names, but the same three characters (cheap and rushed, expensive and
+  polite, hidden charge) play them all.
 - Simulated shops are more cooperative than real ones, so expect real savings to differ.
 - Speech was tested with synthetic voices, not with real people, noisy rooms or real phones.
 - Reminders on the page need it open in some tab. A phone that locks its screen may pause them.

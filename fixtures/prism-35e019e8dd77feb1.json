@@ -1,0 +1,66 @@
+{
+ "request": {
+  "model": "sarvam-prism",
+  "state": {
+   "request": "Get flowers delivered tomorrow at 6 pm, 500"
+  },
+  "questions": {
+   "trade": {
+    "type": "choice",
+    "instructions": "Which kind of shop does what this customer wants?",
+    "criteria": {
+     "bakery": "Cakes and sweets",
+     "meals": "Cooked food, pizza, a cook, catering",
+     "flowers_gifts": "Flowers and gifts",
+     "salon_beauty": "Haircut, make-up, mehndi, massage",
+     "plumbing": "Taps, pipes, water tanks",
+     "electrical": "Wiring, fans, lights",
+     "appliance_repair": "AC, fridge, washing machine, RO, phone or laptop repair",
+     "cleaning": "Cleaning rooms or sofas, pest control",
+     "home_improvement": "Carpenter, painter, locks, moving house",
+     "clothes": "Tailoring, laundry, ironing",
+     "tuition": "Any teacher or tutor",
+     "vehicle": "Car or bike repair and washing",
+     "pets": "Pet care",
+     "photos_events": "Photos, music, parties",
+     "paperwork": "Forms, agreements, passport, taxes",
+     "health": "Doctor or dentist",
+     "other": "None of the others"
+    }
+   }
+  }
+ },
+ "response": {
+  "model": "sarvam-prism",
+  "answers": {
+   "trade": {
+    "type": "choice",
+    "choice": "flowers_gifts",
+    "confidence": 0.9586900733411312,
+    "probabilities": {
+     "bakery": 0.0026603115256875753,
+     "meals": 0.002712926594540477,
+     "flowers_gifts": 0.961120069026947,
+     "salon_beauty": 0.0024225555825978518,
+     "plumbing": 0.002259328030049801,
+     "electrical": 0.0022752941586077213,
+     "appliance_repair": 0.0024078143760561943,
+     "cleaning": 0.0022913033608347178,
+     "home_improvement": 0.002094101160764694,
+     "clothes": 0.0024656476452946663,
+     "tuition": 0.002336691366508603,
+     "vehicle": 0.0023047681897878647,
+     "pets": 0.0019371998496353626,
+     "photos_events": 0.0025551586877554655,
+     "paperwork": 0.002338652964681387,
+     "health": 0.0022958004847168922,
+     "other": 0.003522270591929555
+    }
+   }
+  },
+  "usage": {
+   "input_tokens": 306,
+   "output_tokens": 0
+  }
+ }
+}
