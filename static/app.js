@@ -24,7 +24,7 @@ function paintCalendar() {
 }
 
 /* ---------- screens and messages ---------- */
-const SCREENS = ["home", "court", "card", "calls", "done", "shop"];
+const SCREENS = ["home", "court", "card", "calls", "done", "shop", "remind"];
 function show(name) {
   for (const s of SCREENS) if ($(s)) $(s).hidden = s !== name;
   document.body.dataset.screen = name;
@@ -42,6 +42,7 @@ const ERRORS = {
   mic: ["माइक नहीं मिला। नीचे लिख दीजिए।", "No microphone access. You can type instead."],
   busy: ["सारी लाइनें व्यस्त हैं। एक मिनट में फिर आइए।", "All lines are busy. Try again in a minute."],
   "not your turn": ["अभी कल बोल रहा है। एक पल रुकिए।", "Kal is still talking. One moment."],
+  far: ["मैं अगले 24 घंटे तक का ही याद रख पाता हूँ।", "I can only remember reminders for the next 24 hours."],
   other: ["कुछ गड़बड़ हो गई। फिर से कोशिश कीजिए।", "Something went wrong. Please try again."],
 };
 function notice(kind) {
@@ -61,8 +62,14 @@ const post = (path, data) => api(path, { method: "POST", headers: { "Content-Typ
 const player = new Audio();
 let playing = 0;
 const audioUrl = (line) => (run?.recorded ? `/static/recorded/${line}.mp3` : `/api/audio/${line}`);
-function playUrl(url) {
-  return new Promise((done) => {
+let endClip = () => {}, speaking = false; // player.paused stays false after a clip fails to load
+function playUrl(url, isKal) {
+  endClip(); // a clip that is replaced gets no "pause" event, so end it here
+  return new Promise((finished) => {
+    const hush = isKal ? parrotSays(url) : () => {};
+    let over = false;
+    speaking = true;
+    const done = (endClip = () => { if (!over) { over = true; speaking = false; hush(); finished(); } });
     player.onended = player.onerror = player.onpause = () => done();
     player.src = url;
     player.play().catch(done);
@@ -72,6 +79,49 @@ function playUrl(url) {
 document.addEventListener("click", () => { player.src = "/static/silence.mp3"; player.play().catch(() => {}); }, { once: true, capture: true });
 function stopSound() { playing++; player.pause(); }
 
+/* ---------- the parrot: one bird, on the calendar or visiting the corner ---------- */
+const bird = $("bird");
+const mood = (name) => (bird.dataset.mood = name || "");
+/** How loud the clip is, 50 times a second, 0 to 1. Read from a copy, so the sound itself never depends on the bird. */
+async function loudness(url) {
+  const data = await (await fetch(url)).arrayBuffer();
+  const sound = (await new OfflineAudioContext(1, 1, 24000).decodeAudioData(data)).getChannelData(0);
+  const steps = Array.from({ length: Math.ceil(sound.length / 480) }, (_, i) => Math.sqrt(sound.subarray(i * 480, i * 480 + 480).reduce((sum, x) => sum + x * x, 0) / 480));
+  const loud = steps.toSorted((a, b) => a - b)[Math.floor(steps.length * 0.92)] || 1;
+  return steps.map((x) => Math.min(1, x / loud));
+}
+/** Move the beak with the clip in `player`. Returns the function that ends it. */
+function parrotSays(url) {
+  let steps = null, open = 0, frame;
+  loudness(url).then((s) => (steps = s), () => (steps = [])); // no loudness: just flap
+  if ($("visit").hidden && $("perch").getBoundingClientRect().top < 0) visit(true); // his perch is scrolled away
+  mood("talk");
+  const draw = () => {
+    const t = player.currentTime;
+    const target = !steps || !t || player.paused ? 0 : steps.length ? steps[Math.floor(t * 50)] || 0 : Math.abs(Math.sin(t * 14));
+    open += (target - open) * 0.45;
+    bird.style.setProperty("--open", open.toFixed(3));
+    frame = requestAnimationFrame(draw);
+  };
+  draw();
+  return () => {
+    cancelAnimationFrame(frame);
+    bird.style.setProperty("--open", 0);
+    mood();
+    if ($("visit").classList.contains("quiet")) leave();
+  };
+}
+function visit(quiet) {
+  $("visit").classList.toggle("quiet", quiet);
+  $("visit-bubble").hidden = quiet;
+  $("visit").prepend(bird);
+  $("visit").hidden = false;
+}
+function leave() {
+  $("visit").hidden = true;
+  $("perch").append(bird);
+}
+
 /* ---------- microphone ---------- */
 const LABELS = {};
 let recorder = null;
@@ -79,7 +129,7 @@ function setupMic(button, onAudio) {
   const label = document.querySelector(`[data-mic-label="${button.dataset.mic}"]`);
   LABELS[button.dataset.mic] = [...label.childNodes];
   button.setAttribute("aria-label", label.textContent);
-  const reset = () => { label.replaceChildren(...LABELS[button.dataset.mic]); button.classList.remove("on"); button.disabled = false; };
+  const reset = () => { label.replaceChildren(...LABELS[button.dataset.mic]); button.classList.remove("on"); button.disabled = false; if (bird.dataset.mood !== "talk") mood(); };
   button.onclick = async () => {
     if (recorder) return recorder.stop();
     stopSound();
@@ -99,12 +149,14 @@ function setupMic(button, onAudio) {
       recorder = null;
       button.classList.remove("on");
       button.disabled = true;
+      mood("think");
       label.replaceChildren(...two("समझ रहा हूँ…", "Working it out"));
       let locked;
       try { locked = await onAudio(blob); } finally { reset(); }
       if (locked) button.disabled = true;
     };
     button.classList.add("on");
+    mood("listen");
     tick();
     recorder.start();
   };
@@ -120,6 +172,10 @@ async function understand({ audio, text, reply }) {
   try {
     current = await api("/api/understand", { method: "POST", body: form });
   } catch (e) { return notice(e.message); }
+  if (!reply && /याद\s*(दिल|कर)|yaa?d\s*(dil|kar)|\bremind/i.test(current.said)) {
+    openReminders();
+    return remindMe({ text: current.said });
+  }
   if (reply || !current.task.job) showCard();
   else showCourt();
 }
@@ -157,7 +213,7 @@ async function plead({ audio, text }) {
   $("status").textContent = `${v.line.hi} ${v.line.en}`;
   $("after-court").focus({ preventScroll: true });
   run = null;
-  playUrl(audioUrl(v.line_id));
+  playUrl(audioUrl(v.line_id), !joke); // the judge has his own voice
 }
 
 function showCard() {
@@ -287,10 +343,10 @@ async function listenTo(call) {
   for (let i = 0; mine === playing; i++) {
     while (!call.said[i] && !call.over && mine === playing) await wait(300);
     if (!call.said[i] || mine !== playing) break;
-    const { node, line } = call.said[i];
+    const { node, line, who } = call.said[i];
     node.classList.add("speaking");
     call.lines.scrollTop = node.offsetTop - call.lines.offsetTop - 40;
-    await playUrl(audioUrl(line));
+    await playUrl(audioUrl(line), who === "kal");
     node.classList.remove("speaking");
   }
   call.playing = false;
@@ -328,7 +384,7 @@ function render(e) {
   if (e.type === "line") {
     if (call.root.classList.contains("ringing")) setState(call, "talking");
     const node = el("div", { className: `line ${e.who}` }, el("b", {}, e.who === "kal" ? "कल" : call.shop), e.text, el("small", { lang: "en" }, e.en || ""));
-    call.said.push({ node, line: e.line });
+    call.said.push({ node, line: e.line, who: e.who });
     call.lines.append(node);
     if (!call.playing) call.lines.scrollTop = call.lines.scrollHeight;
     return;
@@ -385,7 +441,7 @@ function finish(e) {
   stopSound();
   run.over = true;
   const again = el("button", { className: "plain", type: "button", onclick: () => { stopSound(); run = null; show("home"); } }, ...two("नया काम", "Another chore"));
-  const listen = el("button", { className: "plain", type: "button", onclick: () => { stopSound(); playUrl(audioUrl(e.summary.line)); } }, ...two("सुनिए", "Hear the summary"));
+  const listen = el("button", { className: "plain", type: "button", onclick: () => { stopSound(); playUrl(audioUrl(e.summary.line), true); } }, ...two("सुनिए", "Hear the summary"));
   const look = el("button", { className: "plain", type: "button", onclick: () => { document.body.dataset.screen = "calls"; $("done").hidden = true; $("calls").hidden = false; } }, ...two("बातचीत देखिए", "Read the calls"));
   show("done");
   if (!e.booked) {
@@ -415,7 +471,7 @@ function finish(e) {
     $("done-actions").prepend(el("button", { className: "ink", type: "button", onclick: () => share(file) }, ...two("शेयर करो", "Share this card")));
   });
   $("status").textContent = `${e.summary.hi} ${e.summary.en}`;
-  playUrl(audioUrl(e.summary.line));
+  playUrl(audioUrl(e.summary.line), true);
 }
 function tally(e) {
   const [hi, en] = took(e.seconds);
@@ -483,7 +539,7 @@ async function hear(me, e) {
   if (e.who !== "kal") return;
   shopTitle("कल बोल रहा है", "Kal is talking");
   run = null;
-  await playUrl(audioUrl(e.line));
+  await playUrl(audioUrl(e.line), true);
 }
 function yourTurn(yes) {
   for (const id of ["talk-mic", "talk-text", "talk-send"]) $(id).disabled = !yes;
@@ -538,6 +594,101 @@ async function reveal(me, fresh) {
   game = null;
 }
 
+/* ---------- reminders: the list and the clock live in this browser ---------- */
+const MINUTE = 60e3;
+let reminders = [];
+try { reminders = JSON.parse(localStorage.reminders || "[]").filter((r) => r.until > Date.now()); } catch { /* storage is blocked: they last until the page closes */ }
+let due = null; // the reminder Kal is standing there with
+function keepReminders() {
+  try { localStorage.reminders = JSON.stringify(reminders); } catch { /* same */ }
+  const clock = (t) => new Date(t).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
+  $("reminders").replaceChildren(...reminders.map((r) => el("li", {},
+    el("span", {}, ...two(`${r.label.hi}: ${r.when.hi}`, `${r.label.en}, ${r.when.en}. Next at ${clock(r.next)}`)),
+    el("button", { className: "plain", type: "button", onclick: () => comeWith(r) }, ...two("अभी सुनाओ", "Hear it now")),
+    el("button", { className: "plain", type: "button", onclick: () => forget(r) }, ...two("हटाओ", "Remove")))));
+}
+function forget(r) {
+  reminders = reminders.filter((x) => x !== r);
+  if (due === r) goBack();
+  keepReminders();
+}
+function openReminders() {
+  stopSound();
+  run = game = null;
+  show("remind");
+  $("when").hidden = true;
+  keepReminders();
+}
+async function remindMe({ audio, text }) {
+  const form = new FormData();
+  if (audio) form.append("audio", audio, "reminder");
+  else form.append("text", text);
+  mood("think");
+  let r;
+  try { r = await api("/api/remind", { method: "POST", body: form }); } catch (e) { return notice(e.message); } finally { mood(); }
+  $("notice").hidden = true;
+  $("when").hidden = Boolean(r.when);
+  $("remind-text").value = r.when ? "" : r.said;
+  if (!r.when) {
+    $("when-chips").replaceChildren(...IDEAS.when.map(([hi, en]) => chip(hi, en, `${r.said}, ${hi}`)));
+    return $("when-chips").firstChild.focus();
+  }
+  const now = Date.now();
+  reminders.push({ label: r.label, when: r.when, lines: r.lines, every: r.every, next: now + r.first_in * 1000, until: now + r.until_in * 1000, turn: 0 });
+  keepReminders();
+  $("status").textContent = `${r.okay.hi} ${r.okay.en}`;
+  if (window.Notification?.permission === "default") Notification.requestPermission();
+  run = null;
+  playUrl(audioUrl(r.okay.line), true);
+}
+/** Kal turns up with a reminder. Until it is answered he comes again, and complains a little. */
+function comeWith(r, ignored) {
+  stopSound();
+  due = r;
+  const line = r.lines[ignored ? 2 : r.turn++ % 2];
+  $("visit-line").replaceChildren(...two(line.hi, line.en));
+  $("status").textContent = `${line.hi} ${line.en}`;
+  visit(false);
+  if (document.hidden && window.Notification?.permission === "granted") {
+    try { new Notification(line.hi, { body: line.en, icon: "/static/icon.svg", tag: "kal" }).onclick = () => window.focus(); } catch { /* Android has no page notifications */ }
+  }
+  playUrl(`/api/audio/${line.line}`, true);
+}
+function goBack() {
+  due = null;
+  stopSound();
+  leave();
+}
+function checkReminders() {
+  const now = Date.now();
+  const r = reminders.find((x) => x.next <= now && x.next <= x.until);
+  if (!r || recorder || game || bell || (due && due !== r) || speaking) return;
+  const ignored = due === r || r.late;
+  if (r.every) while (r.next <= now) r.next += r.every * MINUTE; // counted from the plan, so it doesn't drift past the end
+  else r.next = now + 10 * MINUTE; // a one-off comes back too, until somebody taps "done"
+  r.late = false;
+  r.fired = true;
+  comeWith(r, ignored);
+  keepReminders();
+}
+$("visit-done").onclick = () => {
+  const r = due;
+  goBack();
+  if (r.fired && (!r.every || r.next > r.until)) forget(r);
+};
+$("visit-later").onclick = () => {
+  due.next = Date.now() + 10 * MINUTE;
+  due.until = Math.max(due.until, due.next);
+  due.late = true;
+  goBack();
+  keepReminders();
+};
+const IDEAS = {
+  when: [["हर घंटे", "every hour"], ["30 मिनट बाद", "in 30 minutes"], ["शाम 6 बजे", "at 6 pm"]],
+  what: [["हर घंटे पानी पीना है", "Water, every hour"], ["10 मिनट बाद गैस बंद करनी है", "Gas off, in 10 minutes"], ["रात 9 बजे माँ को फ़ोन", "Call Mum at 9 pm"]],
+};
+const chip = (hi, en, text) => el("button", { className: "plain", type: "button", onclick: (e) => busy(e.currentTarget, () => remindMe({ text })) }, ...two(hi, en));
+
 /* ---------- share card: the real numbers of this run, drawn as a picture ---------- */
 async function poster(e) {
   await document.fonts.ready;
@@ -582,6 +733,12 @@ setupMic(document.querySelector('[data-mic="plea"]'), (audio) => plead({ audio }
 $("skip-court").onclick = $("after-court").onclick = () => { stopSound(); showCard(); };
 setupMic($("talk-mic"), (audio) => answerKal({ audio }));
 $("talk-form").onsubmit = (e) => { e.preventDefault(); answerKal({ text: $("talk-text").value }); };
+setupMic(document.querySelector('[data-mic="remind"]'), (audio) => remindMe({ audio }));
+$("remind-form").onsubmit = (e) => { e.preventDefault(); busy(e.submitter, () => remindMe({ text: $("remind-text").value })); };
+$("ideas").append(...IDEAS.what.map(([hi, en]) => chip(hi, en, hi)));
+$("open-remind").onclick = openReminders;
+$("leave-remind").onclick = () => { stopSound(); show("home"); };
+setInterval(checkReminders, 1000);
 $("be-shop").onclick = openShop;
 $("ready").onclick = ring;
 $("pick-up").onclick = (e) => busy(e.currentTarget, pickUp);

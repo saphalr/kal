@@ -1,7 +1,7 @@
 """Hindi numbers, clock times and dates. Every price and time shown or spoken comes from here, not the model."""
 import re
 import unicodedata
-from datetime import datetime
+from datetime import datetime, timedelta
 
 _WORDS = """शून्य/ज़ीरो/zero एक/ek/one दो/do/two तीन/teen/three चार/char/chaar/four पाँच/paanch/panch/five
 छह/छः/छ/छे/chhe/chhah/six सात/saat/seven आठ/aath/eight नौ/nau/nine दस/das/ten ग्यारह/gyarah/eleven
@@ -162,6 +162,76 @@ def said_hours(text):
     parts = {(8, 12): r"सुबह|subah", (12, 16): r"दोपहर|dopahar|dopahr", (16, 20): r"शाम|shaam|sham\b"}
     found = [hours for hours, words in parts.items() if re.search(words, text.lower())]
     return found[0] if len(found) == 1 else (8, 20)
+
+
+_HOUR = re.compile(r"घंट|घण्ट|gh[ae]?nt|hour|hrs?$")
+_MINUTE = re.compile(r"मिनट|मिनिट|min(ute|at|it)?s?$")
+_CLOCK = re.compile(r"बजे|बजकर|ba?je|[ap]m$")
+_FRACTIONS = {"आधे": 0.5, "आधा": 0.5, "aadhe": 0.5, "adhe": 0.5, "half": 0.5, "पौन": 0.75, "पौने": 0.75, "सवा": 1.25}
+_PARTS = {"सुबह": "am", "subah": "am", "am": "am", "दोपहर": "noon", "dopahar": "noon", "dopehar": "noon", "शाम": "pm", "shaam": "pm",
+          "sham": "pm", "pm": "pm", "रात": "night", "raat": "night"}
+_USUAL = {"am": 8, "noon": 13, "pm": 18, "night": 21}  # "शाम को", with no clock time
+
+
+def _amount(words):
+    if words and words[-1] in _FRACTIONS:
+        return _FRACTIONS[words[-1]]
+    found = numbers(" ".join(words))
+    return found[-1] if found else None
+
+
+def _next_time(hour, part, day, now):
+    """The next moment a clock shows this hour. day is 0, 1, 2 or None if no day was named."""
+    half = hour % 12
+    late = {"am": False, "pm": True, "noon": half < 6, "night": half >= 5}.get(part)
+    hours = [hour % 24] if hour > 12 else [half, half + 12] if late is None else [half + 12 * late]
+    midnight = datetime(now.year, now.month, now.day)
+    times = [midnight + timedelta(days=d + (part == "night" and h < 5 and day is not None), hours=h)
+             for d in ([0, 1] if day is None else [day]) for h in hours]
+    return min((t for t in times if t > now), default=None)
+
+
+def reminder_time(text, now):
+    """(first, every, until, hi, en) for "हर घंटे", "10 मिनट बाद" or "शाम 5 बजे". None if no time was said.
+    every is in minutes, or None for a one-off. until is None if no end was named."""
+    words = re.findall(r"[\w\u0900-\u0963:.]+", re.sub(r"(\d)([^\W\d_])", r"\1 \2", text.lower()))
+    words = [w.strip(".") for w in words if w.strip(".")]
+    every = after = first = until = None
+    day = said_day(text)
+    for i, word in enumerate(words):
+        unit = 60 if _HOUR.match(word) else 1 if _MINUTE.match(word) else None
+        if unit:
+            before = words[max(0, i - 4):i]
+            repeat = next((n for n, w in enumerate(before) if w in ("हर", "प्रति", "har", "every")), None)
+            follows = re.match(r"(के |ke )?(बाद|में|baad|bad|me|mein|later)\b", " ".join(words[i + 1:i + 3]))
+            if repeat is not None:
+                every = round((_amount(before[repeat + 1:]) or 1) * unit)
+            elif follows or {"in", "after"} & set(before[-3:]):
+                amount = _amount(before[-3:]) or (1 if unit == 60 else None)
+                after = amount and round(amount * unit)
+        elif _CLOCK.match(word):
+            hour = _amount(words[max(0, i - 2):i])
+            part = _PARTS.get(word) or next((_PARTS[w] for w in reversed(words[max(0, i - 4):i]) if w in _PARTS), None)
+            when = _next_time(hour, part, day, now) if hour and hour <= 24 else None
+            if words[i + 1:i + 2] in (["तक"], ["tak"]):
+                until = when
+            else:
+                first = first or when
+    if every:
+        first = first or now + timedelta(minutes=every)
+        n = every // 60 if every % 60 == 0 else every
+        unit_hi, unit_en = ("घंटे", "hour") if every % 60 == 0 else ("मिनट", "minute")
+        return first, every, until, f"हर {unit_hi}" if n == 1 else f"हर {n} {unit_hi}", f"every {unit_en}" if n == 1 else f"every {n} {unit_en}s"
+    if after:
+        first = now + timedelta(minutes=after)
+        hours = after % 60 == 0
+        n = after // 60 if hours else after
+        return first, None, None, f"{n} {'घंटे' if hours else 'मिनट'} बाद", f"in {n} {'hour' if hours else 'minute'}{'s' if n > 1 else ''}"
+    if not first and not any(_CLOCK.match(w) for w in words):
+        part = next((_PARTS[w] for w in words if w in _PARTS), None)
+        first = part and _next_time(_USUAL[part], None, day, now)
+    first = first or until
+    return first and (first, None, None, slot_hi(first, now), slot_en(first, now))
 
 
 def parse_iso(text):

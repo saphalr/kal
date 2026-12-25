@@ -17,6 +17,9 @@ Built for the Sarvam Year-End Hackathon 2026, track: Stop Procrastinating.
 - **उदाहरण देखिए** replays one saved real run, free of charge.
 - **यही लाइव चलाओ** or the microphone starts a live run.
 - **अब दुकानदार आप बनिए**: Kal rings *you*. It has a secret budget, you have a repair shop. Haggle in Hindi and see who wins.
+- **कुछ याद दिलाऊँ?** Tell the parrot what and when ("हर घंटे पानी पीने की याद दिलाना"). He turns up at that time and says it out loud.
+
+<img src="docs/screens/reminder-390.png" width="260" alt="The parrot standing on a speech bubble, reminding someone to drink water, with Done and Snooze buttons">
 
 ## Run it yourself
 
@@ -44,6 +47,10 @@ Open <http://localhost:8000>. Tests need no key and no network: `pytest`. One jo
    Prism picks a move: accept, haggle, next shop, or ask me. Then plain code in [`app/decide.py`](app/decide.py) has the last word.
 5. **Call back.** Kal reads out the total and the time. It books only if Prism is at least 80% sure the shop said a clear yes, and the shop named no new amount.
 
+**The parrot** is Kal's face. His beak follows the loudness of the real audio clip, on every line Kal speaks. For reminders, plain code reads the
+time, 105B writes three lines, and Bulbul speaks them. If you ignore him he comes back and complains. Reminders about medicine or doctors use
+fixed, plain wording, because the model invented health claims in testing.
+
 What keeps it honest:
 
 - **Numbers never come from the model.** It writes `₹{target}`, and code fills in the amount. A price counts only if a Hindi number parser finds it in the shop's own words.
@@ -54,7 +61,7 @@ What keeps it honest:
 | Sarvam product | Its job here |
 |---|---|
 | Saaras v4 | Turns the voice note, the excuse and the human shopkeeper's speech into text |
-| Sarvam 105B | Reads the task, understands quotes, writes Kal's lines, plays the simulated shops |
+| Sarvam 105B | Reads the task, understands quotes, writes Kal's lines, plays the simulated shops, writes the reminders |
 | Sarvam Prism | Decides accept / haggle / next / ask, picks the shop, scores the excuse, checks that the shop really said yes |
 | Bulbul v4 Flash | Voices Kal, the judge and the simulated shops, only when someone listens |
 | Voice Agents | Real phone calls: adapter written, switched off, not yet used |
@@ -89,6 +96,7 @@ Twenty different simulated jobs, text only, run live on 24 December 2026 with `p
 - The Hindi has not been reviewed by a native speaker yet. The judge's jokes are hit and miss.
 - Simulated shops are more cooperative than real ones, so expect real savings to differ.
 - Speech was tested with synthetic voices, not with real people, noisy rooms or real phones.
+- Reminders need the page open in some tab, and last up to 24 hours. A phone that locks its screen may pause them.
 - One live run at a time; others wait in a queue. Three live runs per visitor per hour, and a daily spending cap (`SARVAM_DAILY_BUDGET_INR`, default ₹150).
 - Jobs are deleted after 24 hours. Voice recordings are sent to Sarvam for transcription and never saved by this app.
 
