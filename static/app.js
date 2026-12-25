@@ -32,7 +32,7 @@ function speakLanguage(to) {
   for (const node of document.querySelectorAll("[data-hi]")) node.textContent = node.dataset[to];
   $("type-text").placeholder = pick("क्या टल रहा है?", "What have you been putting off?");
   $("remind-text").placeholder = pick("हर घंटे पानी", "Water, every hour");
-  document.title = pick("कल: फ़ोन मैं कर देता हूँ", "Kal rings the shops for you");
+  document.title = pick("कल: जो टल रहा है, उसके लिए", "Kal, for the thing you keep putting off");
 }
 
 /* ---------- screens and messages ---------- */
@@ -207,11 +207,17 @@ async function understand({ audio, text, reply }) {
     current = await api("/api/understand", words({ audio, text }, reply ? { job_id: current.job_id } : {}));
   } catch (e) { return notice(e.message); } finally { mood(); }
   if (!reply && /याद\s*(दिल|कर)|yaa?d\s*(dil|kar)|\bremind/i.test(current.said)) {
-    openReminders();
-    return remindMe({ text: current.said });
+    return nagAboutIt();
   }
-  if (reply || !current.task.job) showCard();
+  if (!current.task.job || (reply && !onlyYou())) showCard();
   else showCourt();
+}
+
+/** Nobody can be paid to write their assignment or call their mom. Those get nagging instead of phone calls. */
+const onlyYou = () => current.task.who === "user";
+function nagAboutIt() {
+  openReminders();
+  return remindMe({ text: current.said });
 }
 
 /* ---------- excuse court ---------- */
@@ -222,6 +228,7 @@ function showCourt() {
   put($("court-title"), "तो बहाना क्या है?", "So what’s your excuse?");
   show("court");
   $("plea-text").value = "";
+  put($("skip-court"), ...(onlyYou() ? ["रहने दो, बस याद दिलाना", "Skip this, just nag me"] : ["रहने दो, सीधे फ़ोन लगाओ", "Skip this, just ring them"]));
   put($("charge"), days ? `${job}, ${days} दिन से टल रहा है।` : `${job}। अब तक क्यों टला?`,
     days ? `${job_en}. ${days} ${days === 1 ? "day" : "days"} late.` : `${job_en}. Why is it still not done?`);
 }
@@ -236,7 +243,7 @@ async function plead(answer) {
   $("dial").hidden = !joke;
   $("plea-said").textContent = v.said;
   put($("court-title"), ...(!joke ? ["कोई बात नहीं", "That’s all right"] : v.genuine < 0.5 ? ["अच्छी कोशिश थी", "Nice try"] : ["चलिए, मान लिया", "Fair enough"]));
-  put($("after-court"), ...(joke ? ["ठीक है, फ़ोन लगाओ", "Fine, ring them"] : ["फ़ोन लगाओ", "Ring them for me"]));
+  put($("after-court"), ...(onlyYou() ? ["ठीक है, याद दिलाना", joke ? "Fine, nag me" : "Remind me gently"] : joke ? ["ठीक है, फ़ोन लगाओ", "Fine, ring them"] : ["फ़ोन लगाओ", "Ring them for me"]));
   put($("verdict-line"), v.line.hi, v.line.en);
   if (joke) $("genuine").textContent = Math.round(v.genuine * 100);
   sit();
@@ -508,7 +515,7 @@ function finish(e) {
 const SHOP_JOBS = [ // in the order of GAME_JOBS in app/calls.py
   ["आपकी केक की दुकान है। यह केक आपको ₹500 का पड़ेगा।", "You bake cakes. This one costs you ₹500 to make."],
   ["आप सोफ़े साफ़ करते हैं। इस काम में आपके अपने ₹500 लगेंगे।", "You clean sofas. This job costs you ₹500 to do."],
-  ["आप AC ठीक करते हैं। इस काम में आपके अपने ₹500 लगेंगे।", "You fix ACs. This job costs you ₹500 to do."],
+  ["आप मेहंदी लगाते हैं। इस काम में आपके अपने ₹500 लगेंगे।", "You do mehndi. This job costs you ₹500 to do."],
 ];
 let game = null, shopJob = -1;
 function part(name) {
@@ -724,9 +731,9 @@ $("visit-later").onclick = () => {
   keepReminders();
 };
 const IDEAS = {
-  chores: [["हेयरकट, कल शाम 6 बजे, 400 तक", "Haircut, tomorrow at 6 pm, under ₹400"], ["एक किलो का चॉकलेट केक, कल शाम, 900 तक", "1 kg chocolate cake, tomorrow evening, ₹900"],
-    ["नल टपक रहा है, कल सुबह, 500 तक", "Leaking tap, tomorrow morning, ₹500"]],
-  when: [["हर घंटे", "Every hour"], ["30 मिनट बाद", "In 30 minutes"], ["शाम 6 बजे", "At 6 pm"]],
+  chores: [["हेयरकट, कल शाम 6 बजे, 400 तक", "Haircut, tomorrow at 6 pm, under ₹400"], ["असाइनमेंट पूरा करना है, हर घंटे", "Finish my assignment, every hour"],
+    ["एक किलो का चॉकलेट केक, कल शाम, 900 तक", "1 kg chocolate cake, tomorrow evening, ₹900"], ["सुबह 7 बजे जिम जाना है", "Go to the gym at 7 am"]],
+  when: [["5 मिनट बाद", "In 5 minutes"], ["हर घंटे", "Every hour"], ["30 मिनट बाद", "In 30 minutes"], ["शाम 6 बजे", "At 6 pm"]],
   what: [["हर घंटे पानी पीना है", "Drink water every hour"], ["10 मिनट बाद गैस बंद करनी है", "Turn off the gas in 10 minutes"], ["रात 9 बजे माँ को फ़ोन", "Call mom at 9 pm"]],
 };
 const chip = (hi, en, go) => put(el("button", { type: "button", onclick: (e) => busy(e.currentTarget, () => go(pick(hi, en))) }), hi, en);
@@ -787,7 +794,8 @@ onType("plea-form", "plea-text", (text) => plead({ text }));
 onType("reply-form", "reply-text", (text) => understand({ text, reply: true }));
 onType("remind-form", "remind-text", (text) => remindMe({ text }));
 $("talk-form").onsubmit = (e) => { e.preventDefault(); answerKal({ text: $("talk-text").value }); };
-$("skip-court").onclick = $("after-court").onclick = () => { stopSound(); showCard(); };
+$("skip-court").onclick = $("after-court").onclick = () => { stopSound(); onlyYou() ? nagAboutIt() : showCard(); };
+$("do-it-myself").onclick = nagAboutIt;
 $("go-home").onclick = () => { stopSound(); bell?.(); recorder?.stop(); run = game = null; rest(""); show("home"); };
 $("be-shop").onclick = openShop;
 $("ready").onclick = ring;

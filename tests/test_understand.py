@@ -50,7 +50,7 @@ REQUESTS = [
     ("कल और परसों में कभी भी इलेक्ट्रीशियन बुला दो, switchboard दो हफ़्ते से जल रहा है, 600 रुपये।", 600, "2026-12-26", "2026-12-27", 14, "इलेक्ट्री|स्विच|switch|बिजली"),
     ("बजट ढाई सौ है, साइकिल का पंक्चर, परसों शाम पाँच बजे के बाद।", 250, "2026-12-27T17:00", "2026-12-27T20:00", None, "पंक्चर|पंचर|साइकिल"),
     ("कल एक आदमी आया था पर चिमनी साफ़ नहीं की, अब कल सुबह किसी और को भेजो, 900 में।", 900, "2026-12-26T08:00", "2026-12-26T12:00", None, "चिमनी"),
-    ("My AC hasn't been cooling for three weeks. Budget 800 rupees, send someone tomorrow morning.", 800, "2026-12-26T08:00", "2026-12-26T12:00", 21, "AC"),
+    ("My AC hasn't been cooling for three weeks. Budget 800 rupees, send someone tomorrow morning.", 800, "2026-12-26T08:00", "2026-12-26T12:00", 21, "AC|एसी"),
     ("Kitchen tap is leaking, can someone come this evening?", None, "2026-12-25T16:00", "2026-12-25T20:00", None, "नल|tap"),
     ("Geyser repair tomorrow after 5 pm, budget 900", 900, "2026-12-26T17:00", "2026-12-26T20:00", None, "गीज़र|गीजर|Geyser|geyser"),
     ("कल सुबह 10 बजे तक प्लंबर भेज दो, 500 में", 500, "2026-12-26T08:00", "2026-12-26T10:00", None, "प्लंबर|प्लम्बर|प्लंबिंग"),
@@ -121,3 +121,12 @@ def test_code_repairs_a_missing_or_wrong_date(monkeypatch, start, end):
     ("दस दिन से अटक रहा है", 10), ("broken for a month", 30), ("डेढ़ महीने से", 45), ("फ्रिज कल रात से बंद है", None), ("come any day", None)])
 def test_spans(text, days):
     assert said_span(text) == days
+
+
+@pytest.mark.parametrize("text,who", [
+    ("Finish my assignment, it's been two weeks", "user"), ("Study for my maths exam", "user"), ("Find me a maths tutor, tomorrow evening, 600", "shop"),
+    ("माँ को फ़ोन करना है", "user"), ("I keep putting off going to the gym", "user"), ("Get my sofa cleaned tomorrow morning", "shop"), ("नल टपक रहा है", "shop")])
+def test_who_has_to_do_it(text, who):
+    task = asyncio.run(extract_task(text, NOW))
+    assert task["who"] == who and task["job"]
+    assert bool(task["missing_question_hi"]) == (who == "shop" and not (task["budget_inr"] and task["window_start"]))

@@ -173,7 +173,7 @@ class Start(BaseModel):
 async def start(job_id: str, body: Start, request: Request):
     """The tap on "कॉल करो": permission to call, and to book within this budget and time."""
     job = job_or_404(job_id)
-    if job.get("started") or not job["task"]["job"]:
+    if job.get("started") or not job["task"]["job"] or job["task"].get("who") == "user":
         raise HTTPException(409, "cannot start")
     limit(request, "run")
     if store.spent() >= sarvam.cap():

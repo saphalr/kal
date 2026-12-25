@@ -110,3 +110,12 @@ def test_requests_are_paced(monkeypatch):
     asyncio.run(many())
     sarvam._sent.clear()
     assert len(slept) == 1 and slept[0] > 60
+
+
+def test_no_calls_for_what_only_the_customer_can_do(client, monkeypatch):
+    async def extract(text, now):
+        return {**TASK, "who": "user", "job": "असाइनमेंट", "job_en": "Assignment"}
+    monkeypatch.setattr(brain, "extract_task", extract)
+    job = client.post("/api/understand", data={"text": "my assignment"}).json()
+    assert job["task"]["who"] == "user"
+    assert client.post(f"/api/jobs/{job['job_id']}/start", json={}).status_code == 409
