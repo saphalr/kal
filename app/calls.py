@@ -12,7 +12,7 @@ from . import brain, decide, sarvam, store
 from .hindi import amounts, numbers, parse_iso, says_hour, says_price, slot_en, slot_hi, window_en, window_hi
 
 log = logging.getLogger("kal")
-SHOPS = json.loads((Path(__file__).parent.parent / "data" / "shops.json").read_text())
+SHOPS = json.loads((Path(__file__).parent.parent / "data" / "shops.json").read_text(encoding="utf-8"))
 KAL_VOICE = "aditya_hi_conversational"
 MAX_LINES = 8
 ASK_SECONDS = 60
