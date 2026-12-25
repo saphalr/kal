@@ -4,9 +4,24 @@ Kal rings you through Sarvam Voice Agents, says the reminder, and argues if you 
 yourself. No real call has been made with this code yet.
 
 **Cost**, from the same Sarvam credits as everything else, before GST ([prices](https://docs.sarvam.ai/voice-agents/pricing), December 2026):
-₹59 for the number every 30 days until you cancel it, and up to ₹3.90 for a call of one minute. Calls nobody answers are free.
+₹59 for a rented number every 30 days until you cancel it, and up to ₹3.90 for a call of one minute. Calls nobody answers are free.
 
 ## 1. The phone number
+
+Renting from Sarvam needs an identity check, which asks for Aadhaar. Without one, use a Twilio number. Kal, the voice and the code stay the same.
+
+### Without Aadhaar: a Twilio number
+
+1. Sign up at <https://www.twilio.com/try-twilio> with the phone you want Kal to ring, and verify it. A trial can only ring verified phones.
+2. Get a phone number with voice. To ring an Indian phone it must not be an Indian number; a US one is fine.
+3. Under Voice, Geo permissions, make sure the country of your phone is ticked.
+4. In Sarvam Voice Agents open **Deploy → Phone Numbers → Add Connection → Twilio** and enter the Account SID and Auth Token. Type them there, never into a chat.
+5. Add the Twilio number to that connection, then copy the **connection ID** and the number.
+
+**Not tested:** whether a free trial is enough. Twilio's pages disagree on what a trial call may play, and trial calls start with a message from
+Twilio. If it is refused, the Twilio account has to be upgraded. Twilio bills its part of each call itself; Sarvam credits do not cover it.
+
+### With Aadhaar: rent from Sarvam
 
 1. Open [Sarvam Voice Agents](https://indus.sarvam.ai/samvaad), then **Deploy → Phone Numbers → Add Connection → Rent from Sarvam**.
 2. Choose **Individual** and finish the identity check (KYC). Sarvam does not say how long approval takes, so start early.
@@ -80,7 +95,7 @@ SARVAM_REMINDER_APP_VERSION=1
 - `PHONE_ALLOWLIST` is your own number with the country code. Separate several with commas.
 - `SARVAM_AGENTS_API_KEY` comes from **Settings → API Key** in Voice Agents.
 - The organisation and workspace IDs are in **Settings** and in the dashboard's address.
-- `SARVAM_AGENT_PHONE` is the number you rented.
+- `SARVAM_AGENT_PHONE` is the number from step 1, with its country code.
 
 ## 4. Try it
 
