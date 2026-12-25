@@ -31,7 +31,7 @@ async def save(job_id):
                          voice(len(spoken), summary), voice(len(spoken) + 1, summary, "line_en"))
     (OUT / "run.json").write_text(json.dumps(
         {"recorded": datetime.fromtimestamp(events[0]["ts"], brain.IST).isoformat(timespec="minutes"), "text": job["text"],
-         "task": main.public_task(job["task"]), "events": events}, ensure_ascii=False, indent=1))
+         "task": main.public_task(job["task"]), "events": events}, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"Saved {len(events)} events to {OUT}. Estimated spend in the last 24 h: ₹{store.spent():.2f}")
 
 
