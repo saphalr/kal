@@ -169,9 +169,18 @@ The request body matches the published OpenAPI file. The webhook body follows th
 - In Chromium with live calls: the cake example booked at ₹920 after an "ask me" card, and the cake shop game played by voice. The free example is a new real run, a haircut.
 - 320, 390, 768 and 1280 px: nothing overflows, no console errors.
 
+### Things only you can do
+- You said an app about procrastination should be general. "Finish my assignment", "go to the gym", "call mom" and "apply for jobs" used to get "What needs doing?".
+  Now 105B says who has to do it. A shop job goes to the calls, the rest goes to a reminder. A request with a price is always a shop job.
+- 20 of 20 varied requests were sorted sensibly in one live round (my own examples, my own judgement). A passport renewal counted as yours to do.
+- If it guesses "shop" and you would rather do it yourself, the card has a "Nag me" button. The other way round you have to say "get someone to...".
+- `pytest`: `210 passed` offline. In Chromium with live calls at 390 and 1280 px: assignment, excuse, verdict, pick a time, Kal rings. No console errors, no overflow at 320, 390 and 1280 px.
+- The 20-job evaluation was not run again after this change. One full shop job was, and it booked.
+- The third trade in the shop game is mehndi instead of AC repair. The footer now says plainly that it is a demo.
+
 ## Live API calls made and estimated spend
 
-- Estimated total: **₹76** over all sessions, from the meter in the code. The cap is ₹150 in any 24 hours. 3,060 chat, 1,097 Prism, 31 transcription and 135 speech calls.
+- Estimated total: **₹78** over all sessions, from the meter in the code. The cap is ₹150 in any 24 hours. 3,156 chat, 1,104 Prism, 31 transcription and 141 speech calls.
 - The meter showed ₹12 more for a while: re-recording the tests also ran the fake phone test against the real meter, three times. No call was made. The rows are removed and the test now uses its own meter.
 - The total is an estimate from list prices. Transcriptions are charged as a full 30 seconds each, so it leans high.
 - Real phone calls placed: **0**.

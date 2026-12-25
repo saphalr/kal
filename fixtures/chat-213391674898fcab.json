@@ -17,14 +17,14 @@
   "frequency_penalty": 0.2
  },
  "response": {
-  "id": "20261225_5faa5a8a-6771-4b15-8ad5-a5363cecf8dd",
+  "id": "20261225_748d5773-3865-4b75-8c75-df917f1a9d5b",
   "choices": [
    {
     "finish_reason": "stop",
     "index": 0,
     "logprobs": null,
     "message": {
-     "content": "गहरी नींद में भी बहाना जाग रहा था, पर काम सोया नहीं! अदालत का हुक्म है, मरम्मत आज ही हो।\nEven the excuse stayed awake while sleeping, but the repair didn't! Court orders it done today.",
+     "content": "गहरी नींद में भी छुपकर ये बहाना अदालत तक पहुँच गया! हुक्म है, आज ही एसी ठीक करो।\nThe deep sleep somehow managed to sneak this excuse into court! Order is, fix the AC today.",
      "refusal": null,
      "reasoning_content": null,
      "role": "assistant",
@@ -32,15 +32,15 @@
     }
    }
   ],
-  "created": 1798183087,
+  "created": 1798184488,
   "model": "sarvam-105b",
   "object": "chat.completion",
   "service_tier": null,
   "system_fingerprint": null,
   "usage": {
-   "completion_tokens": 51,
+   "completion_tokens": 49,
    "prompt_tokens": 386,
-   "total_tokens": 437,
+   "total_tokens": 435,
    "completion_tokens_details": {
     "accepted_prediction_tokens": null,
     "audio_tokens": null,
