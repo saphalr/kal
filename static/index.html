@@ -161,7 +161,12 @@
       </div>
       <div class="chips" id="ideas"></div>
       <ul class="reminders" id="reminders"></ul>
-      <p class="consent" data-hi="यह पेज खुला रखिए, बंद किया तो मैं आ नहीं पाऊँगा। 24 घंटे बाद मैं भूल जाता हूँ।">Keep this page open in some tab. Close it and I can’t get to you. After 24 hours I forget.</p>
+      <form class="type" id="phone-form" hidden>
+        <label for="phone-number" data-hi="पेज बंद करना है? नंबर दीजिए, मैं फ़ोन करूँगा">Closing this page? Give me your number and I’ll ring you</label>
+        <div><input id="phone-number" type="tel" maxlength="30" autocomplete="tel" placeholder="+91 98765 43210" required><button data-hi="मुझे फ़ोन करो">Ring my phone</button></div>
+        <p class="consent" data-hi="इस नंबर पर सिर्फ़ ऊपर लिखी बातों के लिए फ़ोन आएगा। काम ख़त्म, नंबर मिटा दिया।">I’ll only ring about the reminders above, then I delete the number.</p>
+      </form>
+      <p class="consent" id="keep-open" data-hi="यह पेज खुला रखिए। बंद किया तो मैं आ नहीं पाऊँगा।">Keep this page open in some tab. Close it and I can’t get to you.</p>
       <button class="quiet-button" id="leave-remind" data-hi="वापस">Back</button>
     </div>
   </section>

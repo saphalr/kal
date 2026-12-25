@@ -54,7 +54,12 @@ const ERRORS = {
   mic: ["माइक नहीं मिला। लिख दीजिए।", "I can’t get to your microphone. Type it instead."],
   busy: ["सारी लाइनें व्यस्त हैं। एक मिनट में फिर आइए।", "All lines are busy. Try me in a minute."],
   "not your turn": ["एक पल, अभी मैं बोल रहा हूँ।", "Hang on, I’m still talking."],
-  far: ["24 घंटे से आगे का मुझे याद नहीं रहता।", "I can’t remember anything past 24 hours."],
+  far: ["एक हफ़्ते से आगे का मुझे याद नहीं रहता।", "I can’t remember anything past a week."],
+  "phone off": ["अभी मैं असली फ़ोन नहीं कर सकता।", "I can’t make real calls right now."],
+  "phone list": ["यह नंबर मेरी लिस्ट में नहीं है। देश का कोड भी लिखिए, जैसे +91।", "That number isn’t on my list. Try it with the country code, like +91."],
+  "phone limit": ["आज के फ़ोन पूरे हो गए। कल फिर।", "That’s all my calls for today."],
+  "phone failed": ["फ़ोन नहीं लगा।", "The call didn’t go through."],
+  "not found": ["यह याद अब मेरे पास नहीं है। फिर से बता दीजिए।", "I’ve lost that one. Tell me again."],
   other: ["कुछ गड़बड़ हो गई। एक बार और कोशिश कीजिए।", "Something broke on my end. Try that again."],
 };
 function notice(kind) {
@@ -637,13 +642,26 @@ function keepReminders() {
   memory.set("reminders", JSON.stringify(reminders));
   $("reminders").replaceChildren(...reminders.map((r) => {
     const at = new Date(r.next).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
+    const how = r.phone ? [`${r.phone} पर फ़ोन करूँगा, ${at}`, `I’ll ring ${r.phone} at ${at}`] : [`अगली बार ${at}`, `Next up ${at}`];
     const act = (hi, en, onclick) => put(el("button", { className: "quiet-button", type: "button", onclick }), hi, en);
     return el("li", {},
-      el("div", {}, put(el("b"), r.label.hi, r.label.en), t(`${r.when.hi}। अगली बार ${at}`, `${upper(r.when.en)}. Next up ${at}`)),
-      act("अभी सुनाओ", "Try it now", () => comeWith(r)), act("हटाओ", "Forget it", () => forget(r)));
+      el("div", {}, put(el("b"), r.label.hi, r.label.en), t(`${r.when.hi}। ${how[0]}`, `${upper(r.when.en)}. ${how[1]}`)),
+      r.phone ? act("अभी फ़ोन करो", "Ring me now", (e) => busy(e.currentTarget, () => phoneMe(r, true))) : act("अभी सुनाओ", "Try it now", () => comeWith(r)), act("हटाओ", "Forget it", () => forget(r)));
   }));
+  $("phone-form").hidden = !reminders.some((r) => r.canPhone && !r.phone);
+  $("keep-open").hidden = reminders.length > 0 && reminders.every((r) => r.phone);
+}
+/** From here on the server rings the phone and this page stays quiet about it. */
+async function phoneMe(r, now) {
+  try {
+    const { number } = await post(`/api/remind/${r.id}/phone`, { number: r.phone ? "" : $("phone-number").value, lang, now });
+    r.phone = number;
+    $("notice").hidden = true;
+  } catch (e) { notice(e.message); }
+  keepReminders();
 }
 function forget(r) {
+  if (r.id) fetch(`/api/remind/${r.id}`, { method: "DELETE" });
   reminders = reminders.filter((x) => x !== r);
   if (due === r) goBack();
   keepReminders();
@@ -658,7 +676,7 @@ function openReminders() {
 async function remindMe(asked) {
   mood("think");
   let r;
-  try { r = await api("/api/remind", words(asked)); } catch (e) { return notice(e.message); } finally { mood(); }
+  try { r = await api("/api/remind", words(asked, { utc_offset: -new Date().getTimezoneOffset() })); } catch (e) { return notice(e.message); } finally { mood(); }
   $("notice").hidden = true;
   $("when").hidden = Boolean(r.when);
   $("remind-text").value = r.when ? "" : r.said;
@@ -667,7 +685,7 @@ async function remindMe(asked) {
     return $("when-chips").firstChild.focus();
   }
   const now = Date.now();
-  reminders.push({ label: r.label, when: r.when, lines: r.lines, every: r.every, next: now + r.first_in * 1000, until: now + r.until_in * 1000, turn: 0 });
+  reminders.push({ id: r.id, canPhone: r.can_phone, label: r.label, when: r.when, lines: r.lines, every: r.every, next: now + r.first_in * 1000, until: now + r.until_in * 1000, turn: 0 });
   keepReminders();
   announce(r.okay.hi, r.okay.en);
   if (window.Notification?.permission === "default") Notification.requestPermission();
@@ -708,7 +726,13 @@ function goBack() {
 }
 function checkReminders() {
   const now = Date.now();
-  const r = reminders.find((x) => x.next <= now && x.next <= x.until);
+  const rung = reminders.filter((x) => x.phone && x.next <= now);
+  if (rung.length) {
+    for (const x of rung) do x.next += (x.every || Infinity) * MINUTE; while (x.next <= now);
+    reminders = reminders.filter((x) => !x.phone || x.next <= x.until);
+    keepReminders();
+  }
+  const r = reminders.find((x) => !x.phone && x.next <= now && x.next <= x.until);
   if (!r || recorder || game || bell || (due && due !== r) || speaking) return;
   const ignored = due === r || r.late;
   if (r.every) while (r.next <= now) r.next += r.every * MINUTE; // counted from the plan, so it doesn't drift past the end
@@ -793,6 +817,10 @@ onType("type-form", "type-text", (text) => understand({ text }));
 onType("plea-form", "plea-text", (text) => plead({ text }));
 onType("reply-form", "reply-text", (text) => understand({ text, reply: true }));
 onType("remind-form", "remind-text", (text) => remindMe({ text }));
+$("phone-form").onsubmit = (e) => {
+  e.preventDefault();
+  busy(e.submitter, async () => { for (const r of reminders) if (r.canPhone && !r.phone) await phoneMe(r, false); });
+};
 $("talk-form").onsubmit = (e) => { e.preventDefault(); answerKal({ text: $("talk-text").value }); };
 $("skip-court").onclick = $("after-court").onclick = () => { stopSound(); onlyYou() ? nagAboutIt() : showCard(); };
 $("do-it-myself").onclick = nagAboutIt;

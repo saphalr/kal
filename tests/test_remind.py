@@ -74,8 +74,12 @@ def test_remind_route(client):
     assert (got["first_in"], got["every"], got["until_in"]) == (3600, 60, 24000)
     assert got["okay"]["hi"] == "ठीक है, हर घंटे याद दिलाऊँगा।" and len({x["line"] for x in got["lines"]}) == 3
     assert send("पानी पीना है").json() == {"said": "पानी पीना है", "when": None}
-    assert send("कल शाम 5 बजे").json()["detail"] == "far"
+    far = send("कल शाम 5 बजे").json()
+    assert (far["first_in"], far["until_in"], far["can_phone"]) == (96000, 182400, False)
+    assert send("in 200 hours").json()["detail"] == "far"
     assert send(" ").status_code == 400
+    nepal = client.post("/api/remind", data={"text": "रात 9 बजे पानी", "utc_offset": 345}).json()
+    assert nepal["first_in"] == send("रात 9 बजे पानी").json()["first_in"] - 900
 
 
 @pytest.mark.parametrize("text", ["रात 9 बजे दवाई", "sugar ki dawai raat 9 baje", "सुबह 10 बजे इंसुलिन लेना है", "remind me to take my pills at 9 pm"])

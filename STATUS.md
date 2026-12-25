@@ -55,7 +55,7 @@
 - "After 5 pm" often came back with no end time and then quietly became "any time that day". Code now ends it at 8 pm.
 - The mouth reads a copy of the clip. The sound never passes through the animation, so a drawing bug cannot silence Kal.
 - Reminder times are read by plain code, never by the model. If no time was said, Kal asks.
-- Reminders are kept in the visitor's browser, for up to 24 hours. Server copies are deleted after 24 hours like everything else.
+- Reminders are kept in the visitor's browser, and on the server until they are over, up to 8 days.
 - Medicine and doctor reminders use fixed wording. In testing the model said insulin "will show its effect soon" and pushed a dose that might
   already have been taken.
 - An unanswered reminder comes back: hourly ones at the next hour, one-off ones after 10 minutes.
@@ -177,6 +177,18 @@ The request body matches the published OpenAPI file. The webhook body follows th
 - `pytest`: `210 passed` offline. In Chromium with live calls at 390 and 1280 px: assignment, excuse, verdict, pick a time, Kal rings. No console errors, no overflow at 320, 390 and 1280 px.
 - The 20-job evaluation was not run again after this change. One full shop job was, and it booked.
 - The third trade in the shop game is mehndi instead of AC repair. The footer now says plainly that it is a demo.
+
+### Reminders that ring your phone
+- You said keeping the site open is not feasible. A reminder can now take a phone number, and the server rings it. Setup: `docs/phone-reminders.md`.
+- Twilio rather than Sarvam Voice Agents, because its trial can ring your own verified number without identity papers for an Indian number.
+  With `PUBLIC_URL` set, the call plays Kal's Bulbul voice. Without it, Twilio's own Hindi/English voice reads the line.
+- Off by default. Only numbers in `PHONE_ALLOWLIST`, at most 10 calls a day in total, each cut at 60 seconds. The 10:00 to 19:00 rule for shops does
+  not apply here, because the person picks the time for their own phone.
+- A call is never dialled twice, and is skipped if the server wakes up more than 15 minutes late.
+- To open this to strangers, their number needs a check first (a code by SMS). That is not built.
+- Reminder times now follow the visitor's own time zone. Before, "7 am" always meant India time.
+- Tested against a fake Twilio only, in `tests/test_ring.py` and in Chromium. **No real call was made.** Twilio's site is blocked from here, so its
+  trial rules come from search results.
 
 ## Live API calls made and estimated spend
 
