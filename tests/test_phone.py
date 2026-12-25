@@ -20,8 +20,10 @@ TASK = {"job": "AC रिपेयर", "budget_inr": 800, "window_start": "2026
 
 
 @pytest.fixture
-def dialled(monkeypatch):
+def dialled(monkeypatch, tmp_path):
     """Every request the fake Sarvam server receives."""
+    monkeypatch.setattr(store, "DATA", tmp_path)  # pretend calls must not reach the real spending meter
+    monkeypatch.setattr(store, "_db", None)
     seen = []
 
     class Fake(BaseHTTPRequestHandler):

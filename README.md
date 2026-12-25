@@ -1,25 +1,26 @@
-# कल (Kal)
+# Kal (कल)
 
-**कल करेंगे? कल कर देगा।** ("We'll do it tomorrow? Kal will do it.")
-
-You leave one Hindi voice note about a chore you keep putting off. Kal, an AI assistant, talks to three shops at once, haggles, calls the best one
-back to confirm, and books it. The word कल means both "tomorrow" and "yesterday", which is where most chores live.
+You tell Kal about a chore you keep putting off. Kal, an AI assistant, talks to three shops at once, haggles in Hindi, calls the best one
+back to confirm, and books it. कल is Hindi for tomorrow. It is also Hindi for yesterday, which is where most chores live.
 
 Built for the Sarvam Year-End Hackathon 2026, track: Stop Procrastinating.
 
-![Three calls side by side, with Kal's live decisions](docs/screens/back-1280.png)
+![Three calls side by side, with Kal's live decisions](docs/screens/calls-1280.png)
 
 > **What is simulated:** the three shops are fictional and played by Sarvam 105B from private instructions Kal never sees. No real phone rings and
 > no real repair is booked. The code for real calls is in the repo, switched off, and has only been tested against a fake server.
 
 ## Try it
 
-- **उदाहरण देखिए** replays one saved real run, free of charge.
-- **यही लाइव चलाओ** or the microphone starts a live run.
-- **अब दुकानदार आप बनिए**: Kal rings *you*. It has a secret budget, you have a repair shop. Haggle in Hindi and see who wins.
-- **कुछ याद दिलाऊँ?** Tell the parrot what and when ("हर घंटे पानी पीने की याद दिलाना"). He turns up at that time and says it out loud.
+The page is in English. The switch at the top right turns all of it to Hindi, at any moment. You can talk or type in English, Hindi or Hinglish.
+The calls to the shops are always in Hindi, with English subtitles.
 
-<img src="docs/screens/reminder-390.png" width="260" alt="The parrot standing on a speech bubble, reminding someone to drink water, with Done and Snooze buttons">
+- **Watch one I did earlier** replays one saved real run, free of charge.
+- **Make me do that one live**, or the microphone, starts a live run.
+- **You run the shop**: Kal rings *you*. It has a secret budget, you fix ACs. See who gets the better deal.
+- **Get me to nag you**: say what and when ("remind me to drink water every hour"). Kal walks in at that time, rings, and says it out loud.
+
+<img src="docs/screens/reminder-390.png" width="260" alt="Kal, a red telephone with legs, standing on a sign that says to drink the water, with Done and 10 more minutes buttons">
 
 ## Run it yourself
 
@@ -39,15 +40,15 @@ Open <http://localhost:8000>. Tests need no key and no network: `pytest`. One jo
 
 ## How it works
 
-1. **Understand.** Saaras writes down the voice note. 105B turns it into a job, a budget and a time window. If something is missing, Kal asks one question.
+1. **Understand.** Saaras writes down the voice note, in Hindi or English. 105B turns it into a job, a budget and a time window. If something is missing, Kal asks one question.
 2. **Excuse Court (optional).** You explain the delay. Prism scores how genuine it is, and a filmi judge rules. If you mention illness, loss, money trouble or
    distress, there is no joke.
-3. **Permission.** Tapping कॉल करो lets Kal book on its own, but only within that budget and time.
+3. **Permission.** Tapping "Ring them" lets Kal book on its own, but only within that budget and time.
 4. **Three calls at once.** On every turn 105B reports what it heard and drafts one line for each possible move.
    Prism picks a move: accept, haggle, next shop, or ask me. Then plain code in [`app/decide.py`](app/decide.py) has the last word.
 5. **Call back.** Kal reads out the total and the time. It books only if Prism is at least 80% sure the shop said a clear yes, and the shop named no new amount.
 
-**The parrot** is Kal's face. His beak follows the loudness of the real audio clip, on every line Kal speaks. For reminders, plain code reads the
+**The red telephone** is Kal. His mouth follows the loudness of the real audio clip, on every line Kal speaks. For reminders, plain code reads the
 time, 105B writes three lines, and Bulbul speaks them. If you ignore him he comes back and complains. Reminders about medicine or doctors use
 fixed, plain wording, because the model invented health claims in testing.
 
@@ -86,6 +87,7 @@ What keeps it honest:
 Twenty different simulated jobs, text only, run live on 24 December 2026 with `python scripts/evaluate.py`. Every job is in
 [`docs/evaluation.json`](docs/evaluation.json). How to read it:
 
+- It ran before the page and the request reader learned English. The haggling and booking code has not changed since.
 - It is a small test against simulated shops. The savings depend on how willing I made them to bargain, so they say nothing about real shops.
 - Kal is cautious. It left 6 of the 19 possible jobs unbooked. When it is unsure it asks the customer, and nobody was there to answer.
 - Two earlier runs each booked one job at a wrong time, because the model gave no usable date. That was fixed before this run.
@@ -94,6 +96,7 @@ Twenty different simulated jobs, text only, run live on 24 December 2026 with `p
 ## Limits
 
 - The Hindi has not been reviewed by a native speaker yet. The judge's jokes are hit and miss.
+- Kal's jokes come from a language model. Some land, some are odd.
 - Simulated shops are more cooperative than real ones, so expect real savings to differ.
 - Speech was tested with synthetic voices, not with real people, noisy rooms or real phones.
 - Reminders need the page open in some tab, and last up to 24 hours. A phone that locks its screen may pause them.
@@ -106,4 +109,4 @@ The `Dockerfile` runs one worker, on purpose: the queue and the limits live in m
 proxy's address so limits apply per visitor. Mount a volume at `/srv/store` to keep the spending record across restarts.
 Real calls: [`docs/phone-setup.md`](docs/phone-setup.md).
 
-Fonts: Baloo 2 and Mukta, SIL Open Font License, copies in `static/fonts`.
+Fonts: Yatra One, Mukta and DSEG7, SIL Open Font License, copies and licences in `static/fonts`.

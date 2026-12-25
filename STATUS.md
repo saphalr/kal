@@ -11,7 +11,8 @@
 | M6 You be the shopkeeper | done |
 | M7 Phone adapter, off | done (tested only against a fake server) |
 | M8 Proof and polish | done |
-| Parrot and reminders (asked for after M8) | done |
+| Talking character and reminders (asked for after M8) | done |
+| English page with a Hindi switch, new design, telephone instead of the parrot (asked for after that) | done |
 
 ## Decisions I made
 
@@ -48,8 +49,11 @@
 - If a shop asks whether Kal is a person, code adds "जी, मैं इंसान नहीं, AI असिस्टेंट हूँ।" In one test the model dodged the question.
 - आज, कल and परसों are checked in code. The model picked the wrong date in 2 of 10 tries for one sentence, and in 10 of 10 for
   "पंखा परसों से ख़राब है, कल सुबह…". After the fixes, 40 of 40 tries were right.
-- Kal's face is a parrot (तोता): it talks, it haggles, and its green and red were already the page's colours. It is one inline SVG, no library.
-- The beak reads a copy of the clip. The sound never passes through the animation, so a drawing bug cannot silence Kal.
+- The plan said Hindi first. You asked for English with a Hindi switch, so the page starts in English and Kal talks to you in English. His calls to the shops stay in Hindi.
+- The design is an old Indian STD/PCO phone booth: painted wall, sign lettering, LED meters, printed bill. Kal is a red telephone with legs, one inline SVG, no library. The parrot, the calendar and Baloo 2 are gone.
+- "तीन हफ़्ते" and "three weeks" are turned into days by code, because the model once read three weeks as 3 days. "By 10 am" is also read by code: the model returned 10 to 12 in 8 of 8 tries before the fix.
+- "After 5 pm" often came back with no end time and then quietly became "any time that day". Code now ends it at 8 pm.
+- The mouth reads a copy of the clip. The sound never passes through the animation, so a drawing bug cannot silence Kal.
 - Reminder times are read by plain code, never by the model. If no time was said, Kal asks.
 - Reminders are kept in the visitor's browser, for up to 24 hours. Server copies are deleted after 24 hours like everything else.
 - Medicine and doctor reminders use fixed wording. In testing the model said insulin "will show its effect soon" and pushed a dose that might
@@ -61,7 +65,7 @@
 1. **Make the repo public** before the leaderboard scan. It is private, as you asked.
 2. **Merge the pull request** into `main`.
 3. **Deploy.** The Dockerfile is tested, but nothing is deployed. The host needs `SARVAM_API_KEY`, and `FORWARDED_ALLOW_IPS` so limits apply per visitor.
-4. **A native Hindi speaker** should read `docs/sample_run.txt`, play the shopkeeper game, and mark robotic lines. The judge's jokes need this most.
+4. **A native Hindi speaker** should read `docs/sample_run.txt`, play the shopkeeper game, and mark robotic lines, including the new Hindi page text. The judge's jokes need this most.
 5. **Real voices and phones.** Everything was tested with synthetic speech in desktop Chromium. Try an iPhone, an Android phone and a noisy room.
 6. **Real calls:** follow `docs/phone-setup.md`. The phone code has never touched the real service.
 7. Feedback worth sending to Sarvam: strict-JSON replies that run on with blank lines until `max_tokens` (details under Decisions).
@@ -134,7 +138,7 @@ The request body matches the published OpenAPI file. The webhook body follows th
 - `pytest` in a fresh clone with the internet cut off: `144 passed`.
 - Review: no secrets in tracked files; the page never uses `innerHTML`; `place_call()` is the only code that can dial, and it checks all four locks itself.
 
-### Parrot and reminders
+### Parrot and reminders (the first version; the parrot is now the telephone)
 - `pytest`: `175 passed`, including 25 spoken times in Hindi, Hinglish and English.
 - Real run in Chromium: a spoken "एक मिनट बाद पानी पीने की याद दिलाना" (synthetic voice) was set 2.5 s after the recording ended. The parrot came
   60 s later, spoke, and raised a notification.
@@ -144,10 +148,24 @@ The request body matches the published OpenAPI file. The webhook body follows th
 - Not tested: a real phone, Safari, a locked screen, or a real notification pop-up (the notification was checked with a stand-in).
 - Fixed on the way: switching from one call's audio to another left the first button stuck on "रोकिए".
 
+### English, new design, telephone
+- `pytest`: `198 passed` offline. The saved chat replies the tests use were recorded again from the live API.
+- Reminder wording: 24 of 24 live tries usable, after 23 of 24 before the last fix.
+- "परसों शाम पाँच बजे के बाद", "tomorrow after 5 pm" and "कल सुबह 10 बजे तक": 24 of 24 live tries right.
+- Real run in Chromium at 390 px with synthetic speech in English: request, court, card without a budget, three live calls, three "ask me" cards,
+  booking, bill, share card. The language was switched in the middle of the calls while one was playing.
+- Shopkeeper game at 1280 px, played by voice in English against Kal's Hindi: finished, the shop won.
+- A spoken "remind me to drink water in one minute" was set 2.3 s after the recording ended. Kal walked in 60 s later, rang and spoke.
+- Clock moved forward in the browser: due, ignored, snoozed, done, page reloaded, last hour. Correct, also when every audio clip fails to load.
+- 320, 390, 768 and 1280 px, both languages: nothing overflows, no console errors. With reduced motion on, only the mouth moves.
+- Not tested: a real phone, Safari, a real voice, a locked screen, a real notification pop-up.
+- The 20-job evaluation was not run again.
+
 ## Live API calls made and estimated spend
 
-- Estimated total: **₹53** over both sessions, from the meter in the code. The cap is ₹150 in any 24 hours. 2,288 chat, 895 Prism, 14 transcription and 82 speech calls.
-- That is an estimate from list prices. Transcriptions are charged as a full 30 seconds each, so it leans high.
+- Estimated total: **₹62** over all sessions, from the meter in the code. The cap is ₹150 in any 24 hours. 2,500 chat, 911 Prism, 28 transcription and 100 speech calls.
+- The meter showed ₹12 more for a while: re-recording the tests also ran the fake phone test against the real meter, three times. No call was made. The rows are removed and the test now uses its own meter.
+- The total is an estimate from list prices. Transcriptions are charged as a full 30 seconds each, so it leans high.
 - Real phone calls placed: **0**.
 
 ## How to run it
