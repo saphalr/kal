@@ -17,14 +17,14 @@
   "frequency_penalty": 0.2
  },
  "response": {
-  "id": "20261225_dc543588-fe58-475c-b6e9-0b59de429d3b",
+  "id": "20261225_9f6c1af5-dbe0-462b-9a73-560805310342",
   "choices": [
    {
     "finish_reason": "stop",
     "index": 0,
     "logprobs": null,
     "message": {
-     "content": "नींद उड़ गई पर बहाना अभी तक सो रहा है! अदालत का हुक्म है, आज ही मरम्मत करवाओ।\nThe sleep flew away but the excuse is still snoring! Court orders, get the repair done today.",
+     "content": "नींद आ गई थी, पर काम जाग रहा था! अदालत का हुक्म है, रिपेयर आज ही होगा।\nThe court notes sleep took over, but duty stayed awake! Order: fix it today.",
      "refusal": null,
      "reasoning_content": null,
      "role": "assistant",
@@ -32,15 +32,15 @@
     }
    }
   ],
-  "created": 1798186760,
+  "created": 1798188015,
   "model": "sarvam-105b",
   "object": "chat.completion",
   "service_tier": null,
   "system_fingerprint": null,
   "usage": {
-   "completion_tokens": 48,
+   "completion_tokens": 46,
    "prompt_tokens": 386,
-   "total_tokens": 434,
+   "total_tokens": 432,
    "completion_tokens_details": {
     "accepted_prediction_tokens": null,
     "audio_tokens": null,

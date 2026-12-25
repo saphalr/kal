@@ -1,0 +1,66 @@
+{
+ "request": {
+  "model": "sarvam-prism",
+  "state": {
+   "request": "नल टपक रहा है, कल सुबह, 500 तक"
+  },
+  "questions": {
+   "trade": {
+    "type": "choice",
+    "instructions": "Which kind of shop does what this customer wants?",
+    "criteria": {
+     "bakery": "Cakes and sweets",
+     "meals": "Cooked food, pizza, a cook, catering",
+     "flowers_gifts": "Flowers and gifts",
+     "salon_beauty": "Haircut, make-up, mehndi, massage",
+     "plumbing": "Taps, pipes, water tanks",
+     "electrical": "Wiring, fans, lights",
+     "appliance_repair": "AC, fridge, washing machine, RO, phone or laptop repair",
+     "cleaning": "Cleaning rooms or sofas, pest control",
+     "home_improvement": "Carpenter, painter, locks, moving house",
+     "clothes": "Tailoring, laundry, ironing",
+     "tuition": "Any teacher or tutor",
+     "vehicle": "Car or bike repair and washing",
+     "pets": "Pet care",
+     "photos_events": "Photos, music, parties",
+     "paperwork": "Forms, agreements, passport, taxes",
+     "health": "Doctor or dentist",
+     "other": "None of the others"
+    }
+   }
+  }
+ },
+ "response": {
+  "model": "sarvam-prism",
+  "answers": {
+   "trade": {
+    "type": "choice",
+    "choice": "plumbing",
+    "confidence": 0.5999918542802334,
+    "probabilities": {
+     "bakery": 0.0014607819030061364,
+     "meals": 0.0029760021716356277,
+     "flowers_gifts": 0.002022871747612953,
+     "salon_beauty": 0.00257284427061677,
+     "plumbing": 0.6235217452049255,
+     "electrical": 0.00745386490598321,
+     "appliance_repair": 0.24515648186206818,
+     "cleaning": 0.0031706218142062426,
+     "home_improvement": 0.08323611319065094,
+     "clothes": 0.002540988614782691,
+     "tuition": 0.0025096421595662832,
+     "vehicle": 0.006930401548743248,
+     "pets": 0.0016042939387261868,
+     "photos_events": 0.0017377815674990416,
+     "paperwork": 0.0020172002259641886,
+     "health": 0.006411334499716759,
+     "other": 0.00467691058292985
+    }
+   }
+  },
+  "usage": {
+   "input_tokens": 307,
+   "output_tokens": 0
+  }
+ }
+}

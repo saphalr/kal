@@ -1,0 +1,66 @@
+{
+ "request": {
+  "model": "sarvam-prism",
+  "state": {
+   "request": "बजट ढाई सौ है, साइकिल का पंक्चर, परसों शाम पाँच बजे के बाद।"
+  },
+  "questions": {
+   "trade": {
+    "type": "choice",
+    "instructions": "Which kind of shop does what this customer wants?",
+    "criteria": {
+     "bakery": "Cakes and sweets",
+     "meals": "Cooked food, pizza, a cook, catering",
+     "flowers_gifts": "Flowers and gifts",
+     "salon_beauty": "Haircut, make-up, mehndi, massage",
+     "plumbing": "Taps, pipes, water tanks",
+     "electrical": "Wiring, fans, lights",
+     "appliance_repair": "AC, fridge, washing machine, RO, phone or laptop repair",
+     "cleaning": "Cleaning rooms or sofas, pest control",
+     "home_improvement": "Carpenter, painter, locks, moving house",
+     "clothes": "Tailoring, laundry, ironing",
+     "tuition": "Any teacher or tutor",
+     "vehicle": "Car or bike repair and washing",
+     "pets": "Pet care",
+     "photos_events": "Photos, music, parties",
+     "paperwork": "Forms, agreements, passport, taxes",
+     "health": "Doctor or dentist",
+     "other": "None of the others"
+    }
+   }
+  }
+ },
+ "response": {
+  "model": "sarvam-prism",
+  "answers": {
+   "trade": {
+    "type": "choice",
+    "choice": "vehicle",
+    "confidence": 0.9256463497877121,
+    "probabilities": {
+     "bakery": 0.0017543871654197574,
+     "meals": 0.002613181946799159,
+     "flowers_gifts": 0.002415378810837865,
+     "salon_beauty": 0.0035668127238750458,
+     "plumbing": 0.001794121810235083,
+     "electrical": 0.0022037120070308447,
+     "appliance_repair": 0.013162686489522457,
+     "cleaning": 0.0030039127450436354,
+     "home_improvement": 0.004539611283689737,
+     "clothes": 0.006353342439979315,
+     "tuition": 0.003102555638179183,
+     "vehicle": 0.9300200939178467,
+     "pets": 0.0018742296379059553,
+     "photos_events": 0.003676373278722167,
+     "paperwork": 0.0017769846599549055,
+     "health": 0.01264139823615551,
+     "other": 0.005501171108335257
+    }
+   }
+  },
+  "usage": {
+   "input_tokens": 313,
+   "output_tokens": 0
+  }
+ }
+}

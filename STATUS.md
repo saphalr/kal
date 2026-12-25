@@ -204,9 +204,23 @@ Checks: `pytest` `234 passed` offline. Two live runs of the same order in Chromi
 ₹180 for delivery after a yes, and he left. Sixth run of the 20-job evaluation, on this code: 16 booked of 19 possible (8 repairs, 8 others), 20% average
 saving, none over budget, none at a wrong time. 20 jobs is too few to say the change caused the rise from 14.
 
+### Different shops for different jobs
+- You asked why every job rang the same three shops. The names were fixed in `data/shops.json`. Now 16 kinds of job have three shops each (a cake rings Maida Mahal,
+  Phoonk Maro Cakes and Cream Raja), and prices, extra charges, free hours and order change every time. Anything else gets the original three.
+- The names are invented jokes. I did not check whether a real shop uses any of them.
+- The three voices and characters behind the names are still the same.
+- Prism picks the kind of shop, in its own question asked at the same time as the form. Inside the form, the list of trades made the model invent a leaking tap again.
+  22 of 22 varied requests got a fitting kind in one live round, by my own judgement (a passport photo went to paperwork).
+- The opening line no longer says the time twice.
+- The saved example is a new real haircut run, booked in 10 seconds. The shop that went over budget was turned down by hand.
+- Kal once said "wants a haircut., at home". He now says one sentence, and home only if you asked for it (24 of 24 live tries for eight requests).
+- "This evening" is always 16:00 to 20:00 now. The model once started it at 18:00. 12 of 12 varied time phrases were read right in one live round.
+- `pytest`: `242 passed` offline. Seventh run of the 20-job evaluation, made just before those last two fixes: 16 booked of 19 possible (9 repairs, 7 others), 17% average saving, none over
+  budget, none at a wrong time.
+
 ## Live API calls made and estimated spend
 
-- Estimated total: **₹87** over all sessions, from the meter in the code. The cap is ₹150 in any 24 hours. 3,763 chat, 1,336 Prism, 31 transcription and 143 speech calls.
+- Estimated total: **₹107** over all sessions, from the meter in the code. The cap is ₹150 in any 24 hours. 4,490 chat, 1,629 Prism, 31 transcription and 200 speech calls.
 - The meter showed ₹12 more for a while: re-recording the tests also ran the fake phone test against the real meter, three times. No call was made. The rows are removed and the test now uses its own meter.
 - The total is an estimate from list prices. Transcriptions are charged as a full 30 seconds each, so it leans high.
 - Real phone calls placed: **0**.

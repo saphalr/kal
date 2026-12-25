@@ -23,13 +23,6 @@ WHEN = [("कल सुबह", 1, 6, 12), ("कल शाम को", 1, 15, 21
 AT_ONCE = 2  # sarvam.py paces requests to stay under the limit of 60 a minute
 
 
-def vary(shops, dice):
-    """The same three characters, with different prices, extra charges and free hours in every job."""
-    return [{**s, "opening_x": s["opening_x"] * dice.uniform(0.85, 1.2), "floor_x": s["floor_x"] * dice.uniform(0.9, 1.1),
-             "visit_x": dice.choice([0, 0.25, 0.4]) if s["id"] == "fatafat" else 0,
-             "times": sorted(dice.sample(["09:30", "10:00", "11:30", "13:00", "16:00", "17:00", "18:30", "19:00"], 3))} for s in shops]
-
-
 async def one(number):
     dice = random.Random(number)
     chore, (when, days, first, last) = CHORES[number % len(CHORES)], WHEN[number % len(WHEN)]
@@ -45,7 +38,7 @@ async def one(number):
     def keeper(shop, task, now):
         keepers[shop["id"]] = k = calls.SimKeeper(shop, task, now)
         return k
-    shops = vary(calls.SHOPS, dice)
+    shops = calls.shops_for(task, dice)
     job_id = store.new_job({"text": chore, "task": task})
     booked = await calls.run_job(calls.Job(job_id, task, ask_seconds=0.01), shops, keeper)
     events = store.events(job_id)

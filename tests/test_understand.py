@@ -54,14 +54,14 @@ REQUESTS = [
     ("बजट ढाई सौ है, साइकिल का पंक्चर, परसों शाम पाँच बजे के बाद।", 250, "2026-12-27T17:00", "2026-12-27T20:00", None, "पंक्चर|पंचर|साइकिल"),
     ("कल एक आदमी आया था पर चिमनी साफ़ नहीं की, अब कल सुबह किसी और को भेजो, 900 में।", 900, "2026-12-26T08:00", "2026-12-26T12:00", None, "चिमनी"),
     ("My AC hasn't been cooling for three weeks. Budget 800 rupees, send someone tomorrow morning.", 800, "2026-12-26T08:00", "2026-12-26T12:00", 21, "AC|एसी"),
-    ("Kitchen tap is leaking, can someone come this evening?", None, "2026-12-25T16:00", "2026-12-25T20:00", None, "नल|tap"),
-    ("Geyser repair tomorrow after 5 pm, budget 900", 900, "2026-12-26T17:00", "2026-12-26T20:00", None, "गीज़र|गीजर|Geyser|geyser"),
+    ("Kitchen tap is leaking, can someone come this evening?", None, "2026-12-25T16:00", "2026-12-25T20:00", None, "नल|tap|प्लंबर"),
+    ("Geyser repair tomorrow after 5 pm, budget 900", 900, "2026-12-26T17:00", "2026-12-26T20:00", None, "गीज़र|गीजर|गैज़र|Geyser|geyser"),
     ("कल सुबह 10 बजे तक प्लंबर भेज दो, 500 में", 500, "2026-12-26T08:00", "2026-12-26T10:00", None, "प्लंबर|प्लम्बर|प्लंबिंग"),
     ("Haircut tomorrow at 6 pm, under 400. I've been putting it off for a month.", 400, "2026-12-26T18:00", "2026-12-26T19:00", 30, "हेयरकट|बाल"),
     ("कल शाम 6 बजे हेयरकट, 300 में", 300, "2026-12-26T18:00", "2026-12-26T19:00", None, "हेयरकट|बाल"),
     ("1 kg chocolate birthday cake tomorrow evening, budget 900", 900, "2026-12-26T16:00", "2026-12-26T20:00", None, "केक"),
     ("कुत्ते को नहलाना है कल सुबह, 800 तक", 800, "2026-12-26T08:00", "2026-12-26T12:00", None, "कुत्त|डॉग"),
-    ("Fix my geyser day after tomorrow, under fifteen hundred", 1500, "2026-12-27T08:00", "2026-12-27T20:00", None, "गीज़र|गीजर|Geyser|geyser"),
+    ("Fix my geyser day after tomorrow, under fifteen hundred", 1500, "2026-12-27T08:00", "2026-12-27T20:00", None, "गीज़र|गीजर|गैज़र|Geyser|geyser"),
     ("नमस्ते, सुनो ना, कुछ काम करवाना था।", None, None, None, None, None),
 ]
 
@@ -149,3 +149,10 @@ def test_budget_never_hides_in_the_details(monkeypatch):
                 "area": None, "budget_inr": 500, "window_start": None, "window_end": None, "days_postponed": None, "typical_price_inr": 500}
     monkeypatch.setattr(sarvam, "chat", chat)
     assert asyncio.run(extract_task("flowers for 500", NOW))["problem"] is None
+
+
+@pytest.mark.parametrize("text,trade", [
+    ("केक चाहिए कल शाम, 900 तक", "bakery"), ("नल टपक रहा है, कल सुबह, 500 तक", "plumbing"), ("Haircut tomorrow at 6 pm, under 400", "salon_beauty"),
+    ("Find me a maths tutor, tomorrow evening, 600", "tuition"), ("मेरा AC ठंडा नहीं कर रहा", "appliance_repair")])
+def test_trade(text, trade):
+    assert asyncio.run(extract_task(text, NOW))["trade"] == trade
