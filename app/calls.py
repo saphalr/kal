@@ -27,15 +27,15 @@ INTROS = [
      "en": "Hello! This call is for {user}. I'm their AI assistant, Kal."},
 ]
 QUESTIONS = [
-    {"hi": "{window} कोई आ पाएगा? और सब मिलाकर कितना लगेगा?", "en": "Can someone come {window}? And how much in total?"},
-    {"hi": "{window} किसी को भेज सकते हैं क्या? पूरा ख़र्चा कितना आएगा?", "en": "Could you send someone {window}? What would it cost, all in?"},
+    {"hi": "{window} हो पाएगा? और सब मिलाकर कितना लगेगा?", "en": "Could you do it {window}? And how much in total?"},
+    {"hi": "{window} के लिए हो सकता है क्या? पूरा ख़र्चा कितना आएगा?", "en": "Is {window} possible? What would it cost, all in?"},
     {"hi": "{window} हो जाएगा? और कुल पैसे कितने लगेंगे?", "en": "Can it be done {window}? And what's the total?"},
 ]
 EXTRAS = [
-    {"hi": "₹{price} और {slot}, ठीक है। बस ये बताइए, visit charge या कुछ और अलग से तो नहीं लगेगा?",
-     "en": "₹{price}, {slot}, fine. Is there any visit charge or anything extra on top?"},
-    {"hi": "अच्छा, ₹{price} में {slot}। इसमें सब आ गया ना, visit charge वगैरह भी?",
-     "en": "So ₹{price}, {slot}. That covers everything, visit charge too?"},
+    {"hi": "₹{price} और {slot}, ठीक है। बस ये बताइए, कोई और charge अलग से तो नहीं लगेगा?",
+     "en": "₹{price}, {slot}, fine. Is there any other charge on top?"},
+    {"hi": "अच्छा, ₹{price} में {slot}। इसमें सब आ गया ना, अलग से कोई charge तो नहीं?",
+     "en": "So ₹{price}, {slot}. That covers everything, no extra charges?"},
     {"hi": "चलिए ₹{price} ठीक लग रहा है। बाद में कोई और charge तो नहीं जुड़ेगा?",
      "en": "₹{price} sounds all right. No other charge gets added later?"},
 ]
@@ -48,7 +48,7 @@ FALLBACK = {
     "clarify": {"hi": "एक बार साफ़ बता दीजिए, कुल कितने रुपये और कितने बजे?", "en": "Could you say clearly: how much in total, and what time?"},
 }
 NEED_PRICE = {"hi": "कुल कितने रुपये लगेंगे, एक बार साफ़ बता दीजिए?", "en": "How much in total? Please say it clearly once."}
-NEED_TIME = {"hi": "और कितने बजे आ पाएँगे, पक्का time बता दीजिए?", "en": "And what time exactly can you come?"}
+NEED_TIME = {"hi": "और कितने बजे हो पाएगा, पक्का time बता दीजिए?", "en": "And what time exactly?"}
 OTHER_SHOP = re.compile("दूसर|दुकान|कहीं और|किसी और|और जगह|other shop|another shop|elsewhere", re.I)
 NOT_ENGLISH = re.compile("[\u0900-\u097f]|\\b(hai|hain|nahi|nahin|mein|lagega|lagenge|hoga|raha|rahi|aur|ka|ki|ke)\\b", re.I)
 ASKS_IF_HUMAN = re.compile("इंसान|इन्सान|रोबोट|असली आदमी|कंप्यूटर|कम्प्यूटर|रिकॉर्डिंग|एआई|ए आई|\\b(robot|computer|recording|human|bot|AI)\\b", re.I)
@@ -366,8 +366,13 @@ async def run_job(job, shops=SHOPS, keeper=SimKeeper):
 
 
 # ---- You be the shopkeeper: the same run_call, with a visitor on the other end ----
-VISITOR_SHOP = {"id": "you", "name": "रिपेयर वाले", "name_en": "Your shop", "voice": "mani_hi_conversational"}
-GAME_COST = 500  # what the brief says the repair costs the visitor
+VISITOR_SHOP = {"id": "you", "name": "आपकी दुकान", "name_en": "Your shop", "voice": "mani_hi_conversational"}
+GAME_COST = 500  # what the brief says the job costs the visitor
+GAME_JOBS = [  # in the order of SHOP_JOBS in static/app.js
+    {"job": "बर्थडे केक", "job_en": "Birthday cake", "problem": "एक किलो का चॉकलेट केक", "need_hi": "एक किलो का चॉकलेट केक चाहिए।", "need_en": "A customer needs a one-kilo chocolate cake."},
+    {"job": "सोफ़ा सफ़ाई", "job_en": "Sofa cleaning", "problem": "सोफ़ा बहुत गंदा है", "need_hi": "एक घर में सोफ़ा साफ़ करवाना है।", "need_en": "A sofa needs cleaning."},
+    {"job": "AC रिपेयर", "job_en": "AC repair", "problem": "AC ठंडा नहीं कर रहा", "need_hi": "एक घर का AC ठंडा नहीं कर रहा।", "need_en": "An AC at a home isn't cooling."},
+]
 SPEAK_SECONDS = 90
 
 
@@ -389,12 +394,11 @@ class HumanKeeper:
 class Game(Job):
     """Kal has a budget the visitor cannot see. There is no customer to ask, so code plays a plain one."""
 
-    def __init__(self, job_id, budget, now=None):
+    def __init__(self, job_id, budget, now=None, kind=0):
         tomorrow = (now or brain.india_now()).date() + timedelta(days=1)
         super().__init__(job_id, {
-            "job": "AC रिपेयर", "job_en": "AC repair", "problem": "AC ठंडा नहीं कर रहा", "area": None, "budget_inr": budget,
-            "window_start": f"{tomorrow}T09:00", "window_end": f"{tomorrow}T20:00", "days_postponed": None,
-            "need_hi": "एक घर का AC ठंडा नहीं कर रहा।", "need_en": "An AC at a home isn't cooling."})
+            **GAME_JOBS[kind], "area": None, "budget_inr": budget,
+            "window_start": f"{tomorrow}T09:00", "window_end": f"{tomorrow}T20:00", "days_postponed": None})
         self.keeper = HumanKeeper(self)
 
     def offer_limit(self, haggles):
@@ -443,8 +447,8 @@ def voiced(job_id, line, voice=KAL_VOICE):
 
 def summary(job, booked):
     if booked:
-        line = {"hi": f"हो गया! {booked['shop']} वाले {booked['slot']} आएँगे। कुल ₹{booked['total']} लगेंगे।",
-                "en": f"Booked. {booked['shop_en']} is coming {booked['slot_en']}. ₹{booked['total']}, all in."}
+        line = {"hi": f"हो गया! {booked['shop']}, {booked['slot']}। कुल ₹{booked['total']} लगेंगे।",
+                "en": f"Booked. {booked['shop_en']}, {booked['slot_en']}. ₹{booked['total']}, all in."}
     else:
         line = {"hi": "इस बार बात नहीं बनी। कोई booking नहीं हुई है।", "en": "No luck this time. Nothing got booked."}
     return voiced(job.id, line)

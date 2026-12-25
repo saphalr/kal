@@ -17,14 +17,14 @@
   "frequency_penalty": 0.2
  },
  "response": {
-  "id": "20261225_86c7ab8f-8520-450c-a198-05d575e4b87d",
+  "id": "20261225_1d3df3d9-e38b-4f47-89ae-babd740e59bf",
   "choices": [
    {
     "finish_reason": "stop",
     "index": 0,
     "logprobs": null,
     "message": {
-     "content": "इस 'कल' ने आज तक कोई काम नहीं किया, बस गर्मी बढ़ती गई! अदालत का हुक्म है, आज ही एसी ठीक कराओ।\nThis 'tomorrow' never batted, just let the heat rise! Court orders the AC fixed today.",
+     "content": "ये ‘कल’ तो एसी से भी ज़्यादा ठंडा साबित हुआ! अदालत का हुक्म है, काम आज ही ठंडे बस्ते से निकलेगा।\nThis ‘tomorrow’ proved colder than the AC itself! Court orders the work done today.",
      "refusal": null,
      "reasoning_content": null,
      "role": "assistant",
@@ -32,15 +32,15 @@
     }
    }
   ],
-  "created": 1798180241,
+  "created": 1798183087,
   "model": "sarvam-105b",
   "object": "chat.completion",
   "service_tier": null,
   "system_fingerprint": null,
   "usage": {
-   "completion_tokens": 53,
+   "completion_tokens": 51,
    "prompt_tokens": 385,
-   "total_tokens": 438,
+   "total_tokens": 436,
    "completion_tokens_details": {
     "accepted_prediction_tokens": null,
     "audio_tokens": null,

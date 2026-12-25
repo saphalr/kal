@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from . import sarvam
-from .hindi import DAYS, numbers, parse_iso, said_day, said_deadline, said_hours, said_span
+from .hindi import DAYS, numbers, parse_iso, said_day, said_deadline, said_hours, said_span, says_hour
 
 IST = ZoneInfo("Asia/Kolkata")
 
@@ -26,23 +26,23 @@ TASK_SCHEMA = _object(
     window_start=MAYBE_TEXT, window_end=MAYBE_TEXT, days_postponed=MAYBE_INT,
     typical_price_inr={"type": "integer"})
 
-TASK_PROMPT = """You read a customer's spoken Hindi, Hinglish or English request for a home or repair service and fill in a form.
+TASK_PROMPT = """You read a customer's spoken Hindi, Hinglish or English request and fill in a form. It can be anything a local shop or person does for money: a haircut, a cake, a repair, cleaning, tuition, tailoring, food.
 
 Calendar (India time). Now: {now}.
 {calendar}
 
-कल has two meanings. Attached to when someone should come, it is the coming day. Attached to something past ("कल से खराब है"), it is yesterday and says nothing about when to come. आज is always {today}.
+कल has two meanings. Attached to when the customer wants it, it is the coming day. Attached to something past ("कल से खराब है"), it is yesterday and says nothing about when it is wanted. आज is always {today}.
 
 Fields:
-- job: two to four Hindi words for the service, e.g. "AC रिपेयर". null if no task is named.
+- job: two to four everyday Hindi words for the service, e.g. "हेयरकट", "बर्थडे केक" or "AC रिपेयर". Food, paperwork and errands count too. null only if the customer named nothing they want.
 - job_en: the same in English.
-- problem: one short Hindi phrase saying what is wrong, from the customer's words only. null if not said.
-- need_hi: the one short spoken sentence an assistant would say to a shop about this, such as "एक घर का AC ठंडा नहीं कर रहा।", "एक घर में RO की सर्विस करवानी है।" or "एक जगह नल टपक रहा है।" It is the customer's home, so never say मेरा or हमारा. State only what the customer said: add no symptom, brand, price or date. null if no task is named.
-- need_en: the same sentence in English.
+- problem: one short Hindi phrase with what is wrong or what exactly is wanted, from the customer's words only, and never how long it was put off. null if not said.
+- need_hi: the one short spoken sentence an assistant would say to a shop about this, such as "एक ग्राहक को हेयरकट करवाना है।", "एक किलो का चॉकलेट केक चाहिए।", "एक घर का AC ठंडा नहीं कर रहा।" or "एक जगह नल टपक रहा है।" Mention a home only for work done at one. It is for the customer, so never say मेरा or हमारा. State only what the customer said: add no symptom or brand. Leave out the price, the date and the time, and write any other number as a word. null if job is null.
+- need_en: the same sentence in natural English, numbers as words too, such as "A customer wants a haircut."
 - area: the neighbourhood, only if said. Otherwise null.
 - budget_inr: the most the customer will pay, in rupees, only if said. Never guess. Otherwise null.
-- window_start, window_end: when someone should come, as YYYY-MM-DDTHH:MM. सुबह is 08:00 to 12:00, दोपहर 12:00 to 16:00, शाम 16:00 to 20:00, a whole day 08:00 to 20:00. Use exactly these hours unless the customer names a clock time: "सुबह 10 बजे के बाद" is 10:00 to 12:00, "after 5 pm" is 17:00 to 20:00, "सुबह 10 बजे तक" and "by 10 am" are 08:00 to 10:00. Give both ends or neither. A range of days starts on the first day and ends on the last. Both null if the customer did not say when.
-- days_postponed: how many days the problem has existed or the task has been put off. A week is 7, a month is 30. null if not said.
+- window_start, window_end: when the customer wants it (someone comes, an appointment, or it should be ready), as YYYY-MM-DDTHH:MM. सुबह is 08:00 to 12:00, दोपहर 12:00 to 16:00, शाम 16:00 to 20:00, a whole day 08:00 to 20:00. Use exactly these hours unless the customer names a clock time: "सुबह 10 बजे के बाद" is 10:00 to 12:00, "after 5 pm" is 17:00 to 20:00, "सुबह 10 बजे तक" and "by 10 am" are 08:00 to 10:00. Give both ends or neither. A range of days starts on the first day and ends on the last. Both null if the customer did not say when.
+- days_postponed: how many days the problem has existed or the customer has been putting it off. A week is 7, a month is 30. null if not said.
 - typical_price_inr: a fair market price in a big Indian city for this job. Always fill it."""
 
 
@@ -59,6 +59,7 @@ async def extract_task(text, now):
     task = await sarvam.chat(TASK_PROMPT.format(now=f"{now:%Y-%m-%d %H:%M}", today=f"{now:%Y-%m-%d}",
                                                     calendar=calendar(now)),
                              text, TASK_SCHEMA, max_tokens=500, temperature=0)
+    task["job_en"] = task["job_en"] and task["job_en"][0].upper() + task["job_en"][1:]
     if task["budget_inr"] not in numbers(text):
         task["budget_inr"] = None  # not something the customer said
     start, end = parse_iso(task["window_start"]), parse_iso(task["window_end"])
@@ -66,6 +67,8 @@ async def extract_task(text, now):
         start, end = start.replace(hour=8, minute=0), start
     if start and not end:  # "after 5" sometimes comes back with no end
         end = max(start.replace(hour=20, minute=0), start + timedelta(hours=1))
+    if start and end == start and says_hour(text, start):  # "at 6 pm" often comes back as 18:00 to 18:00
+        end = start + timedelta(hours=1)
     if start and end and end <= start:
         start = end = None
     day = said_day(text)
@@ -78,7 +81,9 @@ async def extract_task(text, now):
         start = end = None
     task["window_start"] = start and start.isoformat(timespec="minutes")
     task["window_end"] = end and end.isoformat(timespec="minutes")
-    days = task["days_postponed"] and (said_span(text) or task["days_postponed"])  # it once read "three weeks" as 3
+    if re.search("टाल|टल |देरी|देर ", task["problem"] or ""):
+        task["problem"] = None  # that they put it off is between them and Kal, not for the shop
+    days = 1 if re.search("कल रात से|since (last night|yesterday)", text, re.I) else task["days_postponed"] and (said_span(text) or task["days_postponed"])  # it once read "three weeks" as 3
     task["days_postponed"] = days if days and days > 0 else None
     task["typical_price_inr"] = min(max(task["typical_price_inr"], 200), 20000)
     task["missing_question_hi"] = missing_question(task)
@@ -98,9 +103,9 @@ async def spoken(system, user, english="a faithful English translation"):
 
 QUESTIONS_EN = {
     "कौन सा काम करवाना है?": "What needs doing?",
-    "किसी को कब बुलाऊँ?": "When should they come?",
+    "कब चाहिए?": "When do you want it?",
     "ज़्यादा से ज़्यादा कितने रुपये तक ठीक है?": "What's the most you'd pay?",
-    "किसी को कब बुलाऊँ, और ज़्यादा से ज़्यादा कितने रुपये तक?": "When should they come, and what's the most you'd pay?"}
+    "कब चाहिए, और ज़्यादा से ज़्यादा कितने रुपये तक?": "When do you want it, and what's the most you'd pay?"}
 
 
 def missing_question(task):
@@ -110,9 +115,9 @@ def missing_question(task):
     if task["budget_inr"] and task["window_start"]:
         return None
     if task["budget_inr"]:
-        return "किसी को कब बुलाऊँ?"
+        return "कब चाहिए?"
     return ("ज़्यादा से ज़्यादा कितने रुपये तक ठीक है?" if task["window_start"]
-            else "किसी को कब बुलाऊँ, और ज़्यादा से ज़्यादा कितने रुपये तक?")
+            else "कब चाहिए, और ज़्यादा से ज़्यादा कितने रुपये तक?")
 
 
 SPOKEN = _object(hi=TEXT, en=TEXT)
@@ -128,7 +133,7 @@ Calendar (India time). Now: {now}.
 
 First fill "heard" from LATEST_SHOP_LINE only:
 - price: the rupee amount the shop is now asking, e.g. 980 for "980 रुपये लगेंगे". If the line names a work price and a visit charge, the work price without the visit charge. If the shop names an old price and a new one, the new one. null only if the line names no price of its own.
-- visit_charge: a visit, inspection or travel charge that is added on top, or 0 only if the shop says in this line that nothing is extra. A plain total is not enough. null if this line does not talk about extra charges.
+- visit_charge: a visit, delivery, service or other charge that is added on top, or 0 only if the shop says in this line that nothing is extra. A plain total is not enough. null if this line does not talk about extra charges.
 - slot_iso: the clock time the shop offers, YYYY-MM-DDTHH:MM, only if this line names a clock time. If it offers several, pick the one that best fits the wanted time. For a range, its start. null otherwise.
 - slot_text: the shop's own words for that time, or null.
 - warranty: the shop's own words if a warranty is mentioned, or null.
@@ -152,7 +157,7 @@ KAL_SCHEMA = _object(
                   warranty=MAYBE_TEXT, en=TEXT),
     lines=_object(**{move: SPOKEN for move in LINES}))
 
-SHOP_PROMPT = """You play a shopkeeper answering the phone in a Hindi phone call. You run {name} and you are {owner}, {speaks_as}. The job is: {job}.
+SHOP_PROMPT = """You play a shopkeeper answering the phone in a Hindi phone call. You run {name} and you are {owner}, {speaks_as}. The job is: {job}. Your shop does exactly this kind of work, so talk like someone in that trade.
 {temperament}
 
 - {price_rule}
@@ -178,7 +183,7 @@ async def kal_turn(task, user, now, shop_name, transcript, known, has_other_quot
 async def shopkeeper_line(shop, persona, price, last_price, job, transcript, earlier=()):
     price_rule = (f"Your price is ₹{price} for the work. Do not go lower." if price == last_price else
                   f"You were asking ₹{last_price}. The caller has pushed, so grumble or tease a little and come down to ₹{price}. Not lower.")
-    visit_rule = (f"You also charge a separate visit charge of ₹{persona['visit']} on top. Do not bring it up early. "
+    visit_rule = (f"You also charge ₹{persona['visit']} extra on top, as a visit, delivery or service charge, whichever suits the job. Do not bring it up early. "
                   "Admit it only when the caller asks about extra charges or asks for the total with everything included, "
                   "for the first time after you have quoted a price. Once it is out, any total you agree to includes it."
                   if persona["visit"] else "You have no other charges. Say so if asked.")

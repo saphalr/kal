@@ -17,14 +17,14 @@
   "frequency_penalty": 0.2
  },
  "response": {
-  "id": "20261225_1de8d768-d8ea-49bb-9f10-25c6ddff50b0",
+  "id": "20261225_2ee7e0e2-a9d7-4563-99cd-3c35c9220b1e",
   "choices": [
    {
     "finish_reason": "stop",
     "index": 0,
     "logprobs": null,
     "message": {
-     "content": "रील्स देखकर महीना तो निकल गया, पर एसी नहीं चला! अदालत का हुक्म है, काम आज ही हो।\nThe reels are over, but the AC remains off! The court orders the work done today.",
+     "content": "रील्स कब की ख़त्म हो गईं, पर ये बहाना अभी तक पेंडिंग है! अदालत का हुक्म है, काम आज ही होगा।\nThe reels ended ages ago but this excuse is still buffering! Court orders the repair done today.",
      "refusal": null,
      "reasoning_content": null,
      "role": "assistant",
@@ -32,15 +32,15 @@
     }
    }
   ],
-  "created": 1798180242,
+  "created": 1798183088,
   "model": "sarvam-105b",
   "object": "chat.completion",
   "service_tier": null,
   "system_fingerprint": null,
   "usage": {
-   "completion_tokens": 46,
+   "completion_tokens": 53,
    "prompt_tokens": 385,
-   "total_tokens": 431,
+   "total_tokens": 438,
    "completion_tokens_details": {
     "accepted_prediction_tokens": null,
     "audio_tokens": null,
