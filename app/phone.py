@@ -99,7 +99,7 @@ async def decide_live(job_id, price, visit_charge, slot_iso, transcript):
             "task": task["job"], "budget": budget, "wanted_time": window_hi(start, end, now),
             "latest_quote": {"total": total, "slot": slot_hi(slot, now), "slot_ok": slot_ok},
             "other_quotes": [], "haggles_used": haggles, "last_lines": transcript[-600:]})
-    move, reason = decide.next_move(total, slot_ok, budget, probs, haggles)
+    move, reason = decide.next_move(total, slot_ok, budget, probs, haggles, decide.near_miss(slot, start, end))
     target = decide.haggle_target(total, budget, haggles) if move == "haggle" else None
     if move == "haggle":
         store.update_job(job_id, phone_haggles=haggles + 1)

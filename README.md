@@ -61,6 +61,7 @@ fixed, plain wording, because the model invented health claims in testing.
 What keeps it honest:
 
 - **Numbers never come from the model.** It writes `₹{target}`, and code fills in the amount. A price counts only if a Hindi number parser finds it in the shop's own words.
+- **A good offer at a slightly different time is your call.** Up to two hours off and within budget, Kal stops and asks instead of walking away.
 - **Total means total.** A visit charge mentioned late in the call is added before comparing with the budget.
 - **Shopkeepers can't give orders.** Nothing said on a call can change the budget or skip a rule.
 - **You see every decision**, including when a rule overrules Prism.
@@ -79,30 +80,31 @@ What keeps it honest:
 |---|---|
 | Jobs run | 20 of 20 |
 | Jobs where some shop could meet the budget and time | 19 |
-| Booked | 14 (14 of the 19 possible ones) |
-| Average saving against that shop's opening total | 16% |
+| Booked | 16 (16 of the 19 possible ones) |
+| Average saving against that shop's opening total | 20% |
 | Bookings where the total the shop confirmed was over budget | 0 |
 | Bookings at a wrong time | 0 |
-| Bookings where the simulated shop agreed to less than its script allows (waived its visit charge) | 1 |
+| Bookings where the simulated shop agreed to less than its script allows (waived its visit charge) | 3 |
 | Bookings where Kal's total was higher than the shop's | 0 |
-| Decisions where a rule overrode Prism | 15 of 128 (12%) |
-| Questions put to the customer (nobody answered in this test) | 15 |
+| Decisions where a rule overrode Prism | 13 of 128 (10%) |
+| Questions put to the customer (nobody answered in this test) | 12 |
 | Calls that failed on an API error | 0 |
-| Estimated cost per job, text only | ₹0.26 |
+| Estimated cost per job, text only | ₹0.28 |
 
 Twenty different simulated jobs, ten repairs and ten others such as a haircut, a cake and a tutor, text only, run live on 25 December 2026 with `python scripts/evaluate.py`. Every job is in
 [`docs/evaluation.json`](docs/evaluation.json). How to read it:
 
-- The requests were in Hindi. After this run only the reading of exact times ("at 6 pm") and of delays changed, not the haggling or booking.
+- The requests were in Hindi, and none names an exact hour, so this run does not show how often Kal asks about a slightly different time.
 - It is a small test against simulated shops. The savings depend on how willing I made them to bargain, so they say nothing about real shops.
-- Kal is cautious. It left 5 of the 19 possible jobs unbooked. When it is unsure it asks the customer, and nobody was there to answer.
+- Kal is cautious. It left 3 of the 19 possible jobs unbooked. When it is unsure it asks the customer, and nobody was there to answer.
 - Two older runs each booked one job at a wrong time, because the model gave no usable date. That was fixed before this run.
-  All five runs are listed in [`STATUS.md`](STATUS.md).
+  All six runs are listed in [`STATUS.md`](STATUS.md).
 
 ## Limits
 
 - The Hindi has not been reviewed by a native speaker yet. The judge's jokes are hit and miss.
 - Kal's jokes come from a language model. Some land, some are odd.
+- Kal does not take a delivery address yet. The pretend shops do not need one, a real one would.
 - Simulated shops are more cooperative than real ones, so expect real savings to differ.
 - Speech was tested with synthetic voices, not with real people, noisy rooms or real phones.
 - Reminders on the page need it open in some tab. A phone that locks its screen may pause them.
