@@ -189,7 +189,9 @@ The request body matches the published OpenAPI file. The webhook body follows th
 - You can answer back now. I tried Kal's instructions as text on `sarvam-105b`: 10 short pretend calls (5 situations, twice each). He teased, waited, dropped it
   for a fever, said he is an AI, and stopped after two excuses. Sarvam's phone agent uses its own model, so this is a hint, not proof.
 - Tested against a fake Sarvam server only, in `tests/test_ring.py` and in Chromium. **No real call was made.** `pytest`: `247 passed` offline.
-- Needs from you: Sarvam's identity check, a rented number (₹59 for 30 days) and the agent. All in `docs/phone-reminders.md`.
+- Sarvam's identity check asks for Aadhaar, which you do not have. A Twilio number can be connected to Sarvam instead, with no change to the code.
+  Whether a free Twilio trial is enough is not known yet.
+- Needs from you: the number and the agent. Both ways are in `docs/phone-reminders.md`.
 
 ### The cake order that went wrong
 You asked for a cake delivered at 10 am for ₹700. Kal dropped ₹600 at 9:30 without asking and booked ₹700 at 10. Replaying it showed five faults, all fixed:
