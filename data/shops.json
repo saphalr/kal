@@ -1,20 +1,40 @@
-[
-  {
-    "id": "chauhan", "name": "चौहान एंड संस", "name_en": "Chauhan & Sons", "owner": "चौहान जी",
-    "voice": "mani_hi_conversational", "speaks_as": "a man",
-    "opening_x": 1.4, "floor_x": 0.9, "visit_x": 0, "times": ["11:30", "18:30"],
-    "temperament": "Cheap and always in a rush. Talks in clipped half-sentences, sometimes shouts to his helper Pappu in the middle of a line. Gives in after one or two pushes because he wants to get off the phone."
-  },
-  {
-    "id": "saheli", "name": "सहेली सर्विस", "name_en": "Saheli Services", "owner": "अपर्णा जी",
-    "voice": "aparna_hi_customer", "speaks_as": "a woman (feminine verb forms: करती हूँ, भेज दूँगी)",
-    "opening_x": 2.0, "floor_x": 1.3, "visit_x": 0, "times": ["10:00", "13:00", "17:00", "19:00"],
-    "temperament": "Expensive, very polite and proud of trained staff and good work. Explains why quality costs more. Comes down only a little, gracefully."
-  },
-  {
-    "id": "fatafat", "name": "फटाफट सर्विस", "name_en": "Fatafat Services", "owner": "मनोज भाई",
-    "voice": "tarun_hi_conversational", "speaks_as": "a man",
-    "opening_x": 1.2, "floor_x": 0.85, "visit_x": 0.35, "times": ["09:30", "16:00", "18:00"],
-    "temperament": "Smooth, chatty salesman who calls everyone भाई साहब. Says his rate is the lowest in town."
+{
+  "characters": [
+    {
+      "id": "chauhan", "name": "चौहान एंड संस", "name_en": "Chauhan & Sons", "owner": "चौहान जी",
+      "voice": "mani_hi_conversational", "speaks_as": "a man",
+      "opening_x": 1.4, "floor_x": 0.9, "visit_x": 0, "times": ["11:30", "18:30"],
+      "temperament": "Cheap and always in a rush. Talks in clipped half-sentences, sometimes shouts to his helper Pappu in the middle of a line. Gives in after one or two pushes because he wants to get off the phone."
+    },
+    {
+      "id": "saheli", "name": "सहेली सर्विस", "name_en": "Saheli Services", "owner": "अपर्णा जी",
+      "voice": "aparna_hi_customer", "speaks_as": "a woman (feminine verb forms: करती हूँ, भेज दूँगी)",
+      "opening_x": 2.0, "floor_x": 1.3, "visit_x": 0, "times": ["10:00", "13:00", "17:00", "19:00"],
+      "temperament": "Expensive, very polite and proud of trained staff and good work. Explains why quality costs more. Comes down only a little, gracefully."
+    },
+    {
+      "id": "fatafat", "name": "फटाफट सर्विस", "name_en": "Fatafat Services", "owner": "मनोज भाई",
+      "voice": "tarun_hi_conversational", "speaks_as": "a man",
+      "opening_x": 1.2, "floor_x": 0.85, "visit_x": 0.35, "times": ["09:30", "16:00", "18:00"],
+      "temperament": "Smooth, chatty salesman who calls everyone भाई साहब. Says his rate is the lowest in town."
+    }
+  ],
+  "trades": {
+    "bakery": [["मैदा महल", "Maida Mahal", "बंसल जी"], ["फूँक मारो केक्स", "Phoonk Maro Cakes", "रीना जी"], ["क्रीम राजा", "Cream Raja", "सोनू भाई"]],
+    "meals": [["भूख हड़ताल भोजनालय", "Bhookh Hartal Bhojanalay", "पाठक जी"], ["थाली वाली", "Thali Wali", "सरिता जी"], ["गरमा गरम किचन", "Garma Garam Kitchen", "पिंटू भाई"]],
+    "flowers_gifts": [["फूल पत्ती हाउस", "Phool Patti House", "माली जी"], ["गुलाब दीदी", "Gulab Didi", "मीना जी"], ["गुलदस्ता जंक्शन", "Guldasta Junction", "राजू भाई"]],
+    "salon_beauty": [["कैंची कुमार", "Kainchi Kumar", "कुमार जी"], ["रूप रंग पार्लर", "Roop Rang Parlour", "पूजा जी"], ["चकाचक स्टाइल", "Chakachak Style", "विक्की भाई"]],
+    "plumbing": [["टपक बंद प्लंबर्स", "Tapak Band Plumbers", "यादव जी"], ["नल रानी", "Nal Rani", "कविता जी"], ["पानी पानी प्लंबिंग", "Paani Paani Plumbing", "गुड्डू भाई"]],
+    "electrical": [["झटका नहीं इलेक्ट्रिकल्स", "Jhatka Nahi Electricals", "वर्मा जी"], ["बिजली बहन", "Bijli Behen", "रेखा जी"], ["करंट अफ़ेयर्स", "Current Affairs Electric", "बबलू भाई"]],
+    "appliance_repair": [["फिर से चालू", "Phir Se Chalu Repairs", "सक्सेना जी"], ["मशीन दीदी", "Machine Didi", "सुनीता जी"], ["ठोक पीट सर्विस", "Thok Peet Service", "अनिल भाई"]],
+    "cleaning": [["झाड़ू जंक्शन", "Jhaadu Junction", "रावत जी"], ["चमक दीदी", "Chamak Didi", "ललिता जी"], ["धूल चटाओ", "Dhool Chatao Cleaners", "छोटू भाई"]],
+    "home_improvement": [["हथौड़ा ब्रदर्स", "Hathoda Brothers", "विश्वकर्मा जी"], ["घर सुधार दीदी", "Ghar Sudhaar Didi", "नीलम जी"], ["ठीक ठाक वर्क्स", "Theek Thaak Works", "इमरान भाई"]],
+    "clothes": [["नाप तोल टेलर्स", "Naap Tol Tailors", "मास्टर जी"], ["सिलाई रानी", "Silai Rani", "शबनम जी"], ["बटन और काज", "Button & Kaaj", "सलीम भाई"]],
+    "tuition": [["रट्टा नहीं ट्यूशन", "Ratta Nahi Tuitions", "मिश्रा जी"], ["शोभा मैम क्लासेस", "Shobha Ma'am's Classes", "शोभा जी"], ["पास हो जाओगे", "Pass Ho Jaoge Tutors", "अमित भाई"]],
+    "vehicle": [["पंक्चर राजा", "Puncture Raja", "सिंह जी"], ["गाड़ी दीदी", "Gaadi Didi", "हरप्रीत जी"], ["चक्का चालू मोटर्स", "Chakka Chalu Motors", "रिंकू भाई"]],
+    "pets": [["दुम हिलाओ", "Dum Hilao Pet Care", "डिसूज़ा जी"], ["पूँछ पार्लर", "Poonchh Parlour", "नताशा जी"], ["भौ भौ स्पा", "Bhau Bhau Spa", "जॉनी भाई"]],
+    "photos_events": [["ज़रा मुस्कुराओ स्टूडियो", "Zara Muskurao Studio", "कपूर जी"], ["क्लिक दीदी", "Click Didi", "अंजलि जी"], ["बाजा बजाओ इवेंट्स", "Baaja Bajao Events", "लकी भाई"]],
+    "paperwork": [["लिफ़ाफ़ा सर्विस", "Lifafa Services", "तिवारी जी"], ["फ़ॉर्म वाली दीदी", "Form Wali Didi", "संगीता जी"], ["ठप्पा केंद्र", "Thappa Kendra", "दीपक भाई"]],
+    "health": [["ठीक हो जाओ क्लिनिक", "Theek Ho Jao Clinic", "नायर जी"], ["तबियत क्लिनिक", "Tabiyat Clinic", "फ़रीदा जी"], ["आराम क्लिनिक", "Aaram Clinic", "जोशी जी"]]
   }
-]
+}

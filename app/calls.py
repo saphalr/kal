@@ -1,18 +1,17 @@
 """One call loop. The mode only changes who answers: a simulated shopkeeper or a human in the browser."""
 import asyncio
-import json
 import logging
 import random
 import re
 import time
 from datetime import datetime, timedelta
-from pathlib import Path
 
 from . import brain, decide, sarvam, store
 from .hindi import amounts, numbers, parse_iso, says_hour, says_price, slot_en, slot_hi, window_en, window_hi
 
 log = logging.getLogger("kal")
-SHOPS = json.loads((Path(__file__).parent.parent / "data" / "shops.json").read_text(encoding="utf-8"))
+SHOPS = brain.SHOP_DATA["characters"]
+HOURS = ["09:30", "10:00", "11:30", "13:00", "16:00", "17:00", "18:30", "19:00"]
 KAL_VOICE = "aditya_hi_conversational"
 MAX_LINES = 8
 ASK_SECONDS = 60
@@ -83,16 +82,29 @@ def fill(move, line, values):
     return {"hi": put(line["hi"], 0), "en": put(line["en"], 1)}
 
 
-SAID_WHEN = (re.compile(r"(?:(?:आज|कल|परसों)\s+)?(?:(?:सुबह|दोपहर|शाम|रात)\s+)?(?:साढ़े\s+|सवा\s+|पौने\s+)?\S+\s+बजे\s*(?:तक\s+)?"),
-             re.compile(r"(?:\s+(?:today|tonight|tomorrow))?(?:\s+(?:at|by|around|before|after))?\s+\d[\d:]*\s*[ap]\.?m\b", re.I))
+SAID_WHEN = (re.compile(r"(?:(?:आज|कल|परसों)\s+)?(?:(?:सुबह|दोपहर|शाम|रात)\s+)?(?:साढ़े\s+|सवा\s+|पौने\s+)?\S+\s+बजे\s*(?:तक\s+)?"
+                        r"|(?:आज|कल|परसों)\s+(?:(?:सुबह|दोपहर|शाम|रात)\s+)?(?:(?:को|में|के लिए|तक)\s+)?"),
+             re.compile(r"(?:\s+(?:today|tonight|tomorrow))?(?:\s+(?:at|by|around|before|after))?\s+\d[\d:]*\s*[ap]m\b"
+                        r"|(?:\s+(?:for|by))?\s+(?:today|tonight|tomorrow)(?:\s+(?:morning|afternoon|evening|night))?\b", re.I))
 
 
 def _need(task):
     """The request in one sentence. The question after it names the time, so a time in here is taken out."""
-    hi, en = (rx.sub("", task[key] or "") for rx, key in zip(SAID_WHEN, ("need_hi", "need_en")))
+    hi, en = (rx.sub("", re.match(r"[^।.?!]*[।.?!]?", task[key] or "")[0]) for rx, key in zip(SAID_WHEN, ("need_hi", "need_en")))
     if not hi or not en or any(n >= 13 for n in numbers(hi)) or re.search(r"[\d{}]|मेर[ाीे]|हमार[ाीे]", hi + en):
         return {"hi": f"{task['job']} का काम है।", "en": f"It's about {task['job_en']}."}
     return {"hi": hi, "en": en}
+
+
+def shops_for(task, dice=random):
+    """The same three characters behind names that fit the job, with new prices, extra charges and free hours each time."""
+    names = brain.SHOP_DATA["trades"].get(task.get("trade")) or [(s["name"], s["name_en"], s["owner"]) for s in SHOPS]
+    shops = [{**s, "name": name, "name_en": name_en, "owner": owner,
+              "opening_x": s["opening_x"] * dice.uniform(0.85, 1.2), "floor_x": s["floor_x"] * dice.uniform(0.9, 1.1),
+              "visit_x": dice.choice([0, 0.25, 0.4]) if s["visit_x"] else 0,
+              "times": sorted(dice.sample(HOURS, 3))} for s, (name, name_en, owner) in zip(SHOPS, names)]
+    dice.shuffle(shops)
+    return shops
 
 
 class SimKeeper:
@@ -329,9 +341,10 @@ async def call_back(job, shop, keeper, quote):
     return booked
 
 
-async def run_job(job, shops=SHOPS, keeper=SimKeeper):
+async def run_job(job, shops=None, keeper=SimKeeper):
     """Call every shop at once, pick one, call it back and book. Always ends with a "done" event."""
     started = time.time()
+    shops = shops or shops_for(job.task)
     booked = None
     try:
         job.emit("status", status="calling")

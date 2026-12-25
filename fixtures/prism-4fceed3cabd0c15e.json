@@ -1,0 +1,66 @@
+{
+ "request": {
+  "model": "sarvam-prism",
+  "state": {
+   "request": "washing machine ek mahine se kharab hai, parso subah koi aa jaye, budget 1200"
+  },
+  "questions": {
+   "trade": {
+    "type": "choice",
+    "instructions": "Which kind of shop does what this customer wants?",
+    "criteria": {
+     "bakery": "Cakes and sweets",
+     "meals": "Cooked food, pizza, a cook, catering",
+     "flowers_gifts": "Flowers and gifts",
+     "salon_beauty": "Haircut, make-up, mehndi, massage",
+     "plumbing": "Taps, pipes, water tanks",
+     "electrical": "Wiring, fans, lights",
+     "appliance_repair": "AC, fridge, washing machine, RO, phone or laptop repair",
+     "cleaning": "Cleaning rooms or sofas, pest control",
+     "home_improvement": "Carpenter, painter, locks, moving house",
+     "clothes": "Tailoring, laundry, ironing",
+     "tuition": "Any teacher or tutor",
+     "vehicle": "Car or bike repair and washing",
+     "pets": "Pet care",
+     "photos_events": "Photos, music, parties",
+     "paperwork": "Forms, agreements, passport, taxes",
+     "health": "Doctor or dentist",
+     "other": "None of the others"
+    }
+   }
+  }
+ },
+ "response": {
+  "model": "sarvam-prism",
+  "answers": {
+   "trade": {
+    "type": "choice",
+    "choice": "appliance_repair",
+    "confidence": 0.9395537301898003,
+    "probabilities": {
+     "bakery": 0.003484968561679125,
+     "meals": 0.0036293829325586557,
+     "flowers_gifts": 0.0035014920867979527,
+     "salon_beauty": 0.0033964565955102444,
+     "plumbing": 0.003109495621174574,
+     "electrical": 0.003956948406994343,
+     "appliance_repair": 0.943109393119812,
+     "cleaning": 0.0032953256741166115,
+     "home_improvement": 0.004321390762925148,
+     "clothes": 0.003873610869050026,
+     "tuition": 0.0033813053742051125,
+     "vehicle": 0.0033789845183491707,
+     "pets": 0.0031238102819770575,
+     "photos_events": 0.003448890056461096,
+     "paperwork": 0.003718003397807479,
+     "health": 0.0033631930127739906,
+     "other": 0.003907329402863979
+    }
+   }
+  },
+  "usage": {
+   "input_tokens": 317,
+   "output_tokens": 0
+  }
+ }
+}
