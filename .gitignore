@@ -3,6 +3,7 @@ __pycache__/
 .pytest_cache/
 .env
 data/*.db*
+data/kal.key
 data/audio/
 data/spend.json
 node_modules/

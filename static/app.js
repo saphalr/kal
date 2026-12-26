@@ -36,7 +36,7 @@ function speakLanguage(to) {
 }
 
 /* ---------- screens and messages ---------- */
-const SCREENS = ["home", "court", "card", "calls", "done", "shop", "remind"];
+const SCREENS = ["home", "court", "card", "calls", "done", "shop", "remind", "me"];
 function show(name) {
   for (const s of SCREENS) $(s).hidden = s !== name;
   document.body.dataset.screen = name;
@@ -59,6 +59,7 @@ const ERRORS = {
   "phone list": ["यह नंबर मेरी लिस्ट में नहीं है। देश का कोड भी लिखिए, जैसे +91।", "That number isn’t on my list. Try it with the country code, like +91."],
   "phone limit": ["आज के फ़ोन पूरे हो गए। कल फिर।", "That’s all my calls for today."],
   "phone failed": ["फ़ोन नहीं लगा।", "The call didn’t go through."],
+  "bad number": ["यह फ़ोन नंबर नहीं लगता। देश का कोड भी लिखिए, जैसे +91।", "That doesn’t look like a phone number. Try it with the country code, like +91."],
   "not found": ["यह याद अब मेरे पास नहीं है। फिर से बता दीजिए।", "I’ve lost that one. Tell me again."],
   other: ["कुछ गड़बड़ हो गई। एक बार और कोशिश कीजिए।", "Something broke on my end. Try that again."],
 };
@@ -275,6 +276,7 @@ function showCard() {
   ].filter(Boolean));
   $("go-form").hidden = !task.job;
   $("budget").value = task.budget_inr ?? "";
+  $("name").value ||= profile?.name || "";
   consent();
 }
 function consent() {
@@ -633,6 +635,50 @@ async function reveal(me, fresh) {
   game = null;
 }
 
+/* ---------- the profile: kept on the server, opened by a cookie this page cannot read ---------- */
+let profile = null;
+function meet(p) {
+  profile = p;
+  if (p) speakLanguage(p.lang);
+  const first = p?.name.split(" ")[0];
+  put($("open-me"), first || "प्रोफ़ाइल", first || "Profile");
+  $("open-me").setAttribute("aria-label", pick(`${first || ""} प्रोफ़ाइल`.trim(), `${first || ""} Profile`.trim()));
+  $("forget-me").hidden = !p;
+}
+const saveMe = async (details) => meet((await api("/api/profile", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(details) })).profile);
+function openMe() {
+  stopSound();
+  run = game = null;
+  for (const k of ["name", "number", "area"]) $(`me-${k}`).value = profile?.[k] || "";
+  $("me-lang").value = lang;
+  show("me");
+}
+$("open-me").onclick = $("privacy").onclick = openMe;
+$("leave-me").onclick = () => show("home");
+$("me-form").onsubmit = (e) => {
+  e.preventDefault();
+  busy(e.submitter, async () => {
+    try { await saveMe({ name: $("me-name").value, number: $("me-number").value, area: $("me-area").value, lang: $("me-lang").value }); } catch (err) { return notice(err.message); }
+    $("name").value = $("phone-number").value = ""; // filled from the new details next time
+    show("home");
+    announce("याद रख लिया।", "Got it, I’ll remember.");
+  });
+};
+$("forget-me").onclick = (e) => {
+  if (!confirm(pick("आपकी जानकारी, काम और याद दिलाने वाली सारी बातें मिटा दूँ? यह वापस नहीं आएगा। प्रोफ़ाइल बनाने से पहले के काम एक दिन में मिटेंगे।", "Delete your details, your jobs and all your reminders? This can’t be undone. Jobs from before you made a profile go within a day."))) return;
+  busy(e.currentTarget, async () => {
+    try {
+      for (const r of [...reminders]) await forget(r); // also those made before there was a profile
+      await api("/api/profile", { method: "DELETE" });
+    } catch (err) { return notice(err.message); }
+    current = null;
+    $("name").value = $("phone-number").value = "";
+    meet(null);
+    show("home");
+    announce("सब मिटा दिया।", "All gone.");
+  });
+};
+
 /* ---------- reminders: the list and the clock live in this browser ---------- */
 const MINUTE = 60e3;
 let reminders = [];
@@ -649,6 +695,7 @@ function keepReminders() {
       el("div", {}, put(el("b"), r.label.hi, r.label.en), t(`${r.when.hi}। ${how[0]}`, `${upper(r.when.en)}. ${how[1]}`)),
       r.phone ? act("अभी फ़ोन करो", "Ring me now", (e) => busy(e.currentTarget, () => phoneMe(r, true))) : act("अभी सुनाओ", "Try it now", () => comeWith(r)), act("हटाओ", "Forget it", () => forget(r)));
   }));
+  $("phone-number").value ||= profile?.number || "";
   $("phone-form").hidden = !reminders.some((r) => r.canPhone && !r.phone);
   $("keep-open").hidden = reminders.length > 0 && reminders.every((r) => r.phone);
 }
@@ -662,10 +709,11 @@ async function phoneMe(r, now) {
   keepReminders();
 }
 function forget(r) {
-  if (r.id) fetch(`/api/remind/${r.id}`, { method: "DELETE" });
+  const gone = r.id && fetch(`/api/remind/${r.id}`, { method: "DELETE" });
   reminders = reminders.filter((x) => x !== r);
   if (due === r) goBack();
   keepReminders();
+  return gone;
 }
 function openReminders() {
   stopSound();
@@ -805,7 +853,12 @@ async function share(file) {
 /* ---------- wiring ---------- */
 for (const node of document.querySelectorAll("[data-hi]")) node.dataset.en = node.textContent.trim();
 speakLanguage(lang);
-$("lang").onclick = () => speakLanguage(lang === "hi" ? "en" : "hi");
+$("lang").onclick = () => {
+  speakLanguage(lang === "hi" ? "en" : "hi");
+  if (profile) saveMe({ ...profile, lang }).catch(() => {}); // the page has switched either way
+};
+meet(null);
+api("/api/profile").then((r) => r.profile && meet(r.profile)).catch(() => {});
 async function busy(button, work) {
   button.disabled = true;
   try { await work(); } finally { button.disabled = false; }

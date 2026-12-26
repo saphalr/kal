@@ -36,10 +36,14 @@ def clean(number):
     return f"+91{number}" if re.fullmatch(r"[6-9]\d{9}", number) else number
 
 
+def is_number(number):
+    return bool(re.fullmatch(r"\+[1-9]\d{7,14}", number))
+
+
 def check(number):
     if not ready():
         raise Refused("phone off")
-    if not re.fullmatch(r"\+[1-9]\d{7,14}", number) or number not in guests():
+    if not is_number(number) or number not in guests():
         raise Refused("phone list")
 
 

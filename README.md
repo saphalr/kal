@@ -113,12 +113,14 @@ Twenty different simulated jobs, ten repairs and ten others such as a haircut, a
 - Reminders by phone call are off until the owner sets them up, and ring only numbers on the owner's list. They were tested against a fake
   Sarvam server only, not a real phone. The server has to be running at that time. One ring, no second try if nobody picks up.
 - One live run at a time; others wait in a queue. Three live runs per visitor per hour, and a daily spending cap (`SARVAM_DAILY_BUDGET_INR`, default ₹150).
+- An optional profile (name, number, area, language) fills in the forms. No password: it belongs to one browser and goes after 30 days without a visit.
+- What people say and type is encrypted in the database. Spoken audio files are not.
 - Jobs are deleted after 24 hours, reminders when they are over. Voice recordings are sent to Sarvam for transcription and never saved by this app.
 
 ## Deploy
 
-The `Dockerfile` runs one worker, on purpose: the queue and the limits live in memory. Set `SARVAM_API_KEY`, and set `FORWARDED_ALLOW_IPS` to your
-proxy's address so limits apply per visitor. Mount a volume at `/srv/store` to keep the spending record across restarts.
+Step by step, with what is and is not protected: [`docs/deploy.md`](docs/deploy.md). The `Dockerfile` runs one worker, on purpose: the queue and the
+limits live in memory.
 Reminders that ring your phone: [`docs/phone-reminders.md`](docs/phone-reminders.md).
 Real calls to shops: [`docs/phone-setup.md`](docs/phone-setup.md).
 
