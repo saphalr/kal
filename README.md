@@ -98,7 +98,6 @@ Twenty different simulated jobs, ten repairs and ten others such as a haircut, a
 - It is a small test against simulated shops. The savings depend on how willing I made them to bargain, so they say nothing about real shops.
 - Kal is cautious. It left 3 of the 19 possible jobs unbooked. When it is unsure it asks the customer, and nobody was there to answer.
 - Two older runs each booked one job at a wrong time, because the model gave no usable date. That was fixed before this run.
-  All seven runs are listed in [`STATUS.md`](STATUS.md).
 
 ## Limits
 
