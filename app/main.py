@@ -1,5 +1,6 @@
 """Routes, rate limits and static files."""
 import asyncio
+import secrets
 import time
 from collections import defaultdict, deque
 from contextlib import asynccontextmanager
@@ -8,7 +9,7 @@ from pathlib import Path
 from typing import Literal
 
 from fastapi import Body, FastAPI, File, Form, Header, HTTPException, Request, UploadFile
-from fastapi.responses import FileResponse, Response
+from fastapi.responses import FileResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 
@@ -17,8 +18,10 @@ from .hindi import parse_iso, reminder_time, window_en, window_hi
 
 STATIC = Path(__file__).parent.parent / "static"
 MAX_UPLOAD = 1_000_000
+MAX_BODY = 1_200_000  # an upload and its form fields
+COOKIE = "kal_me"
 AUDIO_TYPES = {"audio/webm": "webm", "audio/ogg": "ogg", "audio/mp4": "mp4", "audio/mpeg": "mp3", "audio/wav": "wav"}
-LIMITS = {"run": 3, "understand": 20, "game": 6, "speak": 60, "phone": 10}  # per visitor per hour
+LIMITS = {"run": 3, "understand": 20, "game": 6, "speak": 60, "phone": 10, "profile": 30}  # per visitor per hour
 
 _visits = defaultdict(deque)
 _tasks = set()
@@ -30,6 +33,8 @@ _audio_locks = defaultdict(asyncio.Lock)
 
 @asynccontextmanager
 async def lifespan(_):
+    store.spent()  # opens the database, so a missing or wrong key stops the start
+
     async def purge_hourly():
         while True:
             store.purge()
@@ -50,9 +55,16 @@ app = FastAPI(title="Kal", lifespan=lifespan, docs_url=None, redoc_url=None, ope
 
 @app.middleware("http")
 async def headers(request: Request, call_next):
-    response = await call_next(request)
+    if store.online() and request.headers.get("x-forwarded-proto") == "http":
+        return RedirectResponse(request.url.replace(scheme="https"), 308)
+    size = request.headers.get("content-length", "0")
+    chunked = "transfer-encoding" in request.headers and not request.url.path.startswith(("/hooks/", "/tools/"))
+    response = Response(status_code=413) if chunked or not size.isdecimal() or int(size) > MAX_BODY else await call_next(request)
     response.headers["Content-Security-Policy"] = (
-        "default-src 'self'; media-src 'self' blob:; img-src 'self' blob: data:; frame-ancestors 'none'; base-uri 'none'")
+        "default-src 'self'; media-src 'self' blob:; img-src 'self' blob: data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
+    response.headers["Permissions-Policy"] = "microphone=(self), camera=(), geolocation=()"
+    if store.online():
+        response.headers["Strict-Transport-Security"] = "max-age=31536000"
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "no-referrer"  # job ids are secrets
     response.headers["Cache-Control"] = "no-cache"
@@ -82,9 +94,20 @@ def keep(work):
     task.add_done_callback(_tasks.discard)
 
 
-def job_or_404(job_id):
+def me(request):
+    secret = request.cookies.get(COOKIE)
+    return secret and store.profile_id(secret)
+
+
+def owner(request):
+    """Whose job this will be: nobody's without a saved profile."""
+    return me(request) if store.get_profile(me(request) or "") else None
+
+
+def job_or_404(job_id, request=None):
+    """With a request, a job made with a profile opens only for that profile."""
     job = store.get_job(job_id)
-    if not job:
+    if not job or request and store.owner_of(job_id) not in (None, me(request)):
         raise HTTPException(404, "not found")
     return job
 
@@ -119,18 +142,20 @@ async def understand(request: Request, audio: UploadFile | None = File(None), te
                      job_id: str | None = Form(None)):
     """Read a voice note. With job_id, the words answer Kal's one question about an earlier note."""
     limit(request, "understand")
-    earlier = job_or_404(job_id) if job_id else None
+    earlier = job_or_404(job_id, request) if job_id else None
     if earlier and earlier.get("started"):
         raise HTTPException(409, "already started")
     said = await heard(audio, text)
     full = f"{earlier['text']}\nसवाल: {earlier['task']['missing_question_hi']}\nजवाब: {said}" if earlier else said
     task = await brain.extract_task(full, brain.india_now())
+    if not task["area"] and task.get("who") != "user" and (profile := store.get_profile(me(request) or "")):
+        task["area"] = profile["area"] or None
     if earlier:
         if task["job"]:
             task["missing_question_hi"] = task["missing_question_en"] = None  # only ever one question
         store.update_job(job_id, text=full, task=task)
     else:
-        job_id = store.new_job({"text": said, "task": task})
+        job_id = store.new_job({"text": said, "task": task}, owner(request))
     return {"job_id": job_id, "said": said, "task": public_task(task)}
 
 
@@ -141,7 +166,7 @@ JUDGE_VOICE = "advait_hi_character"
 async def court(request: Request, job_id: str = Form(), audio: UploadFile | None = File(None), text: str | None = Form(None)):
     """बहाना कोर्ट: optional, and never a joke about something painful."""
     limit(request, "understand")
-    job = job_or_404(job_id)
+    job = job_or_404(job_id, request)
     if job.get("game"):
         raise HTTPException(404, "not found")
     reason = await heard(audio, text)
@@ -165,7 +190,7 @@ async def remind(request: Request, audio: UploadFile | None = File(None), text: 
         raise HTTPException(422, "far")
     label, *lines = await brain.write_reminder(said)
     until = min(until or first + timedelta(days=1), first + timedelta(days=1))
-    job_id = store.new_job({"text": said, "started": True, "task": {}, "lines": lines})  # "started": there is no chore to run
+    job_id = store.new_job({"text": said, "started": True, "task": {}, "lines": lines}, owner(request))  # "started": there is no chore to run
     due = time.time() + (first - now).total_seconds()
     store.add_reminder(job_id, due, every, due + (until - first).total_seconds())
     okay = {"hi": f"ठीक है, {hi} याद दिलाऊँगा।", "en": f"Got it. I'll ring you {en}."}
@@ -185,6 +210,7 @@ class MyPhone(BaseModel):
 async def remind_by_phone(job_id: str, body: MyPhone, request: Request):
     """The customer's own number, for this reminder only. With now, ring once straight away as a test."""
     limit(request, "phone")
+    job_or_404(job_id, request)
     number = ring.clean(body.number) or store.get_number(job_id) or ""
     try:
         ring.check(number)
@@ -198,8 +224,52 @@ async def remind_by_phone(job_id: str, body: MyPhone, request: Request):
 
 
 @app.delete("/api/remind/{job_id}")
-async def forget_reminder(job_id: str):
+async def forget_reminder(job_id: str, request: Request):
+    job_or_404(job_id, request)
     store.drop_reminder(job_id)
+    return {"ok": True}
+
+
+class Profile(BaseModel):
+    name: str = Field("", max_length=40)
+    number: str = Field("", max_length=30)
+    area: str = Field("", max_length=60)
+    lang: Literal["hi", "en"] = "en"
+
+
+def remember(response, secret):
+    response.set_cookie(COOKIE, secret, max_age=store.KEEP_PROFILE, httponly=True, samesite="strict", secure=store.online())
+
+
+@app.get("/api/profile")
+async def read_profile(request: Request, response: Response):
+    profile = store.get_profile(me(request) or "")
+    if profile:
+        remember(response, request.cookies[COOKIE])  # another 30 days
+    return {"profile": profile}
+
+
+@app.put("/api/profile")
+async def save_profile(body: Profile, request: Request, response: Response):
+    """No password: the secret cookie in this browser is the only way in."""
+    limit(request, "profile")
+    number = ring.clean(body.number)
+    if number and not ring.is_number(number):
+        raise HTTPException(422, "bad number")
+    # A cookie we do not know is never adopted, so nobody can plant one and read the profile later.
+    known = store.get_profile(me(request) or "")
+    secret = request.cookies[COOKIE] if known else secrets.token_urlsafe(32)
+    profile = {"name": " ".join(body.name.split()), "number": number, "area": " ".join(body.area.split()), "lang": body.lang}
+    store.set_profile(store.profile_id(secret), profile)
+    remember(response, secret)
+    return {"profile": profile}
+
+
+@app.delete("/api/profile")
+async def delete_profile(request: Request, response: Response):
+    if me(request):
+        store.forget_person(me(request))
+    response.delete_cookie(COOKIE, httponly=True, samesite="strict", secure=store.online())
     return {"ok": True}
 
 
@@ -211,7 +281,7 @@ class Start(BaseModel):
 @app.post("/api/jobs/{job_id}/start")
 async def start(job_id: str, body: Start, request: Request):
     """The tap on "कॉल करो": permission to call, and to book within this budget and time."""
-    job = job_or_404(job_id)
+    job = job_or_404(job_id, request)
     if job.get("started") or not job["task"]["job"] or job["task"].get("who") == "user":
         raise HTTPException(409, "cannot start")
     limit(request, "run")
@@ -239,8 +309,8 @@ async def start(job_id: str, body: Start, request: Request):
 
 
 @app.get("/api/jobs/{job_id}")
-async def read_job(job_id: str, after: int = 0):
-    job = job_or_404(job_id)
+async def read_job(job_id: str, request: Request, after: int = 0):
+    job = job_or_404(job_id, request)
     if job.get("game"):
         raise HTTPException(404, "not found")
     return {"task": public_task(job["task"]), "events": store.events(job_id, after), "running": job_id in calls.Job.running}
@@ -252,8 +322,8 @@ class Answer(BaseModel):
 
 
 @app.post("/api/jobs/{job_id}/answer")
-async def answer(job_id: str, body: Answer):
-    job_or_404(job_id)
+async def answer(job_id: str, body: Answer, request: Request):
+    job_or_404(job_id, request)
     run = calls.Job.running.get(job_id)
     future = run and run.waiting.get(body.call)
     if not future or future.done():
@@ -263,15 +333,19 @@ async def answer(job_id: str, body: Answer):
 
 
 @app.get("/api/audio/{line_id}")
-async def audio(line_id: str):
+async def audio(line_id: str, request: Request):
     """Speech is made only when somebody listens, then cached."""
     line = store.get_line(line_id)
     if not line:
         raise HTTPException(404, "not found")
+    job_or_404(line["job_id"], request)
     path = store.audio_path(line_id)
     async with _audio_locks[line_id]:
         if not path.exists():
-            path.write_bytes(await sarvam.speak(line["text"], line["speaker"]))
+            speech = await sarvam.speak(line["text"], line["speaker"])
+            if not store.get_line(line_id):  # deleted while it was being made
+                raise HTTPException(404, "not found")
+            path.write_bytes(speech)
     _audio_locks.pop(line_id, None)
     return FileResponse(path, media_type="audio/mpeg")
 
@@ -379,8 +453,8 @@ def _ics(text):
 
 
 @app.get("/api/jobs/{job_id}/booking.ics")
-async def booking_ics(job_id: str):
-    task = job_or_404(job_id)["task"]
+async def booking_ics(job_id: str, request: Request):
+    task = job_or_404(job_id, request)["task"]
     booked = next((e.get("booked") for e in store.events(job_id) if e["type"] == "done"), None)
     if not booked:
         raise HTTPException(404, "nothing booked")

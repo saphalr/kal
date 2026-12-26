@@ -79,7 +79,7 @@ def test_audio_is_made_once(client, monkeypatch):
         made.append(text)
         return b"mp3"
     monkeypatch.setattr(sarvam, "speak", speak)
-    line = store.add_line("job", "नमस्ते", "v")
+    line = store.add_line(store.new_job({"text": ""}), "नमस्ते", "v")
     assert [client.get(f"/api/audio/{line}").content for _ in range(2)] == [b"mp3", b"mp3"] and made == ["नमस्ते"]
 
 

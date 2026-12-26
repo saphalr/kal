@@ -14,7 +14,8 @@
 <!-- Text is English in the markup and Hindi in data-hi. app.js swaps them. -->
 <header class="board">
   <button class="brand" id="go-home"><b data-hi="कल">Kal</b><span data-hi="फ़ोन मैं कर देता हूँ">makes the call</span></button>
-  <button class="lang" id="lang" aria-label="Switch language / भाषा बदलिए"><span lang="en">English</span><span lang="hi">हिन्दी</span></button>
+  <div class="top"><button class="me" id="open-me"></button>
+  <button class="lang" id="lang" aria-label="Switch language / भाषा बदलिए"><span lang="en">English</span><span lang="hi">हिन्दी</span></button></div>
 </header>
 <main>
   <p class="notice" id="notice" role="alert" hidden></p>
@@ -171,6 +172,32 @@
     </div>
   </section>
 
+  <section id="me" class="room" hidden>
+    <span class="seat"></span>
+    <div>
+      <h2 tabindex="-1" data-hi="आप कौन?">Who’s asking?</h2>
+      <p data-hi="एक बार बता दीजिए, फिर हर बार नहीं पूछूँगा। सब कुछ वैकल्पिक है, पासवर्ड भी नहीं चाहिए।">Tell me once and I’ll stop asking. Fill in as much as you like. No password.</p>
+      <form id="me-form">
+        <div class="fields">
+          <label><span data-hi="नाम">Name</span><input id="me-name" maxlength="40" autocomplete="name"></label>
+          <label><span data-hi="फ़ोन नंबर">Phone number</span><input id="me-number" type="tel" maxlength="30" autocomplete="tel" placeholder="+91 98765 43210"></label>
+          <label><span data-hi="इलाक़ा">Your area</span><input id="me-area" maxlength="60" autocomplete="off" placeholder="Lajpat Nagar"></label>
+          <label><span data-hi="भाषा">Language</span><select id="me-lang"><option value="en" lang="en">English</option><option value="hi" lang="hi">हिन्दी</option></select></label>
+        </div>
+        <button class="red" data-hi="याद रखो">Remember me</button>
+        <button class="quiet-button" type="button" id="forget-me" data-hi="मेरा सब कुछ मिटाओ" hidden>Delete everything about me</button>
+      </form>
+      <h3 data-hi="मैं क्या रखता हूँ">What I keep</h3>
+      <ul class="keeps">
+        <li data-hi="यह जानकारी सिर्फ़ इसी ब्राउज़र में खुलती है। 30 दिन न आए, तो मिट जाती है।">These details open only in this browser. Stay away for 30 days and they’re gone.</li>
+        <li data-hi="जो काम बताया और फ़ोन पर जो बात हुई, वह एक दिन में मिट जाती है। याद दिलाने वाली बात काम पूरा होने तक रहती है।">What you ask for and what gets said on the calls goes after a day. A reminder stays until it’s over.</li>
+        <li data-hi="सर्वर पर आपकी लिखी बातें और नंबर एन्क्रिप्ट होकर रहते हैं। आपकी रिकॉर्डिंग मैं नहीं रखता।">Your words and number are encrypted on my server. I don’t save your recordings.</li>
+        <li data-hi="आपकी आवाज़ और शब्द Sarvam AI समझता है। फ़ोन पर याद दिलाऊँ, तो आपका नंबर Sarvam और फ़ोन कंपनी को भी जाता है। वे अपना रिकॉर्ड रखते हैं, जो मैं नहीं मिटा सकता।">Sarvam AI works out what you say and type. If I ring your phone, Sarvam and the phone company get your number too. They keep their own records, and I can’t delete those.</li>
+      </ul>
+      <button class="quiet-button" type="button" id="leave-me" data-hi="वापस">Back</button>
+    </div>
+  </section>
+
   <section id="done" class="room" hidden>
     <span class="seat"></span>
     <div>
@@ -180,7 +207,7 @@
     </div>
   </section>
 </main>
-<footer><p data-hi="यह एक डेमो है। दुकानदार AI हैं, इसलिए असल में कुछ बुक नहीं होता। याद मैं सच में दिलाता हूँ।">This is a demo. The shops are played by AI, so nothing gets booked for real. The nagging is real.</p></footer>
+<footer><p data-hi="यह एक डेमो है। दुकानदार AI हैं, इसलिए असल में कुछ बुक नहीं होता। याद मैं सच में दिलाता हूँ।">This is a demo. The shops are played by AI, so nothing gets booked for real. The nagging is real.</p><button id="privacy" data-hi="मैं आपका क्या रखता हूँ">What I keep about you</button></footer>
 
 <div class="visit" id="visit" role="dialog" aria-labelledby="visit-line" hidden>
   <span class="seat" id="visit-seat"></span>

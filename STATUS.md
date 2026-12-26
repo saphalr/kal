@@ -189,8 +189,8 @@ The request body matches the published OpenAPI file. The webhook body follows th
 - You can answer back now. I tried Kal's instructions as text on `sarvam-105b`: 10 short pretend calls (5 situations, twice each). He teased, waited, dropped it
   for a fever, said he is an AI, and stopped after two excuses. Sarvam's phone agent uses its own model, so this is a hint, not proof.
 - Tested against a fake Sarvam server only, in `tests/test_ring.py` and in Chromium. **No real call was made.** `pytest`: `247 passed` offline.
-- Sarvam's identity check asks for Aadhaar, which you do not have. A Twilio number can be connected to Sarvam instead, with no change to the code.
-  Whether a free Twilio trial is enough is not known yet.
+- Sarvam's identity check asks for Aadhaar, which you do not have. A number from another company can be connected
+  to Sarvam instead, with no change to the code. A Twilio trial did not work: it has no number of its own. A Vobiz trial is next, not tested yet.
 - Needs from you: the number and the agent. Both ways are in `docs/phone-reminders.md`.
 
 ### The cake order that went wrong
@@ -220,6 +220,18 @@ saving, none over budget, none at a wrong time. 20 jobs is too few to say the ch
 - "This evening" is always 16:00 to 20:00 now. The model once started it at 18:00. 12 of 12 varied time phrases were read right in one live round.
 - `pytest`: `242 passed` offline. Seventh run of the 20-job evaluation, made just before those last two fixes: 16 booked of 19 possible (9 repairs, 7 others), 17% average saving, none over
   budget, none at a wrong time.
+
+### A profile, encryption and getting ready to go online
+- You asked for profiles, encryption and something deployable. This is the small version you picked: a profile without a password. PLAN.md rules out a login system
+  before the deadline, and rushed passwords are how data leaks.
+- One new dependency, `cryptography`, because Python has no encryption of its own.
+- Everything people type, transcripts, profiles and numbers are encrypted. An older database is encrypted in place at the first start.
+- On your own computer the key is made for you in `data/kal.key`, next to the database, so there it protects little. Online the key must come from the host.
+- A job made with a profile opens only for that profile. A profile can be deleted with everything made under it.
+- Uploads over 1.2 MB are refused before they are read. Online, plain http is sent to https.
+- `pytest`: `262 passed` offline, among them a stranger trying every route of somebody else's job, and searching the raw database files for a name, a number and an
+  address. In Chromium at 320, 390, 768 and 1280 px.
+- Not done: a real deployment, sign-up, phone number checks by SMS, encrypted audio files, an outside security check.
 
 ## Live API calls made and estimated spend
 
