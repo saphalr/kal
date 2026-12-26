@@ -176,3 +176,10 @@ def test_huge_bodies_are_refused(people):
     asha, _ = people
     assert asha.post("/api/understand", data={"text": "x" * main.MAX_BODY}).status_code == 413
     assert asha.post("/api/understand", content=(b"x" for _ in range(3))).status_code == 413
+
+
+def test_the_first_thing_a_script_does_may_be_a_write(monkeypatch, tmp_path):
+    monkeypatch.setattr(store, "DATA", tmp_path)
+    monkeypatch.setattr(store, "_db", None)
+    monkeypatch.setattr(store, "_box", None)
+    assert store.get_job(store.new_job({"text": "hi"})) == {"text": "hi"}
