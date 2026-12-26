@@ -36,6 +36,8 @@ def _key():
 
 
 def _seal(text):
+    if not _db and not _box:
+        _q("SELECT 1")  # opens the database, and with it the key
     return _box.encrypt(text.encode()).decode()
 
 

@@ -8,24 +8,15 @@ yourself. No real call has been made with this code yet.
 
 ## 1. The phone number
 
-Renting from Sarvam needs an identity check, which asks for Aadhaar. Without one, connect a number from another company. Kal, the voice and the
-code stay the same.
+Renting from Sarvam needs an identity check, which asks for PAN and Aadhaar. A number that Sarvam or the hackathon organisers put in your workspace
+works the same way: note its **connection ID** and the number, and go on with the next step.
 
-### Without Aadhaar: a Vobiz trial number
+### What did not work without Aadhaar
 
-[Vobiz](https://www.vobiz.ai) says new accounts get ₹25 of credit and a trial number for outgoing calls before any identity check.
-**Not tested:** whether that trial number works through Sarvam, and which phones it may ring. Vobiz also says calls in India are allowed from
-9 am to 9 pm only, so a 7 am reminder may not get through.
-
-1. Sign up with your own phone and skip the identity check.
-2. Under **Voice → Voice Applications → Applications** create an application. Answer URL and Hangup URL are both
-   `https://apps.sarvam.ai/api/app-runtime/v1/channels/vobiz`, with method **POST**. Attach the trial number to it.
-3. In Sarvam Voice Agents open **Deploy → Phone Numbers → Add Connection → Vobiz**. Enter the Auth ID and Auth Token from **Voice Applications →
-   Overview**. Type them there, never into a chat.
-4. Open the connection, press **Import**, pick the number, then copy the **connection ID** and the number.
-
-A Twilio trial does not work: its number is shared, so Sarvam has nothing to import. An upgraded Twilio account with its own US number connects the
-same way. Twilio bills that itself; Sarvam credits do not cover it.
+- **A Vobiz trial number.** Sarvam refused to import it: "Phone numbers already exist as endpoints", although it was not in the workspace. Sarvam also
+  needs the number attached to a Vobiz application, and [a Vobiz help page](https://www.vobiz.ai/docs) suggests trial accounts cannot do that.
+- **A Twilio trial.** Its number is shared, so Sarvam has nothing to import. An upgraded Twilio account with its own number should connect. Twilio bills
+  that itself; Sarvam credits do not cover it. Not tested.
 
 ### With Aadhaar: rent from Sarvam
 

@@ -190,7 +190,8 @@ The request body matches the published OpenAPI file. The webhook body follows th
   for a fever, said he is an AI, and stopped after two excuses. Sarvam's phone agent uses its own model, so this is a hint, not proof.
 - Tested against a fake Sarvam server only, in `tests/test_ring.py` and in Chromium. **No real call was made.** `pytest`: `247 passed` offline.
 - Sarvam's identity check asks for Aadhaar, which you do not have. A number from another company can be connected
-  to Sarvam instead, with no change to the code. A Twilio trial did not work: it has no number of its own. A Vobiz trial is next, not tested yet.
+  to Sarvam instead, with no change to the code. A Twilio trial did not work: it has no number of its own. A Vobiz trial did not either: Sarvam refused
+  to import the number. You asked the organisers for a Sarvam number. Without one, the demo uses the simulated shops and no real calls.
 - Needs from you: the number and the agent. Both ways are in `docs/phone-reminders.md`.
 
 ### The cake order that went wrong
