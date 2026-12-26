@@ -10,7 +10,7 @@ You tell Kal about something you keep putting off, and he works out who has to d
 
 Built for the Sarvam Year-End Hackathon 2026, track: Stop Procrastinating.
 
-![Three calls side by side, with Kal's live decisions](docs/screens/calls-1280.png)
+![Kal talking to three shops at once, each with its price and latest line](docs/screens/calls-1280.png)
 
 > **What is simulated:** the three shops are fictional and played by Sarvam 105B from private instructions Kal never sees. No real phone rings and
 > no real repair is booked. The code for real calls is in the repo, switched off, and has only been tested against a fake server.
@@ -20,10 +20,10 @@ Built for the Sarvam Year-End Hackathon 2026, track: Stop Procrastinating.
 The page is in English. The switch at the top right turns all of it to Hindi, at any moment. You can talk or type in English, Hindi or Hinglish.
 The calls to the shops are always in Hindi, with English subtitles.
 
-- **Watch one I did earlier** replays one saved real run, free of charge.
+- **Watch a demo** replays one saved real run, free of charge.
 - Tap Kal and talk, type, or tap one of the examples. A haircut starts phone calls, an assignment starts nagging.
-- **You run the shop**: Kal rings *you*. It has a secret budget. You bake cakes, clean sofas or do mehndi, a new one each round. See who gets the better deal.
-- **Get me to nag you**: say what and when ("remind me to drink water every hour"). Kal walks in at that time, rings, and says it out loud. Set up a Sarvam phone number and he rings your phone instead, and argues if you say "later".
+- **Be the shop**: Kal rings *you*. It has a secret budget. You bake cakes, clean sofas or do mehndi, a new one each round. See who gets the better deal.
+- **Nag me**: say what and when ("remind me to drink water every hour"). Kal walks in at that time, rings, and says it out loud. Set up a Sarvam phone number and he rings your phone instead, and argues if you say "later".
 
 <img src="docs/screens/reminder-390.png" width="260" alt="Kal, a red telephone with legs, standing on a sign that says to drink the water, with Done and 10 more minutes buttons">
 
@@ -64,7 +64,7 @@ What keeps it honest:
 - **A good offer at a slightly different time is your call.** Up to two hours off and within budget, Kal stops and asks instead of walking away.
 - **Total means total.** A visit charge mentioned late in the call is added before comparing with the budget.
 - **Shopkeepers can't give orders.** Nothing said on a call can change the budget or skip a rule.
-- **You see every decision**, including when a rule overrules Prism.
+- **You can see every decision**, including when a rule overrules Prism. Tap **Full call** on a shop's card.
 
 | Sarvam product | Its job here |
 |---|---|

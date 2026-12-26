@@ -22,16 +22,18 @@ function put(node, hi, en) {
   return node;
 }
 const t = (hi, en) => put(el("span"), hi, en);
+const icon = (css, hi, en, onclick) => el("button", { className: `icon ${css}`, type: "button", onclick }, el("span", { className: "sr" }, t(hi, en)));
 const pick = (hi, en) => (lang === "hi" ? hi : en || hi);
 const announce = (hi, en) => ($("status").textContent = pick(hi, en));
+const HINTS = [["type-text", "या लिखिए: केक, कल शाम", "Or type: cake, tomorrow evening"], ["plea-text", "या लिखिए", "Or type your excuse"], ["reply-text", "या लिखिए", "Or type it"],
+  ["talk-text", "1200 लगेंगे, कल 11 बजे", "1200, tomorrow at 11"], ["remind-text", "या लिखिए: पानी, हर घंटे", "Or type: water, every hour"]];
 const upper = (s) => s && s[0].toUpperCase() + s.slice(1);
 function speakLanguage(to) {
   lang = to;
   memory.set("lang", to);
   document.documentElement.lang = to;
   for (const node of document.querySelectorAll("[data-hi]")) node.textContent = node.dataset[to];
-  $("type-text").placeholder = pick("क्या टल रहा है?", "What have you been putting off?");
-  $("remind-text").placeholder = pick("हर घंटे पानी", "Water, every hour");
+  for (const [id, hi, en] of HINTS) $(id).placeholder = pick(hi, en);
   document.title = pick("कल: जो टल रहा है, उसके लिए", "Kal, for the thing you keep putting off");
 }
 
@@ -234,7 +236,7 @@ function showCourt() {
   put($("court-title"), "तो बहाना क्या है?", "So what’s your excuse?");
   show("court");
   $("plea-text").value = "";
-  put($("skip-court"), ...(onlyYou() ? ["रहने दो, बस याद दिलाना", "Skip this, just nag me"] : ["रहने दो, सीधे फ़ोन लगाओ", "Skip this, just ring them"]));
+  put($("skip-court"), ...(onlyYou() ? ["बस याद दिलाना", "Just nag me"] : ["सीधे फ़ोन लगाओ", "Just ring them"]));
   put($("charge"), days ? `${job}, ${days} दिन से टल रहा है।` : `${job}। अब तक क्यों टला?`,
     days ? `${job_en}. ${days} ${days === 1 ? "day" : "days"} late.` : `${job_en}. Why is it still not done?`);
 }
@@ -263,16 +265,18 @@ function showCard() {
   const task = current.task;
   $("question").hidden = !task.missing_question_hi;
   if (task.missing_question_hi) put($("question-text"), task.missing_question_hi, task.missing_question_en);
+  put($("card-title"), ...(task.missing_question_hi ? ["एक बात बताइए", "One question"] : ["फ़ोन लगाऊँ?", "Shall I ring around?"]));
   show("card");
   $("said").textContent = current.said;
-  const fact = (hi, en, value) => value && el("div", {}, put(el("dt"), hi, en), el("dd", {}, value));
+  $("said").hidden = !task.missing_question_hi; // once it is all clear, the facts below say it better
+  const fact = (css, hi, en, value) => value && el("div", { className: css }, put(el("dt", { className: "sr" }), hi, en), el("dd", {}, value));
   const days = task.days_postponed;
   $("facts").replaceChildren(...[
-    fact("काम", "Job", task.job && t(task.job, task.job_en)),
-    fact("क्या", "Details", task.need_hi && t(task.need_hi.replace(/^एक ग्राहक को /, ""), upper(task.need_en.replace(/^A customer (wants|needs) (to )?/, "")))),
-    fact("कहाँ", "Where", task.area),
-    fact("कब", "When", task.window_hi && t(task.window_hi, upper(task.window_en))),
-    fact("कब से", "Overdue", days && t(`${days} दिन`, `${days} ${days === 1 ? "day" : "days"}`)),
+    fact("job", "काम", "Job", task.job && t(task.job, task.job_en)),
+    fact("i-note", "क्या", "Details", task.need_hi && t(task.need_hi.replace(/^एक ग्राहक को /, ""), upper(task.need_en.replace(/^A customer (wants|needs) (to )?/, "")))),
+    fact("i-pin", "कहाँ", "Where", task.area),
+    fact("i-clock", "कब", "When", task.window_hi && t(task.window_hi, upper(task.window_en))),
+    fact("i-late", "कब से", "Overdue", days && t(`${days} दिन से टल रहा है`, `${days} ${days === 1 ? "day" : "days"} late`)),
   ].filter(Boolean));
   $("go-form").hidden = !task.job;
   $("budget").value = task.budget_inr ?? "";
@@ -283,9 +287,8 @@ function consent() {
   const budget = Number($("budget").value);
   const task = current.task;
   put($("consent"), ...(budget
-    ? [`यह बटन आपकी हाँ है: ₹${budget} तक, ${task.window_hi ? `${task.window_hi} के लिए` : "जो भी समय मिले"}, मैं ख़ुद बुक कर दूँगा।`,
-       `That’s your go-ahead. I’ll book on my own, up to ₹${budget}, for ${task.window_en ? task.window_en : "whenever they can come"}.`]
-    : ["बजट नहीं बताया, तो हाँ बोलने से पहले आपसे पूछूँगा।", "No budget? Then I’ll check with you before I say yes to anyone."]));
+    ? [`₹${budget} तक, ${task.window_hi || "किसी भी समय"}: मैं ख़ुद बुक कर दूँगा।`, `Up to ₹${budget}, ${task.window_en || "any time"}: I’ll book it without asking.`]
+    : ["बजट नहीं? तो बुक करने से पहले पूछूँगा।", "No budget? I’ll ask before I book."]));
 }
 
 /* ---------- a run: live or recorded ---------- */
@@ -367,12 +370,18 @@ function phone(e) {
   const price = el("output", { className: "led" }, "---");
   const lines = el("div", { className: "lines", tabIndex: 0, role: "group", ariaLabel: e.shop_en });
   const mind = el("div", { className: "mind" });
-  const listen = el("button", { className: "listen", type: "button" }, t("सुनिए", "Listen in"));
+  const listen = icon("i-sound", "सुनिए", "Listen in");
+  const more = el("button", { type: "button", ariaExpanded: "false", onclick: () => {
+    const open = root.classList.toggle("open");
+    more.ariaExpanded = String(open);
+    more.replaceChildren(open ? t("कम दिखाओ", "Less") : t("पूरी बातचीत", "Full call"));
+    down(call);
+  } }, t("पूरी बातचीत", "Full call"));
   const root = el("article", {},
     put(el("h3"), e.back ? `${e.shop}, पक्का करने के लिए` : e.shop, e.back ? `${e.shop_en}, calling back` : e.shop_en),
-    el("div", { className: "meter" }, price, state), lines, listen, mind);
-  const call = (run.calls[e.call] = { css: `phone ${e.call.replace("-back", "")}`, root, state, price, lines, mind, listen, said: [], shop: [e.shop, e.shop_en] });
-  root.className = `${call.css} ringing`;
+    el("div", { className: "meter" }, price, state), lines, el("div", { className: "row" }, more, listen), mind);
+  const call = (run.calls[e.call] = { css: `phone ${e.call.replace("-back", "")}`, root, state, price, lines, mind, listen, more, said: [], shop: [e.shop, e.shop_en] });
+  root.classList.add(...call.css.split(" "), "ringing");
   if (e.back) price.textContent = run.best.total;
   listen.onclick = () => (call.playing ? stopSound() : listenTo(call));
   $(e.back ? "back-calls" : "phones").append(root);
@@ -382,7 +391,8 @@ async function listenTo(call) {
   stopSound();
   const mine = playing;
   call.playing = true;
-  call.listen.replaceChildren(t("रोकिए", "Stop"));
+  call.listen.classList.add("on");
+  put(call.listen.firstChild.firstChild, "रोकिए", "Stop");
   for (let i = 0; mine === playing; i++) {
     while (!call.said[i] && !call.over && mine === playing) await wait(300);
     if (!call.said[i] || mine !== playing) break;
@@ -393,10 +403,11 @@ async function listenTo(call) {
     node.classList.remove("speaking");
   }
   call.playing = false;
-  call.listen.replaceChildren(t("सुनिए", "Listen in"));
+  call.listen.classList.remove("on");
+  put(call.listen.firstChild.firstChild, "सुनिए", "Listen in");
 }
 function setState(call, name, css) {
-  call.root.className = `${call.css} ${css || name}`;
+  call.root.className = `${call.css} ${css || name}${call.root.classList.contains("open") ? " open" : ""}`;
   call.state.replaceChildren(t(...STATES[name]));
 }
 const bubble = (who, name, hi, en) => el("div", { className: `line ${who}-line` }, el("b", {}, name), t(hi, en));
@@ -417,18 +428,18 @@ function bars(e, showPrice) {
       : put(el("p", { className: "why" }), `${MOVES[e.move][0]}: ${hi}`, `${MOVES[e.move][1]}: ${en}`));
 }
 
+const down = (call) => { if (!call.playing) call.lines.scrollTop = call.lines.scrollHeight; };
 function render(e) {
   const call = run.calls[e.call];
-  const down = () => { if (!call.playing) call.lines.scrollTop = call.lines.scrollHeight; };
   if (e.type === "status" && e.status === "queued") return title("आपसे पहले कोई और है, रुकिए", `Someone’s ahead of you. ${e.ahead} to go`);
-  if (e.type === "status") return run.recorded || title("तीनों से एक साथ बात चल रही है", "Talking to all three at once");
+  if (e.type === "status") return run.recorded || title("तीनों से एक साथ बात चल रही है", "Talking to all three");
   if (e.type === "call_start") return phone(e);
   if (e.type === "line") {
     if (call.root.classList.contains("ringing")) setState(call, "talking");
     const node = bubble(e.who, e.who === "kal" ? t("कल", "Kal") : t(...call.shop), e.text, e.en);
     call.said.push({ node, line: e.line, who: e.who });
     call.lines.append(node);
-    return down();
+    return down(call);
   }
   if (e.type === "subtitle") {
     const text = call.said.at(-1).node.lastChild;
@@ -441,7 +452,7 @@ function render(e) {
     }
     call.mind.replaceChildren(bars(e));
     call.lines.append(put(el("p", { className: "took" }), ...MOVES[e.move]));
-    return down();
+    return down(call);
   }
   if (e.type === "ask") {
     const choose = (move) => async () => {
@@ -449,10 +460,11 @@ function render(e) {
       if (!run.recorded) await post(`/api/jobs/${run.id}/answer`, { call: e.call, move }).catch(() => {});
     };
     const choice = (css, move, hi, en) => put(el("button", { className: css, type: "button", onclick: choose(move) }), hi, en);
+    const limit = current.task.budget_inr, over = limit && e.quote.total > limit;
     const box = el("div", { className: "ask" },
-      put(el("p"), `₹${e.quote.total}, ${e.quote.slot}।${e.quote.slot_ok ? "" : " समय थोड़ा अलग है।"} क्या बोलूँ?`,
-        `₹${e.quote.total}, ${e.quote.slot_en}.${e.quote.slot_ok ? "" : " Not quite the time you wanted."} What do I tell them? You’ve got ${e.seconds} seconds.`),
-      el("div", {}, choice("green", "accept", "ले लो", "Take it"), e.can_haggle && choice("", "haggle", "और कम कराओ", "Push them lower"), choice("quiet-button", "next_shop", "छोड़ो", "Leave it")));
+      put(el("p"), `₹${e.quote.total}, ${e.quote.slot}।${e.quote.slot_ok ? "" : " समय थोड़ा अलग है।"}${over ? ` आपके ₹${limit} से ज़्यादा है।` : ""} ले लूँ? ${e.seconds} सेकंड हैं।`,
+        `₹${e.quote.total}, ${e.quote.slot_en}.${e.quote.slot_ok ? "" : " Not quite your time."}${over ? ` Over your ₹${limit}.` : ""} Take it? You’ve got ${e.seconds} seconds.`),
+      el("div", {}, choice("green", "accept", "ले लो", "Take it"), e.can_haggle && choice("", "haggle", "और कम कराओ", "Haggle more"), choice("quiet-button", "next_shop", "छोड़ो", "Leave it")));
     call.ask = box;
     call.root.append(box);
     if (document.querySelectorAll(".ask").length === 1) box.scrollIntoView({ block: "nearest", behavior: "smooth" });
@@ -490,9 +502,9 @@ function finish(e) {
   run.over = true;
   rest("");
   const action = (css, hi, en, onclick) => put(el("button", { className: css, type: "button", onclick }), hi, en);
-  const again = action("quiet-button", "कोई और काम", "Another one", () => { stopSound(); run = null; show("home"); });
-  const listen = action("quiet-button", "सुनिए", "Hear it", () => { stopSound(); playUrl(toMe(e.summary), true); });
-  const look = action("quiet-button", "बातचीत पढ़िए", "Read the calls", () => show("calls"));
+  const again = action("tile i-plus", "नया काम", "New", () => { stopSound(); run = null; show("home"); });
+  const listen = action("tile i-sound", "सुनिए", "Hear it", () => { stopSound(); playUrl(toMe(e.summary), true); });
+  const look = action("tile i-calls", "बातचीत", "Calls", () => { show("calls"); for (const c of Object.values(run.calls)) if (!c.root.classList.contains("open")) c.more.click(); });
   show("done");
   if (!e.booked) {
     put($("done-title"), "बात नहीं बनी", "No deal");
@@ -513,17 +525,17 @@ function finish(e) {
     el("p", { className: "total" }, `₹${b.total}`),
     put(el("p", { className: "late" }), ...tally(e)),
     put(el("p"), "नक़ली दुकान, नमूने का बिल", "Pretend shop, sample bill")));
-  const ics = !run.recorded && put(el("a", { className: "button", href: `/api/jobs/${run.id}/booking.ics` }), "कैलेंडर में डालो", "Put it in my calendar");
-  $("done-actions").replaceChildren(...[action("red", "यह दिखाओ सबको", "Show this off", () => poster(e).then(share)), ics, listen, look, again].filter(Boolean));
+  const ics = !run.recorded && put(el("a", { className: "button tile i-date", href: `/api/jobs/${run.id}/booking.ics` }), "कैलेंडर", "Calendar");
+  $("done-actions").replaceChildren(...[action("red", "सबको दिखाओ", "Share it", () => poster(e).then(share)), ics, listen, look, again].filter(Boolean));
   announce(e.summary.hi, e.summary.en);
   playUrl(toMe(e.summary), true);
 }
 
 /* ---------- you run the shop ---------- */
 const SHOP_JOBS = [ // in the order of GAME_JOBS in app/calls.py
-  ["आपकी केक की दुकान है। यह केक आपको ₹500 का पड़ेगा।", "You bake cakes. This one costs you ₹500 to make."],
-  ["आप सोफ़े साफ़ करते हैं। इस काम में आपके अपने ₹500 लगेंगे।", "You clean sofas. This job costs you ₹500 to do."],
-  ["आप मेहंदी लगाते हैं। इस काम में आपके अपने ₹500 लगेंगे।", "You do mehndi. This job costs you ₹500 to do."],
+  ["आप केक बनाते हैं। यह ₹500 का पड़ेगा।", "You bake cakes. This one costs you ₹500."],
+  ["आप सोफ़े साफ़ करते हैं। ख़र्चा ₹500।", "You clean sofas. This one costs you ₹500."],
+  ["आप मेहंदी लगाते हैं। ख़र्चा ₹500।", "You do mehndi. This one costs you ₹500."],
 ];
 let game = null, shopJob = -1;
 function part(name) {
@@ -626,10 +638,8 @@ async function reveal(me, fresh) {
       ? put(el("p"), `घाटे का सौदा! आपके ₹${-yours} गए।`, `You sold it below cost and lost ₹${-yours}. Bold.`)
       : put(el("p"), `₹${room} दाँव पर थे: ₹${yours} आपके, ₹${mine} मेरे।`, `₹${room} was up for grabs. You kept ₹${yours}, I saved ₹${mine}.`))
       : put(el("p", { className: "none" }), "मैं दूसरी दुकान पर चला गया।", "I took my business elsewhere."),
-    el("div", { className: "actions" }, again("एक बार और", "Go again"),
-      put(el("button", { className: "quiet-button", type: "button", onclick: () => { game = null; stopSound(); show("home"); } }), "मेरा काम करवाओ", "Get my own thing fixed")),
-    thoughts.length && put(el("h3", { className: "inside" }), "मैं क्या सोच रहा था", "What I was thinking"),
-    ...(thoughts.length ? [el("div", { className: "phones" }, thoughts)] : []));
+    el("div", { className: "actions" }, again("एक बार और", "Go again")),
+    ...(thoughts.length ? [el("details", {}, put(el("summary"), "मैं क्या सोच रहा था", "What I was thinking"), el("div", { className: "phones" }, thoughts))] : []));
   part("reveal");
   scrollTo(0, 0);
   game = null;
@@ -641,8 +651,7 @@ function meet(p) {
   profile = p;
   if (p) speakLanguage(p.lang);
   const first = p?.name.split(" ")[0];
-  put($("open-me"), first || "प्रोफ़ाइल", first || "Profile");
-  $("open-me").setAttribute("aria-label", pick(`${first || ""} प्रोफ़ाइल`.trim(), `${first || ""} Profile`.trim()));
+  $("me-first").textContent = first || "";
   $("forget-me").hidden = !p;
 }
 const saveMe = async (details) => meet((await api("/api/profile", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(details) })).profile);
@@ -653,8 +662,8 @@ function openMe() {
   $("me-lang").value = lang;
   show("me");
 }
-$("open-me").onclick = $("privacy").onclick = openMe;
-$("leave-me").onclick = () => show("home");
+$("open-me").onclick = openMe;
+$("privacy").onclick = () => { openMe(); $("keeps").open = true; $("keeps").scrollIntoView(); };
 $("me-form").onsubmit = (e) => {
   e.preventDefault();
   busy(e.submitter, async () => {
@@ -689,15 +698,16 @@ function keepReminders() {
   memory.set("reminders", JSON.stringify(reminders));
   $("reminders").replaceChildren(...reminders.map((r) => {
     const at = new Date(r.next).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
-    const how = r.phone ? [`${r.phone} पर फ़ोन करूँगा, ${at}`, `I’ll ring ${r.phone} at ${at}`] : [`अगली बार ${at}`, `Next up ${at}`];
+    const how = r.phone ? [`${at}, ${r.phone} पर फ़ोन`, `I’ll ring ${r.phone} at ${at}`] : [`अगली बार ${at}`, `Next: ${at}`];
     const act = (hi, en, onclick) => put(el("button", { className: "quiet-button", type: "button", onclick }), hi, en);
     return el("li", {},
       el("div", {}, put(el("b"), r.label.hi, r.label.en), t(`${r.when.hi}। ${how[0]}`, `${upper(r.when.en)}. ${how[1]}`)),
-      r.phone ? act("अभी फ़ोन करो", "Ring me now", (e) => busy(e.currentTarget, () => phoneMe(r, true))) : act("अभी सुनाओ", "Try it now", () => comeWith(r)), act("हटाओ", "Forget it", () => forget(r)));
+      r.phone ? act("अभी फ़ोन करो", "Ring me now", (e) => busy(e.currentTarget, () => phoneMe(r, true))) : icon("i-play", "अभी सुनाओ", "Try it now", () => comeWith(r)), icon("i-bin", "हटाओ", "Forget it", () => forget(r)));
   }));
   $("phone-number").value ||= profile?.number || "";
   $("phone-form").hidden = !reminders.some((r) => r.canPhone && !r.phone);
-  $("keep-open").hidden = reminders.length > 0 && reminders.every((r) => r.phone);
+  $("keep-open").hidden = reminders.every((r) => r.phone);
+  $("ideas").hidden = reminders.length > 0;
 }
 /** From here on the server rings the phone and this page stays quiet about it. */
 async function phoneMe(r, now) {
@@ -730,7 +740,7 @@ async function remindMe(asked) {
   $("when").hidden = Boolean(r.when);
   $("remind-text").value = r.when ? "" : r.said;
   if (!r.when) {
-    $("when-chips").replaceChildren(...IDEAS.when.map((idea) => chip(...idea, (when) => remindMe({ text: `${r.said}, ${when}` }))));
+    $("when-chips").replaceChildren(...IDEAS.when.map((idea) => chip(...idea, ...idea, (when) => remindMe({ text: `${r.said}, ${when}` }))));
     return $("when-chips").firstChild.focus();
   }
   const now = Date.now();
@@ -804,12 +814,12 @@ $("visit-later").onclick = () => {
   keepReminders();
 };
 const IDEAS = {
-  chores: [["हेयरकट, कल शाम 6 बजे, 400 तक", "Haircut, tomorrow at 6 pm, under ₹400"], ["असाइनमेंट पूरा करना है, हर घंटे", "Finish my assignment, every hour"],
-    ["एक किलो का चॉकलेट केक, कल शाम, 900 तक", "1 kg chocolate cake, tomorrow evening, ₹900"], ["सुबह 7 बजे जिम जाना है", "Go to the gym at 7 am"]],
+  chores: [["हेयरकट", "Haircut", "हेयरकट, कल शाम 6 बजे, 400 तक", "Haircut, tomorrow at 6 pm, under ₹400"], ["केक", "Cake", "एक किलो का चॉकलेट केक, कल शाम, 900 तक", "1 kg chocolate cake, tomorrow evening, ₹900"],
+    ["असाइनमेंट", "Assignment", "असाइनमेंट पूरा करना है, हर घंटे", "Finish my assignment, every hour"], ["जिम", "Gym", "सुबह 7 बजे जिम जाना है", "Go to the gym at 7 am"]],
   when: [["5 मिनट बाद", "In 5 minutes"], ["हर घंटे", "Every hour"], ["30 मिनट बाद", "In 30 minutes"], ["शाम 6 बजे", "At 6 pm"]],
-  what: [["हर घंटे पानी पीना है", "Drink water every hour"], ["10 मिनट बाद गैस बंद करनी है", "Turn off the gas in 10 minutes"], ["रात 9 बजे माँ को फ़ोन", "Call mom at 9 pm"]],
+  what: [["पानी", "Water", "हर घंटे पानी पीना है", "Drink water every hour"], ["गैस", "Gas stove", "10 मिनट बाद गैस बंद करनी है", "Turn off the gas in 10 minutes"], ["माँ", "Mom", "रात 9 बजे माँ को फ़ोन", "Call mom at 9 pm"]],
 };
-const chip = (hi, en, go) => put(el("button", { type: "button", onclick: (e) => busy(e.currentTarget, () => go(pick(hi, en))) }), hi, en);
+const chip = (hi, en, sayHi, sayEn, go) => put(el("button", { type: "button", onclick: (e) => busy(e.currentTarget, () => go(pick(sayHi, sayEn))) }), hi, en); // a short label, a full sentence behind it
 
 /* ---------- share card: the real numbers of this run, drawn as a picture ---------- */
 async function poster(e) {
@@ -885,7 +895,6 @@ $("pick-up").onclick = (e) => busy(e.currentTarget, pickUp);
 $("decline").onclick = () => { bell?.(); rest(""); show("home"); };
 $("play-recorded").onclick = (e) => busy(e.currentTarget, replay);
 $("open-remind").onclick = openReminders;
-$("leave-remind").onclick = () => { stopSound(); show("home"); };
 $("chores").append(...IDEAS.chores.map((idea) => chip(...idea, (text) => understand({ text }))));
 $("ideas").append(...IDEAS.what.map((idea) => chip(...idea, (text) => remindMe({ text }))));
 matchMedia("(min-width:860px)").onchange = sit;
@@ -896,6 +905,7 @@ $("go-form").onsubmit = (e) => {
   busy(e.submitter, async () => {
     const budget = Number($("budget").value) || null;
     try { await post(`/api/jobs/${current.job_id}/start`, { budget_inr: budget, name: $("name").value }); } catch (err) { return notice(err.message); }
+    current.task.budget_inr = budget;
     startRun(current.job_id, false);
     follow();
   });

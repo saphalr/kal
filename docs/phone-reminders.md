@@ -103,7 +103,7 @@ pip install -r requirements.txt
 uvicorn app.main:app --port 8000 --env-file .env
 ```
 
-Open <http://localhost:8000>, choose "Get me to nag you", say "Go to the gym at 7 am", enter your number, and press **Ring me now**.
+Open <http://localhost:8000>, choose "Nag me", say "Go to the gym at 7 am", enter your number, and press **Ring me now**.
 For the real thing in a demo, say "Drink water in 2 minutes", add the number and close the tab.
 
 If the phone box does not appear, one of the settings above is empty. If the call does not go through, the terminal shows Sarvam's answer.
