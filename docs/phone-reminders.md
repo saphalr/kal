@@ -64,13 +64,8 @@ Never:
 Keep the whole call under a minute.
 ```
 
-If you use Claude Code, it can do this part for you through [Sarvam's MCP server](https://docs.sarvam.ai/voice-agents/mcp):
-
-```bash
-claude mcp add --transport http sarvam-voice-agents https://mcp.sarvam.ai/voice-agents
-```
-
-Sign in with `/mcp`, then ask: "Create and commit the agent described in docs/phone-reminders.md, step 2. Do not buy a number or place a call."
+A coding assistant that supports MCP can do this part for you through [Sarvam's MCP server](https://docs.sarvam.ai/voice-agents/mcp).
+Add `https://mcp.sarvam.ai/voice-agents` as an HTTP server, sign in, then ask: "Create and commit the agent described in docs/phone-reminders.md, step 2. Do not buy a number or place a call."
 
 ## 3. The `.env` file
 
