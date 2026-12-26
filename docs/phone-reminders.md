@@ -8,18 +8,24 @@ yourself. No real call has been made with this code yet.
 
 ## 1. The phone number
 
-Renting from Sarvam needs an identity check, which asks for Aadhaar. Without one, use a Twilio number. Kal, the voice and the code stay the same.
+Renting from Sarvam needs an identity check, which asks for Aadhaar. Without one, connect a number from another company. Kal, the voice and the
+code stay the same.
 
-### Without Aadhaar: a Twilio number
+### Without Aadhaar: a Vobiz trial number
 
-1. Sign up at <https://www.twilio.com/try-twilio> with the phone you want Kal to ring, and verify it. A trial can only ring verified phones.
-2. Get a phone number with voice. To ring an Indian phone it must not be an Indian number; a US one is fine.
-3. Under Voice, Geo permissions, make sure the country of your phone is ticked.
-4. In Sarvam Voice Agents open **Deploy → Phone Numbers → Add Connection → Twilio** and enter the Account SID and Auth Token. Type them there, never into a chat.
-5. Add the Twilio number to that connection, then copy the **connection ID** and the number.
+[Vobiz](https://www.vobiz.ai) says new accounts get ₹25 of credit and a trial number for outgoing calls before any identity check.
+**Not tested:** whether that trial number works through Sarvam, and which phones it may ring. Vobiz also says calls in India are allowed from
+9 am to 9 pm only, so a 7 am reminder may not get through.
 
-**Not tested:** whether a free trial is enough. Twilio's pages disagree on what a trial call may play, and trial calls start with a message from
-Twilio. If it is refused, the Twilio account has to be upgraded. Twilio bills its part of each call itself; Sarvam credits do not cover it.
+1. Sign up with your own phone and skip the identity check.
+2. Under **Voice → Voice Applications → Applications** create an application. Answer URL and Hangup URL are both
+   `https://apps.sarvam.ai/api/app-runtime/v1/channels/vobiz`, with method **POST**. Attach the trial number to it.
+3. In Sarvam Voice Agents open **Deploy → Phone Numbers → Add Connection → Vobiz**. Enter the Auth ID and Auth Token from **Voice Applications →
+   Overview**. Type them there, never into a chat.
+4. Open the connection, press **Import**, pick the number, then copy the **connection ID** and the number.
+
+A Twilio trial does not work: its number is shared, so Sarvam has nothing to import. An upgraded Twilio account with its own US number connects the
+same way. Twilio bills that itself; Sarvam credits do not cover it.
 
 ### With Aadhaar: rent from Sarvam
 
