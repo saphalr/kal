@@ -13,8 +13,8 @@
 <body data-screen="home">
 <!-- Text is English in the markup and Hindi in data-hi. app.js swaps them. -->
 <header class="board">
-  <button class="brand" id="go-home"><b data-hi="कल">Kal</b><span data-hi="फ़ोन मैं कर देता हूँ">makes the call</span></button>
-  <div class="top"><button class="me" id="open-me"></button>
+  <button class="brand" id="go-home"><i class="back"></i><b data-hi="कल">Kal</b></button>
+  <div class="top"><button class="me" id="open-me"><span class="sr" data-hi="प्रोफ़ाइल">Profile</span><span id="me-first"></span></button>
   <button class="lang" id="lang" aria-label="Switch language / भाषा बदलिए"><span lang="en">English</span><span lang="hi">हिन्दी</span></button></div>
 </header>
 <main>
@@ -23,8 +23,8 @@
   <section id="home">
     <div class="wall">
       <div class="pitch">
-        <h1 tabindex="-1" data-hi="पिछले हफ़्ते भी “कल” कहा था।">You said “tomorrow” last week.</h1>
-        <p data-hi="हेयरकट? फ़ोन करके बुक करवा दूँगा। असाइनमेंट? लिख तो नहीं सकता, पर पीछे पड़ सकता हूँ।">Haircut? I’ll phone around and book it. Assignment? I can’t write it, but I can nag you.</p>
+        <h1 tabindex="-1" data-hi="क्या टल रहा है?">What are you putting off?</h1>
+        <p data-hi="मैं बुक कर दूँगा, या पीछे पड़ जाऊँगा।">I’ll book it, or nag you.</p>
       </div>
       <button class="mic" data-mic="note"><span class="seat"><svg id="kal" class="kal" viewBox="0 0 240 265" aria-hidden="true">
         <defs><clipPath id="kal-body"><path d="M50 108c5-22 24-32 70-32s65 10 70 32l22 88c4 17-5 26-22 26H50c-17 0-26-9-22-26z"/></clipPath></defs>
@@ -41,18 +41,18 @@
           <g class="handset"><path d="M20 62c-4-20 6-34 26-34 14 0 18 8 30 8h88c12 0 16-8 30-8 20 0 30 14 26 34-1 7-5 9-11 9h-37c-7 0-10-4-10-10 0-5-3-7-8-7H86c-5 0-8 2-8 7 0 6-3 10-10 10H31c-6 0-10-2-11-9z" fill="#1C1410"/><path d="M36 44c4-6 14-7 22-3 8 5 14 5 24 5h52" fill="none" stroke="#6B5A50" stroke-width="5" stroke-linecap="round"/></g>
           <g class="rings" fill="none" stroke="#1C1410" stroke-width="6" stroke-linecap="round"><path d="M10 34C8 24 12 14 20 8M230 34c2-10-2-20-10-26"/></g>
         </g>
-      </svg></span><span class="plate"><i></i><span data-mic-label="note" data-hi="मुझे दबाइए और बोलिए">Tap me and talk</span></span></button>
+      </svg></span><span class="plate"><i></i><span data-mic-label="note" data-hi="दबाइए और बोलिए">Tap and talk</span></span></button>
     </div>
     <div class="dado">
       <form class="type" id="type-form">
-        <label for="type-text" data-hi="या लिख दीजिए">Or type it</label>
-        <div><input id="type-text" maxlength="500" autocomplete="off"><button data-hi="भेजो">Send</button></div>
+        <label class="sr" for="type-text" data-hi="लिखिए">Type it</label>
+        <div><input id="type-text" maxlength="500" autocomplete="off"><button class="icon i-send"><span class="sr" data-hi="भेजो">Send</span></button></div>
         <div class="chips" id="chores"></div>
       </form>
       <ul class="menu">
-        <li><button id="play-recorded"><b data-hi="एक पुराना किस्सा देखिए">Watch one I did earlier</b><span data-hi="महीने भर से टला हेयरकट, 10 सेकंड में बुक">A haircut, a month late, booked in 10 seconds</span></button></li>
-        <li><button id="be-shop"><b data-hi="दुकानदार आप बनिए">You run the shop</b><span data-hi="फ़ोन मैं करूँगा, दाम आप बताइए">I ring you, you try to overcharge me</span></button></li>
-        <li><button id="open-remind"><b data-hi="कुछ याद दिलवाना है?">Get me to nag you</b><span data-hi="पानी, गैस, माँ को फ़ोन। चलकर आऊँगा और घंटी बजाऊँगा">Water, the gas, your mom. I’ll walk over and ring</span></button></li>
+        <li><button class="i-play" id="play-recorded" data-hi="नमूना देखिए">Watch a demo</button></li>
+        <li><button class="i-shop" id="be-shop" data-hi="दुकानदार बनिए">Be the shop</button></li>
+        <li><button class="i-bell" id="open-remind" data-hi="याद दिलाओ">Nag me</button></li>
       </ul>
     </div>
   </section>
@@ -63,16 +63,16 @@
       <h2 tabindex="-1" id="court-title"></h2>
       <div id="plea">
         <p class="lead" id="charge"></p>
-        <button class="mic" data-mic="plea"><span class="seat"></span><span class="plate"><i></i><span data-mic-label="plea" data-hi="सफ़ाई पेश कीजिए">Plead your case</span></span></button>
+        <button class="mic" data-mic="plea"><span class="seat"></span><span class="plate"><i></i><span data-mic-label="plea" data-hi="सफ़ाई दीजिए">Tap and explain</span></span></button>
         <form class="type" id="plea-form">
-          <label for="plea-text" data-hi="या लिख दीजिए">Or type it</label>
-          <div><input id="plea-text" maxlength="300" autocomplete="off"><button data-hi="पेश करो">Send</button></div>
+          <label class="sr" for="plea-text" data-hi="लिखिए">Type it</label>
+          <div><input id="plea-text" maxlength="300" autocomplete="off"><button class="icon i-send"><span class="sr" data-hi="भेजो">Send</span></button></div>
         </form>
         <button class="quiet-button" id="skip-court"></button>
       </div>
       <div id="verdict" hidden>
         <p class="said" id="plea-said"></p>
-        <p class="led-row" id="dial"><output class="led" id="genuine"></output><span data-hi="प्रतिशत सच्ची वजह">percent genuine</span></p>
+        <p class="led-row" id="dial"><output class="led" id="genuine"></output><span data-hi="% सच">% genuine</span></p>
         <blockquote id="verdict-line"></blockquote>
         <button class="red" id="after-court"></button>
       </div>
@@ -82,27 +82,27 @@
   <section id="card" class="room" hidden>
     <span class="seat"></span>
     <div>
-      <h2 tabindex="-1" data-hi="सही समझा?">Did I get that right?</h2>
+      <h2 tabindex="-1" id="card-title"></h2>
       <p class="said" id="said"></p>
       <div id="question" class="question" hidden>
         <p class="lead" id="question-text"></p>
         <button class="mic" data-mic="reply"><span class="seat"></span><span class="plate"><i></i><span data-mic-label="reply" data-hi="बोलकर बताइए">Tell me</span></span></button>
         <form class="type" id="reply-form">
-          <label for="reply-text" data-hi="या लिख दीजिए">Or type it</label>
-          <div><input id="reply-text" maxlength="200" autocomplete="off"><button data-hi="भेजो">Send</button></div>
+          <label class="sr" for="reply-text" data-hi="लिखिए">Type it</label>
+          <div><input id="reply-text" maxlength="200" autocomplete="off"><button class="icon i-send"><span class="sr" data-hi="भेजो">Send</span></button></div>
         </form>
       </div>
       <form id="go-form">
         <dl class="facts" id="facts"></dl>
         <div class="fields">
-          <label><span data-hi="ज़्यादा से ज़्यादा, सब मिलाकर">The most you’ll pay, all in</span>
+          <label><span data-hi="ज़्यादा से ज़्यादा">The most you’ll pay</span>
             <span class="rupee"><input id="budget" type="number" inputmode="numeric" min="50" max="100000" step="1"></span></label>
-          <label><span data-hi="किसके नाम पर? (ज़रूरी नहीं)">Book it under (optional)</span>
+          <label><span data-hi="नाम (वैकल्पिक)">Name (optional)</span>
             <input id="name" maxlength="40" autocomplete="off"></label>
         </div>
         <button class="red" data-hi="फ़ोन लगाओ">Ring them</button>
         <p class="consent" id="consent"></p>
-        <button class="quiet-button" type="button" id="do-it-myself" data-hi="नहीं, मैं ख़ुद करूँगा। बस याद दिलाना">No, I’ll do it myself. Nag me</button>
+        <button class="quiet-button" type="button" id="do-it-myself" data-hi="बस याद दिलाना">Just nag me</button>
       </form>
     </div>
   </section>
@@ -111,7 +111,7 @@
     <div class="calls-head">
       <span class="seat"></span>
       <div><h2 tabindex="-1" id="calls-title"></h2>
-      <p data-hi="ये दुकानें असली नहीं हैं। दुकानदार एक AI है, इसलिए असल में कहीं फ़ोन नहीं बज रहा।">These shops aren’t real. An AI plays the shopkeepers, so no actual phone is ringing. They’re speaking Hindi. You’re reading a translation.</p></div>
+      <p data-hi="दुकानदार AI हैं। असल में कोई फ़ोन नहीं बज रहा।">AI shopkeepers. No real phone is ringing.</p></div>
     </div>
     <div class="phones" id="phones"></div>
     <div id="back-calls"></div>
@@ -122,25 +122,22 @@
     <div>
       <h2 tabindex="-1" id="shop-title"></h2>
       <div id="brief">
-        <ul class="rules">
-          <li id="shop-job"></li>
-          <li data-hi="मेरे पास एक बजट है, जो मैं नहीं बताऊँगा। जितना निकलवा सकें, निकलवाइए।">I have a budget and I’m not telling you what it is. Get as much out of me as you can.</li>
-          <li data-hi="दाम और समय बोलिए, जैसे “बारह सौ लगेंगे, कल ग्यारह बजे”।">Give me a price and a time, like “1200, tomorrow at 11”. I’ll talk in Hindi. You can answer in English.</li>
-        </ul>
-        <button class="red" id="ready" data-hi="दुकान खोलो">Open the shop</button>
+        <p class="lead" id="shop-job"></p>
+        <p class="hint" data-hi="मुझसे जितना निकलवा सकें, निकलवाइए।">Charge me as much as you can.</p>
+        <button class="red" id="ready" data-hi="शुरू करो">Start</button>
       </div>
       <div id="incoming" class="incoming" hidden>
         <span class="seat"></span>
         <p class="lead" data-hi="कल, AI असिस्टेंट">Kal, an AI assistant</p>
         <div><button class="green" id="pick-up" data-hi="फ़ोन उठाओ">Pick up</button>
-        <button class="quiet-button" id="decline" data-hi="काट दो">Let it ring out</button></div>
+        <button class="quiet-button" id="decline" data-hi="काट दो">Decline</button></div>
       </div>
       <div id="talk" hidden>
         <div class="lines" id="talk-lines" tabindex="0" role="group" aria-label="Call"></div>
-        <button class="mic" data-mic="talk" id="talk-mic"><span class="seat"></span><span class="plate"><i></i><span data-mic-label="talk" data-hi="दबाइए और जवाब दीजिए">Tap and answer</span></span></button>
+        <button class="mic" data-mic="talk" id="talk-mic"><span class="seat"></span><span class="plate"><i></i><span data-mic-label="talk" data-hi="जवाब दीजिए">Tap and answer</span></span></button>
         <form class="type" id="talk-form">
-          <label for="talk-text" data-hi="या लिख दीजिए">Or type it</label>
-          <div><input id="talk-text" maxlength="300" autocomplete="off"><button id="talk-send" data-hi="बोलो">Say it</button></div>
+          <label class="sr" for="talk-text" data-hi="लिखिए">Type it</label>
+          <div><input id="talk-text" maxlength="300" autocomplete="off"><button class="icon i-send" id="talk-send"><span class="sr" data-hi="भेजो">Send</span></button></div>
         </form>
       </div>
       <div id="reveal" hidden></div>
@@ -153,8 +150,8 @@
       <h2 tabindex="-1" data-hi="क्या याद दिलाऊँ?">What should I nag you about?</h2>
       <button class="mic" data-mic="remind"><span class="seat"></span><span class="plate"><i></i><span data-mic-label="remind" data-hi="क्या और कब?">What, and when?</span></span></button>
       <form class="type" id="remind-form">
-        <label for="remind-text" data-hi="या लिख दीजिए">Or type it</label>
-        <div><input id="remind-text" maxlength="200" autocomplete="off"><button data-hi="याद रखो">Remember it</button></div>
+        <label class="sr" for="remind-text" data-hi="लिखिए">Type it</label>
+        <div><input id="remind-text" maxlength="200" autocomplete="off"><button class="icon i-send"><span class="sr" data-hi="भेजो">Send</span></button></div>
       </form>
       <div class="question" id="when" hidden>
         <p class="lead" data-hi="कब याद दिलाऊँ?">When?</p>
@@ -163,38 +160,38 @@
       <div class="chips" id="ideas"></div>
       <ul class="reminders" id="reminders"></ul>
       <form class="type" id="phone-form" hidden>
-        <label for="phone-number" data-hi="पेज बंद करना है? नंबर दीजिए, मैं फ़ोन करूँगा">Closing this page? Give me your number and I’ll ring you</label>
-        <div><input id="phone-number" type="tel" maxlength="30" autocomplete="tel" placeholder="+91 98765 43210" required><button data-hi="मुझे फ़ोन करो">Ring my phone</button></div>
-        <p class="consent" data-hi="इस नंबर पर सिर्फ़ ऊपर लिखी बातों के लिए फ़ोन आएगा। काम ख़त्म, नंबर मिटा दिया।">I’ll only ring about the reminders above, then I delete the number.</p>
+        <label for="phone-number" data-hi="पेज बंद कर रहे हैं? मैं फ़ोन कर दूँगा">Closing this page? I’ll ring you</label>
+        <div><input id="phone-number" type="tel" maxlength="30" autocomplete="tel" placeholder="+91 98765 43210" required><button data-hi="फ़ोन करो">Ring me</button></div>
+        <p class="consent" data-hi="सिर्फ़ इन्हीं बातों के लिए। फिर नंबर मिटा दूँगा।">Only for these reminders. Then I delete it.</p>
       </form>
-      <p class="consent" id="keep-open" data-hi="यह पेज खुला रखिए। बंद किया तो मैं आ नहीं पाऊँगा।">Keep this page open in some tab. Close it and I can’t get to you.</p>
-      <button class="quiet-button" id="leave-remind" data-hi="वापस">Back</button>
+      <p class="consent" id="keep-open" data-hi="यह पेज खुला रखिए।">Keep this page open.</p>
     </div>
   </section>
 
   <section id="me" class="room" hidden>
     <span class="seat"></span>
     <div>
-      <h2 tabindex="-1" data-hi="आप कौन?">Who’s asking?</h2>
-      <p data-hi="एक बार बता दीजिए, फिर हर बार नहीं पूछूँगा। सब कुछ वैकल्पिक है, पासवर्ड भी नहीं चाहिए।">Tell me once and I’ll stop asking. Fill in as much as you like. No password.</p>
+      <h2 tabindex="-1" data-hi="आप कौन?">Who are you?</h2>
+      <p data-hi="सब वैकल्पिक है। पासवर्ड नहीं चाहिए।">All optional. No password.</p>
       <form id="me-form">
         <div class="fields">
           <label><span data-hi="नाम">Name</span><input id="me-name" maxlength="40" autocomplete="name"></label>
-          <label><span data-hi="फ़ोन नंबर">Phone number</span><input id="me-number" type="tel" maxlength="30" autocomplete="tel" placeholder="+91 98765 43210"></label>
-          <label><span data-hi="इलाक़ा">Your area</span><input id="me-area" maxlength="60" autocomplete="off" placeholder="Lajpat Nagar"></label>
+          <label><span data-hi="फ़ोन">Phone</span><input id="me-number" type="tel" maxlength="30" autocomplete="tel" placeholder="+91 98765 43210"></label>
+          <label><span data-hi="इलाक़ा">Area</span><input id="me-area" maxlength="60" autocomplete="off" placeholder="Lajpat Nagar"></label>
           <label><span data-hi="भाषा">Language</span><select id="me-lang"><option value="en" lang="en">English</option><option value="hi" lang="hi">हिन्दी</option></select></label>
         </div>
-        <button class="red" data-hi="याद रखो">Remember me</button>
-        <button class="quiet-button" type="button" id="forget-me" data-hi="मेरा सब कुछ मिटाओ" hidden>Delete everything about me</button>
+        <button class="red" data-hi="सेव करो">Save</button>
+        <button class="quiet-button" type="button" id="forget-me" data-hi="सब मिटाओ" hidden>Delete everything</button>
       </form>
-      <h3 data-hi="मैं क्या रखता हूँ">What I keep</h3>
-      <ul class="keeps">
-        <li data-hi="यह जानकारी सिर्फ़ इसी ब्राउज़र में खुलती है। 30 दिन न आए, तो मिट जाती है।">These details open only in this browser. Stay away for 30 days and they’re gone.</li>
-        <li data-hi="जो काम बताया और फ़ोन पर जो बात हुई, वह एक दिन में मिट जाती है। याद दिलाने वाली बात काम पूरा होने तक रहती है।">What you ask for and what gets said on the calls goes after a day. A reminder stays until it’s over.</li>
-        <li data-hi="सर्वर पर आपकी लिखी बातें और नंबर एन्क्रिप्ट होकर रहते हैं। आपकी रिकॉर्डिंग मैं नहीं रखता।">Your words and number are encrypted on my server. I don’t save your recordings.</li>
-        <li data-hi="आपकी आवाज़ और शब्द Sarvam AI समझता है। फ़ोन पर याद दिलाऊँ, तो आपका नंबर Sarvam और फ़ोन कंपनी को भी जाता है। वे अपना रिकॉर्ड रखते हैं, जो मैं नहीं मिटा सकता।">Sarvam AI works out what you say and type. If I ring your phone, Sarvam and the phone company get your number too. They keep their own records, and I can’t delete those.</li>
-      </ul>
-      <button class="quiet-button" type="button" id="leave-me" data-hi="वापस">Back</button>
+      <details id="keeps">
+        <summary data-hi="मैं क्या रखता हूँ">What I keep</summary>
+        <ul class="keeps">
+          <li data-hi="आपकी जानकारी सिर्फ़ इसी ब्राउज़र में खुलती है। 30 दिन न आए, तो मिट जाती है।">Your details open only in this browser. They go after 30 days without a visit.</li>
+          <li data-hi="काम और बातचीत एक दिन में मिट जाती है, याद दिलाने वाली बात काम पूरा होने पर।">Jobs and calls go after a day. Reminders go when they’re over.</li>
+          <li data-hi="आपके शब्द और नंबर मेरे सर्वर पर एन्क्रिप्ट रहते हैं। रिकॉर्डिंग मैं नहीं रखता।">Your words and number are encrypted on my server. I don’t save recordings.</li>
+          <li data-hi="आपकी बात Sarvam AI समझता है। फ़ोन करूँ, तो आपका नंबर Sarvam और फ़ोन कंपनी को भी जाता है। उनका रिकॉर्ड मैं नहीं मिटा सकता।">Sarvam AI handles what you say and type. If I ring you, Sarvam and the phone company get your number too. I can’t delete their records.</li>
+        </ul>
+      </details>
     </div>
   </section>
 
@@ -207,7 +204,7 @@
     </div>
   </section>
 </main>
-<footer><p data-hi="यह एक डेमो है। दुकानदार AI हैं, इसलिए असल में कुछ बुक नहीं होता। याद मैं सच में दिलाता हूँ।">This is a demo. The shops are played by AI, so nothing gets booked for real. The nagging is real.</p><button id="privacy" data-hi="मैं आपका क्या रखता हूँ">What I keep about you</button></footer>
+<footer><p data-hi="डेमो: AI दुकानें, नक़ली बुकिंग।">Demo: AI shops, no real bookings.</p><button id="privacy" data-hi="प्राइवेसी">Privacy</button></footer>
 
 <div class="visit" id="visit" role="dialog" aria-labelledby="visit-line" hidden>
   <span class="seat" id="visit-seat"></span>

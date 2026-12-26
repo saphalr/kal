@@ -234,6 +234,17 @@ saving, none over budget, none at a wrong time. 20 jobs is too few to say the ch
   address. In Chromium at 320, 390, 768 and 1280 px.
 - Not done: a real deployment, sign-up, phone number checks by SMS, encrypted audio files, an outside security check.
 
+### Less text on the page (Sadhana's design round)
+
+- One question, one main button and one text box on the home screen. Small actions are icons with a name for screen readers.
+- A shop's card shows its latest line. The whole call, Prism's percentages and the overruled decisions are behind **Full call**.
+- The privacy list is folded, and the "Privacy" link opens it. The shops are still labelled as AI on every screen.
+- When Kal asks about a price over the budget, he now says so.
+- Words on screen at 390 px, same made-up content before and after, saved run for the calls: home 122 to 36, confirm 91 to 53, reminders 71 to 23, profile 140 to 24,
+  calls 515 to 88 at the same moment of the run. The home screen fits a 390 by 844 phone without scrolling.
+- Checked in Chromium at 320, 390, 768 and 1280 px in English, 390 and 1280 px in Hindi, plus one live cake order. Not checked on a real phone or in Safari.
+- The new Hindi lines have not been reviewed by a native speaker.
+
 ## Live API calls made and estimated spend
 
 - Estimated total: **₹108** over all sessions, from the meter in the code. The cap is ₹150 in any 24 hours. 4,520 chat, 1,629 Prism, 31 transcription and 201 speech calls.
